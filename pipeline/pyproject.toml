@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "simchamp"
+version = "2.0.0"
+description = "Pipeline del motor v2 del Simulador Champions: ingesta, ratings, ajuste y evaluación"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "scipy",
+    "statsmodels",
+    "pyarrow",
+    "requests",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "penaltyblog"]
+ml = ["lightgbm"]
+
+[tool.setuptools.packages.find]
+include = ["simchamp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -82,7 +82,7 @@ UCL 2016-17 → 2025-26. El Mundial queda como segundo objetivo.
 ## Comandos
 
 - Python: `cd pipeline && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"`
-- Tests Python: `pytest -q` · Tests JS: `node --test motor/tests/`
+- Tests Python: `pytest -q` · Tests JS: `node --test "motor/tests/*.test.mjs"` (Node ≥ 22 no acepta una carpeta)
 - Evaluar: `python -m simchamp.evaluacion.walk_forward --modelo <nombre> --split tuning|holdout`
 - Simular: `node motor/cli/simular.mjs --params public/data/params_ucl.json --n 10000 --semilla 2026`
 - Web local: `python -m http.server 8000` en la raíz.
