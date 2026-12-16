@@ -13,3 +13,6 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .wrangler/
+
+# Worktrees de subagentes de Claude Code
+.claude/worktrees/

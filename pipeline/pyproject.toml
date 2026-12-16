@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "penaltyblog"]
+dev = ["pytest", "penaltyblog", "pyyaml"]
 ml = ["lightgbm"]
 
 [tool.setuptools.packages.find]

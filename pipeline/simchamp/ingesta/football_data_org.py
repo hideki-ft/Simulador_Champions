@@ -46,10 +46,15 @@ COLUMNAS = COLUMNAS_OF + ["id_fuente", "tla_local", "tla_visita"]
 
 
 class Cliente:
-    """GET con caché diaria y pausa para respetar 10 req/min."""
+    """GET con caché diaria y pausa para respetar 10 req/min.
 
-    def __init__(self, dir_cache: Path, hoy: date | None = None):
+    refrescar_horas: si la copia del día tiene más de esas horas se vuelve a pedir (el workflow
+    corre 4 veces al día y la caché de Actions trae la copia de la corrida anterior).
+    """
+
+    def __init__(self, dir_cache: Path, hoy: date | None = None, refrescar_horas: float | None = None):
         self.dir = dir_cache / (hoy or date.today()).isoformat()
+        self.refrescar_horas = refrescar_horas
         self._ultima = 0.0
         key = os.getenv("FOOTBALL_DATA_ORG_KEY")
         self.headers = {"X-Auth-Token": key} if key else {}
@@ -57,7 +62,8 @@ class Cliente:
     def get(self, ruta: str, **params) -> dict:
         nombre = ruta.strip("/").replace("/", "_") + "".join(f"_{k}-{v}" for k, v in sorted(params.items()))
         archivo = self.dir / f"{nombre}.json"
-        if archivo.exists():
+        if archivo.exists() and (self.refrescar_horas is None
+                                 or time.time() - archivo.stat().st_mtime < self.refrescar_horas * 3600):
             return json.loads(archivo.read_text(encoding="utf-8"))
         espera = PAUSA - (time.monotonic() - self._ultima)
         if espera > 0:
@@ -130,8 +136,10 @@ if __name__ == "__main__":
     ap.add_argument("--temporada", type=int, default=2026)
     ap.add_argument("--cache", type=Path, default=Path("../data/raw/football_data_org"))
     ap.add_argument("--salida", type=Path, default=None)
+    ap.add_argument("--refrescar-horas", type=float, default=None,
+                    help="volver a pedir si la copia del día es más vieja (por defecto, nunca)")
     a = ap.parse_args()
-    df = cargar(Cliente(a.cache), "CL", a.temporada)
+    df = cargar(Cliente(a.cache, refrescar_horas=a.refrescar_horas), "CL", a.temporada)
     salida = a.salida or Path(f"../data/interim/football_data_org_cl_{a.temporada}.parquet")
     salida.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(salida, index=False)
