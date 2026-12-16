@@ -1,4 +1,671 @@
 fuente,nombre_fuente,pais_fuente,id,revisar
+football_data_couk,A. Klagenfurt,AUT,a-klagenfurt,0
+football_data_couk,A. Lustenau,AUT,a-lustenau,0
+football_data_couk,Aalborg,DEN,aalborg,0
+football_data_couk,Aalesund,NOR,aalesund,0
+football_data_couk,Aarau,SUI,aarau,0
+football_data_couk,Aarhus,DEN,aarhus,0
+football_data_couk,Aberdeen,SCO,aberdeen,0
+football_data_couk,Academica,POR,academica,0
+football_data_couk,Academica Clinceni,ROU,academica-clinceni,0
+football_data_couk,Academico Viseu,POR,academico-viseu,0
+football_data_couk,Ad. Demirspor,TUR,ad-demirspor,0
+football_data_couk,Adanaspor,TUR,adanaspor,0
+football_data_couk,Admira,AUT,admira,0
+football_data_couk,AEK,GRE,aek-athen,0
+football_data_couk,AIK,SWE,aik,0
+football_data_couk,Ajaccio,FRA,ajaccio,0
+football_data_couk,Ajaccio GFCO,FRA,ajaccio-gfco,0
+football_data_couk,Ajax,NED,ajax,0
+football_data_couk,Akhisar Belediyespor,TUR,akhisar-belediyespor,0
+football_data_couk,Akhmat Grozny,RUS,akhmat-grozny,0
+football_data_couk,Akron Togliatti,RUS,akron-togliatti,0
+football_data_couk,Alanyaspor,TUR,alanyaspor,0
+football_data_couk,Alaves,ESP,alaves,0
+football_data_couk,Almere City,NED,almere-city,0
+football_data_couk,Almeria,ESP,almeria,0
+football_data_couk,Altach,AUT,altach,0
+football_data_couk,Altay,TUR,altay,0
+football_data_couk,Alverca,POR,alverca,0
+football_data_couk,Amedspor,TUR,amedspor,0
+football_data_couk,Amiens,FRA,amiens,0
+football_data_couk,Amkar,RUS,amkar,0
+football_data_couk,Anderlecht,BEL,anderlecht,0
+football_data_couk,Angers,FRA,angers,0
+football_data_couk,Ankaragucu,TUR,ankaragucu,0
+football_data_couk,Antalyaspor,TUR,antalyaspor,0
+football_data_couk,FK Anzi Makhackala,RUS,anzi-makhackala,0
+football_data_couk,Apollon,GRE,apollon,0
+football_data_couk,FC Arges,ROU,arges,0
+football_data_couk,Aris,GRE,aris,0
+football_data_couk,Arka Gdynia,POL,arka-gdynia,0
+football_data_couk,Arouca,POR,arouca,0
+football_data_couk,Arsenal,ENG,arsenal,0
+football_data_couk,Arsenal Tula,RUS,arsenal-tula,0
+football_data_couk,Asteras Tripolis,GRE,asteras-tripolis,0
+football_data_couk,Aston Villa,ENG,aston-villa,0
+football_data_couk,Astra,ROU,astra,0
+football_data_couk,Atalanta,ITA,atalanta,0
+football_data_couk,Athens Kallithea,GRE,athens-kallithea,0
+football_data_couk,Ath Bilbao,ESP,athletic,0
+football_data_couk,Athlone,IRL,athlone,0
+football_data_couk,Ath Madrid,ESP,atletico-madrid,0
+football_data_couk,Atromitos,GRE,atromitos,0
+football_data_couk,Atvidabergs,SWE,atvidabergs,0
+football_data_couk,Augsburg,GER,augsburg,0
+football_data_couk,Austria Vienna,AUT,austria-wien,0
+football_data_couk,Auxerre,FRA,auxerre,0
+football_data_couk,Aves,POR,aves,0
+football_data_couk,AVS,POR,avs,0
+football_data_couk,AZ Alkmaar,NED,az-alkmaar,0
+football_data_couk,Balikesirspor,TUR,balikesirspor,0
+football_data_couk,Baltika,RUS,baltika,0
+football_data_couk,Barcelona,ESP,barcelona,0
+football_data_couk,Basel,SUI,basel,0
+football_data_couk,Bastia,FRA,bastia,0
+football_data_couk,Leverkusen,GER,bayer-leverkusen,0
+football_data_couk,Bayern Munich,GER,bayern-munchen,0
+football_data_couk,Beerschot VA,BEL,beerschot-va,0
+football_data_couk,Beira Mar,POR,beira-mar,0
+football_data_couk,Belenenses,POR,belenenses,0
+football_data_couk,Benevento,ITA,benevento,0
+football_data_couk,Benfica,POR,benfica,0
+football_data_couk,Bergen,BEL,bergen,0
+football_data_couk,Besiktas,TUR,besiktas,0
+football_data_couk,Beveren,BEL,beveren,0
+football_data_couk,Waasland-Beveren,BEL,beveren,0
+football_data_couk,Bielefeld,GER,bielefeld,0
+football_data_couk,Bistrita,ROU,bistrita,0
+football_data_couk,Blackburn,ENG,blackburn,0
+football_data_couk,Boavista,POR,boavista,0
+football_data_couk,Bochum,GER,bochum,0
+football_data_couk,Bodo/Glimt,NOR,bodo-glimt,0
+football_data_couk,Bodrumspor,TUR,bodrumspor,0
+football_data_couk,Bohemians,IRL,bohemians,0
+football_data_couk,Bologna,ITA,bologna,0
+football_data_couk,Bolton,ENG,bolton,0
+football_data_couk,M'gladbach,GER,bor-monchengladbach,0
+football_data_couk,Bordeaux,FRA,bordeaux,0
+football_data_couk,Dortmund,GER,borussia-dortmund,0
+football_data_couk,FC Botosani,ROU,botosani,0
+football_data_couk,Bournemouth,ENG,bournemouth,0
+football_data_couk,Brage,SWE,brage,0
+football_data_couk,Brann,NOR,brann,0
+football_data_couk,FC Brasov,ROU,brasov,0
+football_data_couk,Braunschweig,GER,braunschweig,0
+football_data_couk,Bray,IRL,bray,0
+football_data_couk,Brentford,ENG,brentford,0
+football_data_couk,Brescia,ITA,brescia,0
+football_data_couk,Brighton,ENG,brighton-hove-albion,0
+football_data_couk,Brommapojkarna,SWE,brommapojkarna,0
+football_data_couk,Brondby,DEN,brondby,0
+football_data_couk,Bryne,NOR,bryne,0
+football_data_couk,Burnley,ENG,burnley,0
+football_data_couk,Bursaspor,TUR,bursaspor,0
+football_data_couk,BW Linz,AUT,bw-linz,0
+football_data_couk,Cabinteely,IRL,cabinteely,0
+football_data_couk,Cadiz,ESP,cadiz,0
+football_data_couk,Caen,FRA,caen,0
+football_data_couk,Cagliari,ITA,cagliari,0
+football_data_couk,Calarasi,ROU,calarasi,0
+football_data_couk,Cambuur,NED,cambuur,0
+football_data_couk,Cardiff,ENG,cardiff,0
+football_data_couk,Carpi,ITA,carpi,0
+football_data_couk,Casa Pia,POR,casa-pia,0
+football_data_couk,Catania,ITA,catania,0
+football_data_couk,Ceahlaul,ROU,ceahlaul,0
+football_data_couk,Celta,ESP,celta,0
+football_data_couk,Celtic,SCO,celtic,0
+football_data_couk,Cercle Brugge,BEL,cercle-brugge,0
+football_data_couk,Cesena,ITA,cesena,0
+football_data_couk,CFR Cluj,ROU,cfr-cluj,0
+football_data_couk,Charleroi,BEL,charleroi,0
+football_data_couk,Chaves,POR,chaves,0
+football_data_couk,Chelsea,ENG,chelsea,0
+football_data_couk,Chievo,ITA,chievo,0
+football_data_couk,Chindia Targoviste,ROU,chindia-targoviste,0
+football_data_couk,Clermont,FRA,clermont,0
+football_data_couk,Club Brugge,BEL,club-brugge,0
+football_data_couk,Cobh Ramblers,IRL,cobh-ramblers,0
+football_data_couk,Como,ITA,como,0
+football_data_couk,Concordia,ROU,concordia,0
+football_data_couk,Cordoba,ESP,cordoba,0
+football_data_couk,Cork City,IRL,cork-city,0
+football_data_couk,Corona Brasov,ROU,corona-brasov,0
+football_data_couk,Corum,TUR,corum,0
+football_data_couk,La Coruna,ESP,coruna,0
+football_data_couk,Corvinul,ROU,corvinul,0
+football_data_couk,Coventry,ENG,coventry,0
+football_data_couk,Cracovia,POL,cracovia,0
+football_data_couk,Cremonese,ITA,cremonese,0
+football_data_couk,Crotone,ITA,crotone,0
+football_data_couk,Crystal Palace,ENG,crystal-palace,0
+football_data_couk,CS Turnu Severin,ROU,cs-turnu-severin,0
+football_data_couk,Csikszereda M. Ciuc,ROU,csikszereda-m-ciuc,0
+football_data_couk,CSKA Moscow,RUS,cska-moskva,0
+football_data_couk,Daco-Getica Bucuresti,ROU,daco-getica-bucuresti,0
+football_data_couk,Dalkurd,SWE,dalkurd,0
+football_data_couk,Darmstadt,GER,darmstadt,0
+football_data_couk,Degerfors,SWE,degerfors,0
+football_data_couk,Den Haag,NED,den-haag,0
+football_data_couk,Dender,BEL,dender,0
+football_data_couk,Denizlispor,TUR,denizlispor,0
+football_data_couk,Derry City,IRL,derry-city,0
+football_data_couk,Dijon,FRA,dijon,0
+football_data_couk,Din. Bucuresti,ROU,dinamo-bucuresti,0
+football_data_couk,Dinamo Bucuresti,ROU,dinamo-bucuresti,0
+football_data_couk,Djurgarden,SWE,djurgardens,0
+football_data_couk,Dordrecht,NED,dordrecht,0
+football_data_couk,Doxa Dramas,GRE,doxa-dramas,0
+football_data_couk,Drogheda,IRL,drogheda,0
+football_data_couk,Dundalk,IRL,dundalk,0
+football_data_couk,Dundee,SCO,dundee,0
+football_data_couk,Dundee United,SCO,dundee-united,0
+football_data_couk,Dunfermline,SCO,dunfermline,0
+football_data_couk,Dynamo Makhachkala,RUS,dynamo-makhachkala,0
+football_data_couk,Dynamo Moscow,RUS,dynamo-moscow,0
+football_data_couk,Eibar,ESP,eibar,0
+football_data_couk,Ein Frankfurt,GER,eintracht-frankfurt,0
+football_data_couk,Ekenas,FIN,ekenas,0
+football_data_couk,Elazigspor,TUR,elazigspor,0
+football_data_couk,Elche,ESP,elche,0
+football_data_couk,Elfsborg,SWE,elfsborg,0
+football_data_couk,Elversberg,GER,elversberg,0
+football_data_couk,FC Emmen,NED,emmen,0
+football_data_couk,Empoli,ITA,empoli,0
+football_data_couk,Erciyesspor,TUR,erciyesspor,0
+football_data_couk,Ergotelis,GRE,ergotelis,0
+football_data_couk,Erzurum BB,TUR,erzurumspor,0
+football_data_couk,Erzurumspor,TUR,erzurumspor,0
+football_data_couk,Esbjerg,DEN,esbjerg,0
+football_data_couk,AFC Eskilstuna,SWE,eskilstuna,0
+football_data_couk,Eskisehirspor,TUR,eskisehirspor,0
+football_data_couk,Espanol,ESP,espanol,0
+football_data_couk,Estoril,POR,estoril,0
+football_data_couk,Estrela,POR,estrela,0
+football_data_couk,Eupen,BEL,eupen,0
+football_data_couk,Everton,ENG,everton,0
+football_data_couk,Evian Thonon Gaillard,FRA,evian-thonon-gaillard,0
+football_data_couk,Excelsior,NED,excelsior,0
+football_data_couk,Eyupspor,TUR,eyupspor,0
+football_data_couk,Fakel Voronezh,RUS,fakel-voronezh,0
+football_data_couk,Falkenbergs,SWE,falkenbergs,0
+football_data_couk,Falkirk,SCO,falkirk,0
+football_data_couk,Famalicao,POR,famalicao,0
+football_data_couk,Farense,POR,farense,0
+football_data_couk,Farul Constanta,ROU,farul-constanta,0
+football_data_couk,Viitorul Constanta,ROU,farul-constanta,0
+football_data_couk,FCSB,ROU,fcsb,0
+football_data_couk,Feirense,POR,feirense,0
+football_data_couk,Fenerbahce,TUR,fenerbahce,0
+football_data_couk,Feyenoord,NED,feyenoord,0
+football_data_couk,Finn Harps,IRL,finn-harps,0
+football_data_couk,Fiorentina,ITA,fiorentina,0
+football_data_couk,For Sittard,NED,for-sittard,0
+football_data_couk,Fortuna Dusseldorf,GER,fortuna-dusseldorf,0
+football_data_couk,Fredericia,DEN,fredericia,0
+football_data_couk,Fredrikstad,NOR,fredrikstad,0
+football_data_couk,Freiburg,GER,freiburg,0
+football_data_couk,Frosinone,ITA,frosinone,0
+football_data_couk,Fulham,ENG,fulham,0
+football_data_couk,GAIS,SWE,gais,0
+football_data_couk,Galatasaray,TUR,galatasaray,0
+football_data_couk,Galway,IRL,galway,0
+football_data_couk,Gaz Metan Medias,ROU,gaz-metan-medias,0
+football_data_couk,Gaziantep,TUR,gaziantep,0
+football_data_couk,Gaziantepspor,TUR,gaziantepspor,0
+football_data_couk,Gefle,SWE,gefle,0
+football_data_couk,Genclerbirligi,TUR,genclerbirligi,0
+football_data_couk,Genk,BEL,genk,0
+football_data_couk,Genoa,ITA,genoa,0
+football_data_couk,Gent,BEL,gent,0
+football_data_couk,Germinal,BEL,germinal,0
+football_data_couk,Getafe,ESP,getafe,0
+football_data_couk,Giannina,GRE,giannina,0
+football_data_couk,Gil Vicente,POR,gil-vicente,0
+football_data_couk,Giresunspor,TUR,giresunspor,0
+football_data_couk,Girona,ESP,girona,0
+football_data_couk,GKS Belchatow,POL,gks-belchatow,0
+football_data_couk,GKS Katowice,POL,gks-katowice,0
+football_data_couk,Gloria Buzau,ROU,gloria-buzau,0
+football_data_couk,Gnistan,FIN,gnistan,0
+football_data_couk,Go Ahead Eagles,NED,go-ahead-eagles,0
+football_data_couk,Gornik Z.,POL,gornik-zabrze,0
+football_data_couk,Gornik Zabrze,POL,gornik-zabrze,0
+football_data_couk,Goteborg,SWE,goteborg,0
+football_data_couk,Goztep,TUR,goztep,0
+football_data_couk,Graafschap,NED,graafschap,0
+football_data_couk,Granada,ESP,granada,0
+football_data_couk,Grasshoppers,SUI,grasshoppers,0
+football_data_couk,Grazer AK,AUT,grazer-ak,0
+football_data_couk,Greuther Furth,GER,greuther-furth,0
+football_data_couk,Grodig,AUT,grodig,0
+football_data_couk,Groningen,NED,groningen,0
+football_data_couk,Guingamp,FRA,guingamp,0
+football_data_couk,Hacken,SWE,hacken,0
+football_data_couk,Haka,FIN,haka,0
+football_data_couk,Halmstad,SWE,halmstad,0
+football_data_couk,Hamburg,GER,hamburg,0
+football_data_couk,Hamilton,SCO,hamilton,0
+football_data_couk,Ham-Kam,NOR,hamkam,0
+football_data_couk,HamKam,NOR,hamkam,0
+football_data_couk,Hammarby,SWE,hammarby,0
+football_data_couk,Hannover,GER,hannover,0
+football_data_couk,Hartberg,AUT,hartberg,0
+football_data_couk,Hatayspor,TUR,hatayspor,0
+football_data_couk,Haugesund,NOR,haugesund,0
+football_data_couk,Le Havre,FRA,havre,0
+football_data_couk,Hearts,SCO,heart-of-midlothian,0
+football_data_couk,Heerenveen,NED,heerenveen,0
+football_data_couk,Heidenheim,GER,heidenheim,0
+football_data_couk,Helsingborg,SWE,helsingborg,0
+football_data_couk,Helsingor,DEN,helsingor,0
+football_data_couk,Heracles,NED,heracles,0
+football_data_couk,FC Hermannstadt,ROU,hermannstadt,0
+football_data_couk,Hertha,GER,hertha,0
+football_data_couk,Hibernian,SCO,hibernian,0
+football_data_couk,HIFK,FIN,hifk,0
+football_data_couk,HJK,FIN,hjk-helsinki,0
+football_data_couk,Hobro,DEN,hobro,0
+football_data_couk,Hoffenheim,GER,hoffenheim,0
+football_data_couk,Holstein Kiel,GER,holstein-kiel,0
+football_data_couk,Honefoss,NOR,honefoss,0
+football_data_couk,Honka,FIN,honka,0
+football_data_couk,Horsens,DEN,horsens,0
+football_data_couk,Huddersfield,ENG,huddersfield,0
+football_data_couk,Huesca,ESP,huesca,0
+football_data_couk,Hull,ENG,hull,0
+football_data_couk,Hvidovre IF,DEN,hvidovre,0
+football_data_couk,Ilves,FIN,ilves,0
+football_data_couk,Ingolstadt,GER,ingolstadt,0
+football_data_couk,Inter,ITA,inter,0
+football_data_couk,Inter Turku,FIN,inter-turku,0
+football_data_couk,Inverness C,SCO,inverness-c,0
+football_data_couk,Ionikos,GRE,ionikos,0
+football_data_couk,Ipswich,ENG,ipswich,0
+football_data_couk,Iraklis,GRE,iraklis,0
+football_data_couk,Buyuksehyr,TUR,istanbul-basaksehir,0
+football_data_couk,Istanbulspor,TUR,istanbulspor,0
+football_data_couk,Jagiellonia,POL,jagiellonia-bialystok,0
+football_data_couk,Jaro,FIN,jaro,0
+football_data_couk,Jerv,NOR,jerv,0
+football_data_couk,JJK Jyvaskyla,FIN,jjk-jyvaskyla,0
+football_data_couk,Jonkopings,SWE,jonkopings,0
+football_data_couk,Juventus,ITA,juventus,0
+football_data_couk,Kaiserslautern,GER,kaiserslautern,0
+football_data_couk,Kalamata,GRE,kalamata,0
+football_data_couk,Kallonis,GRE,kallonis,0
+football_data_couk,Kalmar,SWE,kalmar,0
+football_data_couk,Karabukspor,TUR,karabukspor,0
+football_data_couk,Karagumruk,TUR,karagumruk,0
+football_data_couk,Kasimpasa,TUR,kasimpasa,0
+football_data_couk,Kayserispor,TUR,kayserispor,0
+football_data_couk,Kerkyra,GRE,kerkyra,0
+football_data_couk,KFUM Oslo,NOR,kfum-oslo,0
+football_data_couk,Khimki,RUS,khimki,0
+football_data_couk,Kifisia,GRE,kifisia,0
+football_data_couk,Kilmarnock,SCO,kilmarnock,0
+football_data_couk,FC Copenhagen,DEN,kobenhavn,0
+football_data_couk,Kocaelispor,TUR,kocaelispor,0
+football_data_couk,FC Koln,GER,koln,0
+football_data_couk,Kongsvinger,NOR,kongsvinger,0
+football_data_couk,Konyaspor,TUR,konyaspor,0
+football_data_couk,Korona Kielce,POL,korona-kielce,0
+football_data_couk,Kortrijk,BEL,kortrijk,0
+football_data_couk,KPV Kokkola,FIN,kpv-kokkola,0
+football_data_couk,Krasnodar,RUS,krasnodar,0
+football_data_couk,Kristiansund,NOR,kristiansund,0
+football_data_couk,Krylya Sovetov,RUS,krylya-sovetov,0
+football_data_couk,KTP,FIN,ktp,0
+football_data_couk,Kuban,RUS,kuban,0
+football_data_couk,KuPS,FIN,kups,0
+football_data_couk,Lahti,FIN,lahti,0
+football_data_couk,Lamia,GRE,lamia,0
+football_data_couk,Landskrona,SWE,landskrona,0
+football_data_couk,Larisa,GRE,larisa,0
+football_data_couk,Las Palmas,ESP,las-palmas,0
+football_data_couk,LASK,AUT,lask,0
+football_data_couk,Lausanne,SUI,lausanne,0
+football_data_couk,Lausanne Ouchy,SUI,lausanne-ouchy,0
+football_data_couk,Lazio,ITA,lazio,0
+football_data_couk,Lecce,ITA,lecce,0
+football_data_couk,Lech Poznan,POL,lech-poznan,0
+football_data_couk,Lechia Gdansk,POL,lechia-gdansk,0
+football_data_couk,Leczna,POL,leczna,0
+football_data_couk,Leeds,ENG,leeds,0
+football_data_couk,Leganes,ESP,leganes,0
+football_data_couk,Legia,POL,legia-warszawa,0
+football_data_couk,Legnica,POL,legnica,0
+football_data_couk,Leicester,ENG,leicester-city,0
+football_data_couk,Leiria,POR,leiria,0
+football_data_couk,Lens,FRA,lens,0
+football_data_couk,Levadeiakos,GRE,levadeiakos,0
+football_data_couk,Levante,ESP,levante,0
+football_data_couk,Lierse,BEL,lierse,0
+football_data_couk,Lille,FRA,lille,0
+football_data_couk,Lillestrom,NOR,lillestrom,0
+football_data_couk,Limerick,IRL,limerick,0
+football_data_couk,Liverpool,ENG,liverpool,0
+football_data_couk,Livingston,SCO,livingston,0
+football_data_couk,Livorno,ITA,livorno,0
+football_data_couk,Ljungskile,SWE,ljungskile,0
+football_data_couk,LKS Lodz,POL,lks-lodz,0
+football_data_couk,Lokeren,BEL,lokeren,0
+football_data_couk,Lokomotiv Moscow,RUS,lokomotiv-moskva,0
+football_data_couk,Lommel SK,BEL,lommel,0
+football_data_couk,Longford,IRL,longford,0
+football_data_couk,Lorient,FRA,lorient,0
+football_data_couk,Lugano,SUI,lugano,0
+football_data_couk,Luton,ENG,luton,0
+football_data_couk,Luzern,SUI,luzern,0
+football_data_couk,Lyngby,DEN,lyngby,0
+football_data_couk,M. Saransk,RUS,m-saransk,0
+football_data_couk,Mainz,GER,mainz,0
+football_data_couk,Malaga,ESP,malaga,0
+football_data_couk,Mallorca,ESP,mallorca,0
+football_data_couk,Malmo FF,SWE,malmo,0
+football_data_couk,Man City,ENG,manchester-city,0
+football_data_couk,Man United,ENG,manchester-united,0
+football_data_couk,Manisaspor,TUR,manisaspor,0
+football_data_couk,Le Mans,FRA,mans,0
+football_data_couk,Mariehamn,FIN,mariehamn,0
+football_data_couk,Maritimo,POR,maritimo,0
+football_data_couk,Mattersburg,AUT,mattersburg,0
+football_data_couk,Mechelen,BEL,mechelen,0
+football_data_couk,Mersin Idman Yurdu,TUR,mersin-idman-yurdu,0
+football_data_couk,Mervue,IRL,mervue,0
+football_data_couk,Metaloglobus Bucharest,ROU,metaloglobus-bucharest,0
+football_data_couk,Metz,FRA,metz,0
+football_data_couk,Middlesbrough,ENG,middlesbrough,0
+football_data_couk,Midtjylland,DEN,midtjylland,0
+football_data_couk,Milan,ITA,milan,0
+football_data_couk,Mioveni,ROU,mioveni,0
+football_data_couk,Mjallby,SWE,mjallby,0
+football_data_couk,Mjondalen,NOR,mjondalen,0
+football_data_couk,Molde,NOR,molde,0
+football_data_couk,Monaco,FRA,monaco,0
+football_data_couk,Monaghan,IRL,monaghan,0
+football_data_couk,Montpellier,FRA,montpellier,0
+football_data_couk,Monza,ITA,monza,0
+football_data_couk,Moreirense,POR,moreirense,0
+football_data_couk,Moss,NOR,moss,0
+football_data_couk,Motherwell,SCO,motherwell,0
+football_data_couk,Motor Lublin,POL,motor-lublin,0
+football_data_couk,Mouscron,BEL,mouscron,0
+football_data_couk,Mouscron-Peruwelz,BEL,mouscron,0
+football_data_couk,MyPa,FIN,mypa,0
+football_data_couk,NAC Breda,NED,nac-breda,0
+football_data_couk,Nacional,POR,nacional,0
+football_data_couk,Nancy,FRA,nancy,0
+football_data_couk,Nantes,FRA,nantes,0
+football_data_couk,Napoli,ITA,napoli,0
+football_data_couk,Navodari,ROU,navodari,0
+football_data_couk,Neustadt,AUT,neustadt,0
+football_data_couk,Newcastle,ENG,newcastle-united,0
+football_data_couk,Nice,FRA,nice,0
+football_data_couk,Nijmegen,NED,nijmegen,0
+football_data_couk,Niki Volos,GRE,niki-volos,0
+football_data_couk,Nimes,FRA,nimes,0
+football_data_couk,Nordsjaelland,DEN,nordsjaelland,0
+football_data_couk,Norrkoping,SWE,norrkoping,0
+football_data_couk,Norwich,ENG,norwich,0
+football_data_couk,Nott'm Forest,ENG,nott-m-forest,0
+football_data_couk,Novara,ITA,novara,0
+football_data_couk,Nurnberg,GER,nurnberg,0
+football_data_couk,Odd,NOR,odd,0
+football_data_couk,Odense,DEN,odense,0
+football_data_couk,OFI,GRE,ofi-crete,0
+football_data_couk,OFI Crete,GRE,ofi-crete,0
+football_data_couk,Olhanense,POR,olhanense,0
+football_data_couk,Olympiakos,GRE,olympiakos,0
+football_data_couk,Lyon,FRA,olympique-lyonnais,0
+football_data_couk,Marseille,FRA,olympique-marseille,0
+football_data_couk,Oostende,BEL,oostende,0
+football_data_couk,Orduspor,TUR,orduspor,0
+football_data_couk,Orebro,SWE,orebro,0
+football_data_couk,Orenburg,RUS,orenburg,0
+football_data_couk,Orgryte,SWE,orgryte,0
+football_data_couk,Osasuna,ESP,osasuna,0
+football_data_couk,Osmanlispor,TUR,osmanlispor,0
+football_data_couk,Oster,SWE,oster,0
+football_data_couk,Osters,SWE,oster,0
+football_data_couk,Ostersunds,SWE,ostersunds,0
+football_data_couk,Otelul,ROU,otelul-galati,0
+football_data_couk,Oud-Heverlee Leuven,BEL,oud-heverlee-leuven,0
+football_data_couk,AC Oulu,FIN,oulu,0
+football_data_couk,Oviedo,ESP,oviedo,0
+football_data_couk,Pacos Ferreira,POR,pacos-ferreira,0
+football_data_couk,Paderborn,GER,paderborn,0
+football_data_couk,Palermo,ITA,palermo,0
+football_data_couk,Panathinaikos,GRE,panathinaikos,0
+football_data_couk,Pandurii,ROU,pandurii,0
+football_data_couk,Panetolikos,GRE,panetolikos,0
+football_data_couk,Panionios,GRE,panionios,0
+football_data_couk,Panserraikos,GRE,panserraikos,0
+football_data_couk,Panthrakikos,GRE,panthrakikos,0
+football_data_couk,PAOK,GRE,paok,0
+football_data_couk,Pari NN,RUS,pari-nn,0
+football_data_couk,Paris FC,FRA,paris,0
+football_data_couk,Paris SG,FRA,paris-saint-germain,0
+football_data_couk,Parma,ITA,parma,0
+football_data_couk,Partick,SCO,partick,0
+football_data_couk,Penafiel,POR,penafiel,0
+football_data_couk,Pendikspor,TUR,pendikspor,0
+football_data_couk,Pescara,ITA,pescara,0
+football_data_couk,Petrolul,ROU,petrolul,0
+football_data_couk,Piast Gliwice,POL,piast-gliwice,0
+football_data_couk,Pisa,ITA,pisa,0
+football_data_couk,PK-35,FIN,pk,0
+football_data_couk,PK-35 Vantaa,FIN,pk-vantaa,0
+football_data_couk,Platanias,GRE,platanias,0
+football_data_couk,Podbeskidzie,POL,podbeskidzie,0
+football_data_couk,Pogon Szczecin,POL,pogon-szczecin,0
+football_data_couk,Poli Iasi,ROU,poli-iasi,0
+football_data_couk,Poli Timisoara,ROU,poli-timisoara,0
+football_data_couk,Polonia Warszawa,POL,polonia-warszawa,0
+football_data_couk,Portimonense,POR,portimonense,0
+football_data_couk,Porto,POR,porto,0
+football_data_couk,PS Kemi,FIN,ps-kemi,0
+football_data_couk,PSV Eindhoven,NED,psv,0
+football_data_couk,Puszcza,POL,puszcza,0
+football_data_couk,QPR,ENG,qpr,0
+football_data_couk,R. Volgograd,RUS,r-volgograd,0
+football_data_couk,RAAL La Louviere,BEL,raal-louviere,0
+football_data_couk,Radomiak Radom,POL,radomiak-radom,0
+football_data_couk,Rakow,POL,rakow-czestochowa,0
+football_data_couk,Randers FC,DEN,randers,0
+football_data_couk,Rangers,SCO,rangers,0
+football_data_couk,Ranheim,NOR,ranheim,0
+football_data_couk,FC Rapid Bucuresti,ROU,rapid-bucuresti,0
+football_data_couk,SK Rapid,AUT,rapid-wien,0
+football_data_couk,RB Leipzig,GER,rb-leipzig,0
+football_data_couk,Reading,ENG,reading,0
+football_data_couk,Betis,ESP,real-betis,0
+football_data_couk,Real Madrid,ESP,real-madrid,0
+football_data_couk,Sociedad,ESP,real-sociedad,0
+football_data_couk,Reims,FRA,reims,0
+football_data_couk,Ried,AUT,ried,0
+football_data_couk,Rio Ave,POR,rio-ave,0
+football_data_couk,Rizespor,TUR,rizespor,0
+football_data_couk,Roda,NED,roda,0
+football_data_couk,Rodina Moscow,RUS,rodina-moscow,0
+football_data_couk,Roma,ITA,roma,0
+football_data_couk,Rosenborg,NOR,rosenborg,0
+football_data_couk,Ross County,SCO,ross-county,0
+football_data_couk,FK Rostov,RUS,rostov,0
+football_data_couk,Rovaniemi,FIN,rovaniemi,0
+football_data_couk,Antwerp,BEL,royal-antwerp,0
+football_data_couk,Rubin Kazan,RUS,rubin-kazan,0
+football_data_couk,Ruch,POL,ruch-chorzow,0
+football_data_couk,Ruch Chorzow,POL,ruch-chorzow,0
+football_data_couk,RWD Molenbeek,BEL,rwd-molenbeek,0
+football_data_couk,Salernitana,ITA,salernitana,0
+football_data_couk,Salzburg,AUT,salzburg,0
+football_data_couk,Sampdoria,ITA,sampdoria,0
+football_data_couk,Samsunspor,TUR,samsunspor,0
+football_data_couk,Sandecja Nowy S.,POL,sandecja-nowy-s,0
+football_data_couk,Sandefjord,NOR,sandefjord,0
+football_data_couk,Sandnes,NOR,sandnes,0
+football_data_couk,Santa Clara,POR,santa-clara,0
+football_data_couk,Santander,ESP,santander,0
+football_data_couk,Sarpsborg 08,NOR,sarpsborg,0
+football_data_couk,Sassuolo,ITA,sassuolo,0
+football_data_couk,Schaffhausen,SUI,schaffhausen,0
+football_data_couk,Schalke 04,GER,schalke,0
+football_data_couk,Sepsi Sf. Gheorghe,ROU,sepsi-sf-gheorghe,0
+football_data_couk,Seraing,BEL,seraing,0
+football_data_couk,Servette,SUI,servette,0
+football_data_couk,Setubal,POR,setubal,0
+football_data_couk,Sevilla,ESP,sevilla,0
+football_data_couk,Shamrock Rovers,IRL,shamrock-rovers,0
+football_data_couk,Sheffield United,ENG,sheffield-united,0
+football_data_couk,Shelbourne,IRL,shelbourne,0
+football_data_couk,Siena,ITA,siena,0
+football_data_couk,Silkeborg,DEN,silkeborg,0
+football_data_couk,Sion,SUI,sion,0
+football_data_couk,Sirius,SWE,sirius,0
+football_data_couk,Sivasspor,TUR,sivasspor,0
+football_data_couk,SJK,FIN,sjk,0
+football_data_couk,SKA Khabarovsk,RUS,ska-khabarovsk,0
+football_data_couk,Slask Wroclaw,POL,slask-wroclaw,0
+football_data_couk,Sligo Rovers,IRL,sligo-rovers,0
+football_data_couk,Sochaux,FRA,sochaux,0
+football_data_couk,Sochi,RUS,sochi,0
+football_data_couk,Sogndal,NOR,sogndal,0
+football_data_couk,Sonderjyske,DEN,sonderjyske,0
+football_data_couk,Southampton,ENG,southampton,0
+football_data_couk,Sp Gijon,ESP,sp-gijon,0
+football_data_couk,Spal,ITA,spal,0
+football_data_couk,Sparta Rotterdam,NED,sparta-rotterdam,0
+football_data_couk,Spartak Moscow,RUS,spartak-moskva,0
+football_data_couk,Spartak Nalchik,RUS,spartak-nalchik,0
+football_data_couk,Spezia,ITA,spezia,0
+football_data_couk,Sp Braga,POR,sporting-braga,0
+football_data_couk,Sp Lisbon,POR,sporting-cp,0
+football_data_couk,St Etienne,FRA,st-etienne,0
+football_data_couk,St. Gallen,SUI,st-gallen,0
+football_data_couk,St Johnstone,SCO,st-johnstone,0
+football_data_couk,St Mirren,SCO,st-mirren,0
+football_data_couk,St. Patricks,IRL,st-patricks,0
+football_data_couk,St Pauli,GER,st-pauli,0
+football_data_couk,St. Polten,AUT,st-polten,0
+football_data_couk,St Truiden,BEL,st-truiden,0
+football_data_couk,Stabaek,NOR,stabaek,0
+football_data_couk,Brest,FRA,stade-brestois,0
+football_data_couk,Rennes,FRA,stade-rennais,0
+football_data_couk,Stal Mielec,POL,stal-mielec,0
+football_data_couk,Standard,BEL,standard-liege,0
+football_data_couk,Start,NOR,start,0
+football_data_couk,Stoke,ENG,stoke,0
+football_data_couk,Strasbourg,FRA,strasbourg,0
+football_data_couk,Stromsgodset,NOR,stromsgodset,0
+football_data_couk,Sturm Graz,AUT,sturm-graz,0
+football_data_couk,Stuttgart,GER,stuttgart,0
+football_data_couk,Sunderland,ENG,sunderland,0
+football_data_couk,Sundsvall,SWE,sundsvall,0
+football_data_couk,Swansea,ENG,swansea,0
+football_data_couk,Syrianska,SWE,syrianska,0
+football_data_couk,Tambov,RUS,tambov,0
+football_data_couk,Targu Mures,ROU,targu-mures,0
+football_data_couk,Telstar,NED,telstar,0
+football_data_couk,Termalica B-B.,POL,termalica-b-b,0
+football_data_couk,Thun,SUI,thun,0
+football_data_couk,Tirol,AUT,tirol,0
+football_data_couk,Tomsk,RUS,tomsk,0
+football_data_couk,Tondela,POR,tondela,0
+football_data_couk,Torino,ITA,torino,0
+football_data_couk,T. Moscow,RUS,torpedo-moscow,0
+football_data_couk,Torpedo Moscow,RUS,torpedo-moscow,0
+football_data_couk,Tosno,RUS,tosno,0
+football_data_couk,Tottenham,ENG,tottenham-hotspur,0
+football_data_couk,Toulouse,FRA,toulouse,0
+football_data_couk,TPS,FIN,tps,0
+football_data_couk,Trabzonspor,TUR,trabzonspor,0
+football_data_couk,Treaty United,IRL,treaty-united,0
+football_data_couk,Trelleborgs,SWE,trelleborgs,0
+football_data_couk,Tromso,NOR,tromso,0
+football_data_couk,Troyes,FRA,troyes,0
+football_data_couk,Twente,NED,twente,0
+football_data_couk,U. Cluj,ROU,u-cluj,0
+football_data_couk,U Craiova 1948,ROU,u-craiova-2,0
+football_data_couk,UC Dublin,IRL,uc-dublin,0
+football_data_couk,Udinese,ITA,udinese,0
+football_data_couk,Ufa,RUS,ufa,0
+football_data_couk,Ull/Kisa,NOR,ull-kisa,0
+football_data_couk,Umraniyespor,TUR,umraniyespor,0
+football_data_couk,Uniao Madeira,POR,uniao-madeira,0
+football_data_couk,Union Berlin,GER,union-berlin,0
+football_data_couk,St. Gilloise,BEL,union-saint-gilloise,0
+football_data_couk,Unirea Slobozia,ROU,unirea-slobozia,0
+football_data_couk,U Craiova,ROU,univ-craiova,0
+football_data_couk,Univ. Craiova,ROU,univ-craiova,0
+football_data_couk,Ural,RUS,ural,0
+football_data_couk,UTA Arad,ROU,uta-arad,0
+football_data_couk,Utrecht,NED,utrecht,0
+football_data_couk,Vaduz,SUI,vaduz-2,0
+football_data_couk,Valencia,ESP,valencia,0
+football_data_couk,Valenciennes,FRA,valenciennes,0
+football_data_couk,Valerenga,NOR,valerenga,0
+football_data_couk,Valladolid,ESP,valladolid,0
+football_data_couk,Vallecano,ESP,vallecano,0
+football_data_couk,Varberg,SWE,varberg,0
+football_data_couk,Varnamo,SWE,varnamo,0
+football_data_couk,Vaslui,ROU,vaslui,0
+football_data_couk,Vasteras SK,SWE,vasteras,0
+football_data_couk,Vejle,DEN,vejle,0
+football_data_couk,Vendsyssel,DEN,vendsyssel,0
+football_data_couk,Venezia,ITA,venezia,0
+football_data_couk,Veria,GRE,veria,0
+football_data_couk,Verona,ITA,verona,0
+football_data_couk,Vestsjaelland,DEN,vestsjaelland,0
+football_data_couk,Viborg,DEN,viborg,0
+football_data_couk,Viking,NOR,viking,0
+football_data_couk,Villarreal,ESP,villarreal,0
+football_data_couk,Vitesse,NED,vitesse,0
+football_data_couk,Guimaraes,POR,vitoria-guimaraes,0
+football_data_couk,Vizela,POR,vizela,0
+football_data_couk,Vladikavkaz,RUS,vladikavkaz,0
+football_data_couk,Volendam,NED,volendam,0
+football_data_couk,Volga N. Novgorod,RUS,volga-n-novgorod,0
+football_data_couk,Volgar-Astrakhan,RUS,volgar-astrakhan,0
+football_data_couk,Volos NFC,GRE,volos-nfc,0
+football_data_couk,FC Voluntari,ROU,voluntari,0
+football_data_couk,VPS,FIN,vps,0
+football_data_couk,VVV Venlo,NED,vvv-venlo,0
+football_data_couk,Waalwijk,NED,waalwijk,0
+football_data_couk,Wacker Innsbruck,AUT,wacker-innsbruck,0
+football_data_couk,Waregem,BEL,waregem,0
+football_data_couk,Warta Poznan,POL,warta-poznan,0
+football_data_couk,Waterford,IRL,waterford,0
+football_data_couk,Watford,ENG,watford,0
+football_data_couk,Werder Bremen,GER,werder-bremen,0
+football_data_couk,West Brom,ENG,west-brom,0
+football_data_couk,West Ham,ENG,west-ham-united,0
+football_data_couk,Westerlo,BEL,westerlo,0
+football_data_couk,Wexford,IRL,wexford,0
+football_data_couk,Widzew Lodz,POL,widzew-lodz,0
+football_data_couk,Wieczysta Krakow,POL,wieczysta-krakow,0
+football_data_couk,Wigan,ENG,wigan,0
+football_data_couk,Willem II,NED,willem-ii,0
+football_data_couk,Winterthur,SUI,winterthur,0
+football_data_couk,Wisla,POL,wisla,0
+football_data_couk,Wisla Plock,POL,wisla-plock,0
+football_data_couk,Wolfsberger AC,AUT,wolfsberger,0
+football_data_couk,Wolfsburg,GER,wolfsburg,0
+football_data_couk,Wolves,ENG,wolves,0
+football_data_couk,Xamax,SUI,xamax,0
+football_data_couk,Xanthi,GRE,xanthi,0
+football_data_couk,Yeni Malatyaspor,TUR,yeni-malatyaspor,0
+football_data_couk,Yenisey,RUS,yenisey,0
+football_data_couk,Young Boys,SUI,young-boys,0
+football_data_couk,Yverdon,SUI,yverdon,0
+football_data_couk,Zaglebie,POL,zaglebie,0
+football_data_couk,Zaglebie Sosnowiec,POL,zaglebie-sosnowiec,0
+football_data_couk,Zaragoza,ESP,zaragoza,0
+football_data_couk,Zawisza,POL,zawisza,0
+football_data_couk,Zenit,RUS,zenit-st-petersburg,0
+football_data_couk,Zurich,SUI,zurich,0
+football_data_couk,Zwolle,NED,zwolle,0
 football_data_org,PAE AEK,GRE,aek-athen,0
 football_data_org,AFC Ajax,NED,ajax,0
 football_data_org,Arsenal FC,ENG,arsenal,0
