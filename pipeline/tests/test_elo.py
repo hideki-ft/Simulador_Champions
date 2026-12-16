@@ -101,3 +101,19 @@ def test_k_uefa_y_partidos_no_jugados():
     hist, est = calcular(df, p=ParamsElo(r_inicial=1500))
     assert set(est.r) == {"A", "B"}
     assert hist.iloc[0]["elo_post"] - 1500 == pytest.approx(P.k_uefa * (1 - esperado(1500, 1500, False, P)))
+
+
+def test_ligas_de_anio_calendario_no_disparan_regresiones_extra():
+    # ENG ('2016-17') y NOR ('2016') intercalados: una sola regresión, el 1-jul-2017.
+    f = [
+        ("2016-08-20", "2016-17", "ENG", "A", "B", 2, 0, False),
+        ("2016-09-10", "2016", "NOR", "C", "D", 1, 0, False),
+        ("2016-10-01", "2016-17", "ENG", "B", "A", 1, 1, False),
+        ("2017-04-01", "2017", "NOR", "D", "C", 0, 0, False),
+        ("2017-04-08", "2016-17", "ENG", "A", "B", 0, 1, False),
+        ("2017-08-12", "2017-18", "ENG", "A", "B", 1, 0, False),
+    ]
+    hist, _ = calcular(_partidos(f), p=P)
+    reg = hist[hist.competicion == "REGRESION"]
+    assert reg["fecha"].nunique() == 1
+    assert reg["fecha"].iloc[0] == pd.Timestamp("2017-08-11")

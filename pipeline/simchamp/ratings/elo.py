@@ -71,29 +71,34 @@ def calcular(partidos: pd.DataFrame, liga_equipo: dict[str, str] | None = None,
     historial: una fila por equipo y partido con elo_pre y elo_post (para consultas
     "as-of" sin fuga: el Elo al origen t es el último elo_post con fecha < t). La regresión
     entre temporadas va como fila competicion='REGRESION' el día antes del primer partido.
+
+    Frontera de temporada para la regresión: global, el 1 de julio (ciclo()). Las ligas de
+    año calendario (NOR, SWE, IRL, ...) se regresionan a mitad de su temporada: es una
+    aproximación aceptada para no tener una frontera por liga.
     """
     liga_equipo = liga_equipo or {}
     df = partidos[partidos["estado"].eq("jugado")].sort_values("fecha", kind="stable")
     plantillas = _plantillas(df)  # (liga, temporada) → equipos
-    primera = df["temporada"].min() if len(df) else None
+    primera = ciclo(df["fecha"].iloc[0]) if len(df) else None
     est = EstadoElo()
-    temporada_actual = None
+    ciclo_actual = None
     filas: list[tuple] = []
 
     for fila in df.itertuples(index=False):
-        if fila.temporada != temporada_actual:
-            if temporada_actual is not None:
+        c = ciclo(fila.fecha)
+        if c != ciclo_actual:
+            if ciclo_actual is not None:
                 antes = dict(est.r)
                 _regresar(est, p)
                 dia = fila.fecha - pd.Timedelta(days=1)
                 filas.extend((dia, eq, antes[eq], est.r[eq], "REGRESION")
                              for eq in est.r if est.r[eq] != antes[eq])
-            temporada_actual = fila.temporada
+            ciclo_actual = c
         dom = fila.competicion not in UEFA
         for eq in (fila.local_id, fila.visita_id):
             liga = fila.competicion if dom else est.liga_de.get(eq, liga_equipo.get(eq))
             if eq not in est.r:
-                est.r[eq] = (p.r_inicial if fila.temporada == primera
+                est.r[eq] = (p.r_inicial if c == primera
                              else _inicial(est, liga, fila.temporada, plantillas, p))
             if dom:
                 est.liga_de[eq] = fila.competicion
@@ -129,9 +134,16 @@ def _plantillas(df: pd.DataFrame) -> dict[tuple[str, str], set[str]]:
     return out
 
 
+def ciclo(fecha) -> int:
+    """Año de inicio del ciclo 1-jul → 30-jun que contiene `fecha`."""
+    f = pd.Timestamp(fecha)
+    return f.year if f.month >= 7 else f.year - 1
+
+
 def _temporada_previa(temp: str) -> str:
+    """'2016-17' → '2015-16'; '2016' (ligas de año calendario) → '2015'."""
     a = int(temp[:4]) - 1
-    return f"{a}-{str(a + 1)[-2:]}"
+    return str(a) if len(temp) == 4 else f"{a}-{str(a + 1)[-2:]}"
 
 
 def _inicial(est: EstadoElo, liga: str | None, temp: str,
