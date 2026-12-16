@@ -12,3 +12,28 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
 ## Coeficientes UEFA 2026 (`data/ref/coef_uefa_2026.csv`)
 - Criterio 10 de desempate (Art. 18.01). Hay que copiarlos a mano de la fuente oficial de UEFA.
 - Mientras falte, el criterio 10 se resuelve por sorteo (es rarísimo llegar a él).
+
+## Secrets de GitHub para `actualizar.yml`
+- Settings → Secrets and variables → Actions → New repository secret:
+  `FOOTBALL_DATA_ORG_KEY` (obligatorio: calendario y resultados de la Champions en curso),
+  `ODDS_API_KEY` y `ODDSPAPI_KEY` (opcionales: sin ellos el modelo corre sin mezcla de mercado).
+- TODO(pendiente-hideki). Sin `FOOTBALL_DATA_ORG_KEY` el paso de ingesta falla con 403.
+
+## Activar el workflow programado y GitHub Pages
+- El `schedule` de Actions solo corre en la rama por defecto: hay que fusionar la rama de trabajo
+  en `main` (PR normal) para que `actualizar.yml` corra cada 6 h.
+- Pages: Settings → Pages → Source "Deploy from a branch" → `main` / raíz (`/`). La web queda en
+  `https://hideki-ft.github.io/Simulador_Champions/`.
+- Settings → Actions → General → Workflow permissions: "Read and write" (el workflow hace commit de
+  `public/data`).
+
+## Logo de StatsBomb (atribución obligatoria)
+- El README de StatsBomb Open Data pide indicar la fuente y usar su logo del Media Pack
+  (statsbomb.com/media-pack), dominio fuera de la red de la sesión.
+- Paso: bajar el logo y guardarlo como `public/img/statsbomb.png`; la página "Fuentes y
+  atribuciones" ya lo referencia (si falta, muestra solo el texto).
+
+## Verificar términos de uso (TODO(verificar))
+- football-data.org (texto de atribución del plan gratis), The Odds API, OddsPapi y API-Football
+  (redistribución de datos derivados). Sus páginas de términos no son accesibles desde la sesión.
+  Criterio aplicado mientras tanto: solo se publican derivados propios (ver `docs/fuentes.md`).
