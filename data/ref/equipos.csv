@@ -1,0 +1,191 @@
+id,nombre,pais,liga
+aberdeen,Aberdeen FC,SCO,SCO
+aek-athen,AEK Athen,GRE,GRE
+aek-larnaca,AEK Larnaca,CYP,CYP
+ajax,AFC Ajax,NED,NED
+alashkert,FC Alashkert,ARM,ARM
+anderlecht,RSC Anderlecht,BEL,BEL
+anorthosis-famagusta,Anorthosis Famagusta,CYP,CYP
+apoel,APOEL Nikosia,CYP,CYP
+apollon-limassol,Apollon Limassol,CYP,CYP
+aris-limassol,Aris Limassol,CYP,CYP
+arsenal,Arsenal FC,ENG,ENG
+astana,FK Astana,KAZ,KAZ
+aston-villa,Aston Villa FC,ENG,ENG
+atalanta,Atalanta BC,ITA,ITA
+athletic,Athletic Club,ESP,ESP
+atletico-madrid,Club Atlético de Madrid,ESP,ESP
+austria-wien,Austria Wien,AUT,AUT
+az-alkmaar,AZ Alkmaar,NED,NED
+ballkani,KF Ballkani,KOS,KOS
+barcelona,FC Barcelona,ESP,ESP
+basel,FC Basel 1893,SUI,SUI
+bate-borisov,BATE Borisov,BLR,BLR
+bayer-leverkusen,Bayer 04 Leverkusen,GER,GER
+bayern-munchen,FC Bayern München,GER,GER
+benfica,Sport Lisboa e Benfica,POR,POR
+besiktas,Beşiktaş,TUR,TUR
+bodo-glimt,FK Bodø/Glimt,NOR,NOR
+bologna,Bologna FC 1909,ITA,ITA
+bor-monchengladbach,Bor. Mönchengladbach,GER,GER
+borac-banja-luka,Borac Banja Luka,BIH,BIH
+borussia-dortmund,Borussia Dortmund,GER,GER
+breidablik,Breiðablik,ISL,ISL
+brighton-hove-albion,Brighton & Hove Albion,ENG,ENG
+brondby,Brøndby IF,DEN,DEN
+celje,NK Celje,SVN,SVN
+celtic,Celtic FC,SCO,SCO
+cercle-brugge,Cercle Brugge,BEL,BEL
+cfr-cluj,CFR Cluj,ROU,ROU
+chelsea,Chelsea FC,ENG,ENG
+club-brugge,Club Brugge KV,BEL,BEL
+crvena-zvezda,FK Crvena Zvezda,SRB,SRB
+cs-petrocub,CS Petrocub,MDA,MDA
+cska-moskva,CSKA Moskva,RUS,RUS
+cska-sofia,CSKA Sofia,BUL,BUL
+cukaricki,FK Čukarički,SRB,SRB
+dinamo-kiev,Dinamo Kiev,UKR,UKR
+dinamo-minsk,Dinamo Minsk,BLR,BLR
+dinamo-zagreb,GNK Dinamo Zagreb,CRO,CRO
+djurgardens,Djurgårdens IF,SWE,SWE
+dnipro,SK Dnipro-1,UKR,UKR
+dundalk,Dundalk FC,IRL,IRL
+eintracht-frankfurt,Eintracht Frankfurt,GER,GER
+elfsborg,IF Elfsborg,SWE,SWE
+fcsb,FCSB,ROU,ROU
+fenerbahce,Fenerbahçe,TUR,TUR
+ferencvaros,Ferencvárosi TC,HUN,HUN
+feyenoord,Feyenoord Rotterdam,NED,NED
+fiorentina,ACF Fiorentina,ITA,ITA
+flora,FC Flora,EST,EST
+freiburg,SC Freiburg,GER,GER
+galatasaray,Galatasaray SK,TUR,TUR
+genk,KRC Genk,BEL,BEL
+gent,KAA Gent,BEL,BEL
+girona,Girona FC,ESP,ESP
+granada,Granada CF,ESP,ESP
+hacken,BK Häcken,SWE,SWE
+hapoel-be-er-sheva,Hapoel Be'er Sheva,ISR,ISR
+heart-of-midlothian,Heart of Midlothian,SCO,SCO
+heidenheim,1. FC Heidenheim 1846,GER,GER
+hjk-helsinki,HJK Helsinki,FIN,FIN
+hoffenheim,1899 Hoffenheim,GER,GER
+inter,FC Internazionale Milano,ITA,ITA
+istanbul-basaksehir,İstanbul Başakşehir,TUR,TUR
+jablonec,FK Jablonec,CZE,CZE
+jagiellonia-bialystok,Jagiellonia Białystok,POL,POL
+juventus,Juventus FC,ITA,ITA
+kairat,FK Kairat,KAZ,KAZ
+ki-klaksvik,KÍ Klaksvík,FRO,FRO
+kobenhavn,FC København,DEN,DEN
+koln,1. FC Köln,GER,GER
+krasnodar,FK Krasnodar,RUS,RUS
+larne,Larne FC,NIR,NIR
+lask,LASK,AUT,AUT
+lazio,Lazio Roma,ITA,ITA
+lech-poznan,Lech Poznań,POL,POL
+legia-warszawa,Legia Warszawa,POL,POL
+leicester-city,Leicester City,ENG,ENG
+lens,RC Lens,FRA,FRA
+lille,Lille OSC,FRA,FRA
+lincoln-red-imps,Lincoln Red Imps,GIB,GIB
+liverpool,Liverpool FC,ENG,ENG
+lokomotiv-moskva,Lokomotiv Moskva,RUS,RUS
+ludogorets-razgrad,PFC Ludogorets Razgrad,BUL,BUL
+lugano,FC Lugano,SUI,SUI
+maccabi-haifa,Maccabi Haifa,ISR,ISR
+maccabi-tel-aviv,Maccabi Tel Aviv,ISR,ISR
+malaga,Málaga CF,ESP,ESP
+malmo,Malmö FF,SWE,SWE
+manchester-city,Manchester City FC,ENG,ENG
+manchester-united,Manchester United,ENG,ENG
+maribor,NK Maribor,SVN,SVN
+midtjylland,FC Midtjylland,DEN,DEN
+milan,AC Milan,ITA,ITA
+mlada-boleslav,FK Mladá Boleslav,CZE,CZE
+molde,Molde FK,NOR,NOR
+monaco,AS Monaco FC,MCO,FRA
+montpellier,Montpellier HSC,FRA,FRA
+nantes,FC Nantes,FRA,FRA
+napoli,SSC Napoli,ITA,ITA
+newcastle-united,Newcastle United FC,ENG,ENG
+nice,OGC Nice,FRA,FRA
+noah,FC Noah,ARM,ARM
+nordsjaelland,FC Nordsjælland,DEN,DEN
+ns-mura,NŠ Mura,SVN,SVN
+olimpija-ljubljana,Olimpija Ljubljana,SVN,SVN
+olympiakos,PAE Olympiakos SFP,GRE,GRE
+olympique-lyonnais,Olympique Lyonnais,FRA,FRA
+olympique-marseille,Olympique de Marseille,FRA,FRA
+omonia-nikosia,Omonia Nikosia,CYP,CYP
+otelul-galati,Oţelul Galaţi,ROU,ROU
+panathinaikos,Panathinaikos,GRE,GRE
+paok,PAOK Saloniki,GRE,GRE
+paphos,Paphos FC,CYP,CYP
+paris-saint-germain,Paris Saint-Germain FC,FRA,FRA
+partizan,Partizan,SRB,SRB
+porto,FC Porto,POR,POR
+psv,PSV,NED,NED
+pyunik,Pyunik FC,ARM,ARM
+qarabag,Qarabağ Ağdam FK,AZE,AZE
+rakow-czestochowa,Raków Częstochowa,POL,POL
+randers,Randers FC,DEN,DEN
+rangers,Rangers FC,SCO,SCO
+rapid-wien,Rapid Wien,AUT,AUT
+rb-leipzig,RB Leipzig,GER,GER
+real-betis,Real Betis,ESP,ESP
+real-madrid,Real Madrid CF,ESP,ESP
+real-sociedad,Real Sociedad,ESP,ESP
+rfs,FK RFS,LVA,LVA
+rijeka,HNK Rijeka,CRO,CRO
+roma,AS Roma,ITA,ITA
+rostov,FK Rostov,RUS,RUS
+royal-antwerp,Royal Antwerp FC,BEL,BEL
+salzburg,FC Red Bull Salzburg,AUT,AUT
+schalke,FC Schalke 04,GER,GER
+servette,Servette FC,SUI,SUI
+sevilla,Sevilla FC,ESP,ESP
+shakhtar-donetsk,FK Shakhtar Donetsk,UKR,UKR
+shamrock-rovers,Shamrock Rovers,IRL,IRL
+sheriff,FC Sheriff,MDA,MDA
+silkeborg,Silkeborg IF,DEN,DEN
+sivasspor,Sivasspor,TUR,TUR
+slavia-praha,SK Slavia Praha,CZE,CZE
+slovacko,1. FC Slovácko,CZE,CZE
+slovan-bratislava,ŠK Slovan Bratislava,SVK,SVK
+slovan-liberec,Slovan Liberec,CZE,CZE
+sparta-praha,AC Sparta Praha,CZE,CZE
+spartak-moskva,Spartak Moskva,RUS,RUS
+spartak-trnava,Spartak Trnava,SVK,SVK
+sporting-braga,Sporting Braga,POR,POR
+sporting-cp,Sporting Clube de Portugal,POR,POR
+st-gallen,FC St. Gallen,SUI,SUI
+stade-brestois,Stade Brestois 29,FRA,FRA
+stade-rennais,Stade Rennais,FRA,FRA
+standard-liege,Standard Liège,BEL,BEL
+sturm-graz,SK Sturm Graz,AUT,AUT
+stuttgart,VfB Stuttgart,GER,GER
+the-new-saints,The New Saints,WAL,WAL
+tottenham-hotspur,Tottenham Hotspur FC,ENG,ENG
+toulouse,Toulouse FC,FRA,FRA
+trabzonspor,Trabzonspor,TUR,TUR
+tsc-backa-topola,TSC Bačka Topola,SRB,SRB
+twente,FC Twente,NED,NED
+union-berlin,1. FC Union Berlin,GER,GER
+union-saint-gilloise,Royale Union Saint-Gilloise,BEL,BEL
+vaduz,FC Vaduz,LIE,LIE
+valencia,Valencia CF,ESP,ESP
+vikingur-reykjavik,Víkingur Reykjavík,ISL,ISL
+viktoria-plzen,Viktoria Plzeň,CZE,CZE
+villarreal,Villarreal CF,ESP,ESP
+vitesse,Vitesse,NED,NED
+vitoria-guimaraes,Vitória Guimarães,POR,POR
+west-ham-united,West Ham United,ENG,ENG
+wolfsberger,Wolfsberger AC,AUT,AUT
+wolfsburg,VfL Wolfsburg,GER,GER
+young-boys,BSC Young Boys,SUI,SUI
+zalgiris,FK Žalgiris,LTU,LTU
+zenit-st-petersburg,Zenit St. Petersburg,RUS,RUS
+zorya-lugansk,Zorya Lugansk,UKR,UKR
+zrinjski-mostar,Zrinjski Mostar,BIH,BIH
+zurich,FC Zürich,SUI,SUI
