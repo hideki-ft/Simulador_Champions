@@ -30,12 +30,14 @@ def construir(partidos: pd.DataFrame, equipos: pd.DataFrame, presentacion: pd.Da
     ids = sorted(set(u["local_id"]) | set(u["visita_id"]))
     pres = presentacion.set_index("id")
     eq = equipos.set_index("id")
-    faltan = [i for i in ids if i not in pres.index]
-    if faltan:
-        raise ValueError(f"faltan códigos/colores en presentacion_equipos.csv: {faltan}")
-    lista_eq = [dict(id=i, nombre=pres.loc[i, "nombre_corto"], codigo=pres.loc[i, "codigo"],
-                     pais=eq.loc[i, "pais"], colores=[pres.loc[i, "color1"], pres.loc[i, "color2"]])
-                for i in ids]
+    lista_eq = []
+    for i in ids:
+        if i in pres.index:  # códigos y colores propios (data/ref/presentacion_equipos.csv)
+            lista_eq.append(dict(id=i, nombre=pres.loc[i, "nombre_corto"], codigo=pres.loc[i, "codigo"],
+                                 pais=eq.loc[i, "pais"], colores=[pres.loc[i, "color1"], pres.loc[i, "color2"]]))
+        else:  # temporadas pasadas (backtest): código provisional y gris neutro
+            lista_eq.append(dict(id=i, nombre=eq.loc[i, "nombre"], codigo=i.replace("-", "")[:3].upper(),
+                                 pais=eq.loc[i, "pais"], colores=["#9c9c9c", "#ffffff"]))
     partidos_json = []
     for _, r in u.iterrows():
         partidos_json.append(dict(
