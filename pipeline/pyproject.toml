@@ -16,6 +16,7 @@ dependencies = [
     "requests",
     "python-dotenv",
     "tabulate",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]
