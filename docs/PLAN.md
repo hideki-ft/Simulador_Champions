@@ -37,14 +37,16 @@ La especificación matemática está en `docs/MODELO.md` (las secciones se citan
 
 ## Fase 2 — Arnés de evaluación y líneas base
 
-- [ ] `evaluacion/metricas.py`: RPS, log-loss, Brier, calibración por deciles, IC bootstrap. Test: 0.145 / 0.445 (MODELO §8)
-- [ ] `evaluacion/walk_forward.py`: un origen por jornada; congela datos y Elo en el origen; guarda las predicciones por partido en `data/interim/preds_<modelo>.parquet`
-- [ ] `modelos/maher.py`: **línea base A** (Poisson MLE sin decaimiento)
-- [ ] `modelos/motor_v1.py`: **línea base B**, el v1 reproducido. Sus 5 stats se derivan de ventanas móviles de 10 partidos de liga: tiros_arco = tiros a puerta, conversion = goles / tiros a puerta, tiros_concedidos = tiros a puerta del rival, posesion = 0.5 si no hay dato, racha = 0. Documentar estas aproximaciones
-- [ ] **Benchmark mercado**: cuotas de cierre sin margen (método de potencia, MODELO §4.1)
-- [ ] `evaluacion/reporte.py`: tabla comparativa + gráfico de calibración (PNG en `docs/figuras/`)
+- [x] `evaluacion/metricas.py`: RPS, log-loss, Brier, calibración por deciles, IC bootstrap. Test: 0.145 / 0.445 (MODELO §8)
+- [x] `evaluacion/walk_forward.py`: un origen por jornada; congela datos y Elo en el origen; guarda las predicciones por partido en `data/interim/preds_<modelo>.parquet`
+- [x] `modelos/maher.py`: **línea base A** (Poisson MLE sin decaimiento)
+- [x] `modelos/motor_v1.py`: **línea base B**, el v1 reproducido. Sus 5 stats se derivan de ventanas móviles de 10 partidos de liga: tiros_arco = tiros a puerta, conversion = goles / tiros a puerta, tiros_concedidos = tiros a puerta del rival, posesion = 0.5 si no hay dato, racha = 0. Documentar estas aproximaciones
+- [x] **Benchmark mercado**: cuotas de cierre sin margen (método de potencia, MODELO §4.1)
+- [x] `evaluacion/reporte.py`: tabla comparativa + gráfico de calibración (PNG en `docs/figuras/`)
 
 **Aceptación**: tabla con RPS e IC de A, B y mercado sobre el split de tuning (el holdout se corre una sola vez, al final de la fase, y se registra).
+
+**Estado (2026-12-16)**: cumplida. Tabla en `docs/experimentos.md` (tuning y holdout), corridas del holdout en `docs/holdout_log.md`, calibración en `docs/figuras/fase2_*.png`. El mercado se evalúa solo en ligas: no hay cuotas UCL históricas (ver `docs/decisiones.md`).
 
 ---
 

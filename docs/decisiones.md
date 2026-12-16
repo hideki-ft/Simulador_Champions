@@ -23,3 +23,53 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   columna `casa_cuota` registra cuál se usó.
 - **Por qué**: desde 2026-27 el CSV ya no trae Pinnacle.
 - **Alternativa descartada**: usar siempre el promedio (peor calidad cuando sí hay Pinnacle).
+
+## 2026-12-16 — Diseño del walk-forward
+- **Decisión**: un origen por semana con partidos UCL del split (lunes 00:00). Se entrena con todo
+  partido jugado con fecha < origen y se pronostican los partidos de [origen, origen + 7 días): la UCL
+  (métrica principal) y, como métrica secundaria, las ligas que caen en esas semanas. El predictor
+  recibe el partido objetivo sin goles ni estado; el Elo se congela en el origen.
+- **Por qué**: un origen por jornada UCL cumple MODELO §8 y el mismo ajuste sirve para las ligas de
+  esa semana sin costo extra. El lunes deja fuera de la muestra los partidos del martes/miércoles.
+- **Alternativa descartada**: orígenes semanales todo el año para las ligas (3× más ajustes por
+  modelo; se puede activar si hace falta más potencia en ligas).
+
+## 2026-12-16 — Línea base A (Maher): ventana de 5 temporadas y mínimo de 5 partidos
+- **Decisión**: Maher sin decaimiento con ventana de 1825 días y solo equipos con ≥ 5 partidos en la
+  ventana (el resto, equipo promedio). Elegido en tuning: 365 d → 0.1986, 730 → 0.1945, 1095 →
+  0.1931, 1460 → 0.1888, 1825 → 0.1884 (RPS UCL); mínimo 0 → 0.1901, 5 → 0.1884, 10 → 0.1884.
+- **Por qué**: sin prior, un equipo con 1–2 partidos en la ventana da λ ≈ 0 (p. ej. un solo 0-0 →
+  a, d → −∞). La ventana de 5 temporadas es la misma de Dixon-Coles (MODELO §3.3), así el paso
+  "+ decaimiento" de la ablación compara solo el efecto de los pesos.
+- **Alternativa descartada**: Maher puro sin mínimo (0.1901 en tuning y casos patológicos).
+
+## 2026-12-16 — Línea base B (motor v1) y su variante calibrada
+- **Decisión**: el v1 se reproduce como lo pide el PLAN (stats de los últimos 10 partidos de liga,
+  posesión 0.5, racha 0, mediaXg = 1.25 del comentario "UCL ≈ 1.25") y su distribución a 90' se
+  calcula EXACTA con programación dinámica (verificada contra 200 000 simulaciones del JS). Tiros a
+  puerta concedidos faltantes = goles en contra × 3.42 (tiros a puerta por gol de las ligas con tiros
+  antes del 2016-07-01). Además se reporta "v1 calibrado" con mediaXg = 0.4, el mejor de la rejilla
+  {0.3, …, 0.8, 1.25} en tuning.
+- **Por qué**: con stats reales el v1 predice 6.2 goles por partido UCL (real 3.05): sus
+  constantes (ATTACK_REF = 1, DEFENSE_REF = 4) suponen stats de otra escala y no hay fuerza de liga.
+  La variante calibrada evita comparar contra un rival de paja; aun así sigue muy lejos de Maher.
+- **Alternativa descartada**: reescalar las stats por liga (sería otro modelo, ya no el v1).
+
+## 2026-12-16 — Benchmark de mercado solo en ligas
+- **Decisión**: el mercado (método de potencia; Shin como control) se evalúa en los partidos de liga
+  de las semanas UCL. En la UCL se reporta "sin cuotas".
+- **Por qué**: ninguna fuente actual trae cuotas UCL históricas (OddsPapi requiere key en la URL,
+  ver PENDIENTES). Potencia y Shin dan el mismo RPS (0.1971 vs 0.1971 en tuning).
+- **Alternativa descartada**: estimar cuotas UCL con otra fuente sin licencia (prohibido, regla 3).
+
+## 2026-12-16 — Cómo se decide "mejora" (regla 1)
+- **Decisión**: cada comparación se hace sobre los mismos partidos con la diferencia pareada
+  ΔRPS = RPS_nuevo − RPS_base: IC95 bootstrap pareado (2000 remuestreos) y p de Diebold-Mariano.
+  Un componente entra solo si el IC95 de ΔRPS queda entero por debajo de 0 (equivale a DM p < 0.05,
+  criterio que el PLAN acepta en la Fase 3). En cada tabla se informa también si los IC95 marginales
+  de cada modelo se solapan, que es el criterio más estricto de CLAUDE.md.
+- **Por qué**: con 619 partidos UCL, el IC95 marginal del RPS mide ±0.012; casi todo ese ruido es
+  común a los dos modelos (depende del partido, no del modelo) y se cancela al comparar pareado. El
+  criterio marginal rechazaría casi cualquier mejora real de un componente.
+- **Alternativa descartada**: exigir IC marginales disjuntos para cada componente (se reporta, pero
+  no se usa para activar componentes).
