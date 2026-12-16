@@ -73,3 +73,15 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   criterio marginal rechazaría casi cualquier mejora real de un componente.
 - **Alternativa descartada**: exigir IC marginales disjuntos para cada componente (se reporta, pero
   no se usa para activar componentes).
+
+## 2026-12-16 — Workflow en local sin Docker
+
+- **Decisión:** `scripts/correr_workflow_local.py` corre los workflows en local: clona el último
+  commit en un directorio temporal, emula `checkout`/`setup-python`/`setup-node`/`cache` y ejecuta
+  los pasos `run:` con `bash -eo pipefail`. La caché `data/raw` se COPIA desde el repo (son los
+  "datos de prueba": crudos ya descargados) y `git push` va a un repo bare desechable.
+- **Por qué:** no hay demonio de Docker en el contenedor, así que `act` no corre. El ejecutor
+  prueba los mismos comandos del YAML sin tocar el `data/` compartido ni el origin real.
+- **Descartado:** `act` (necesita Docker); correr el orquestador a mano (no probaría el YAML).
+- **Nota de dependencias:** `penaltyblog` (solo `dev`, para la paridad de la Fase 3) arrastra un
+  paquete marcador de PyPI llamado `socks==0` sin código (solo metadatos). No se usa en producción.
