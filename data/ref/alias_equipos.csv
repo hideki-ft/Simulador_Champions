@@ -1,4 +1,58 @@
 fuente,nombre_fuente,pais_fuente,id,revisar
+football_data_org,PAE AEK,GRE,aek-athen,0
+football_data_org,AFC Ajax,NED,ajax,0
+football_data_org,Arsenal FC,ENG,arsenal,0
+football_data_org,Aston Villa FC,ENG,aston-villa,0
+football_data_org,Atalanta BC,ITA,atalanta,0
+football_data_org,Athletic Club,ESP,athletic,0
+football_data_org,Club Atlético de Madrid,ESP,atletico-madrid,0
+football_data_org,FC Barcelona,ESP,barcelona,0
+football_data_org,Bayer 04 Leverkusen,GER,bayer-leverkusen,0
+football_data_org,FC Bayern München,GER,bayern-munchen,0
+football_data_org,Sport Lisboa e Benfica,POR,benfica,0
+football_data_org,FK Bodø/Glimt,NOR,bodo-glimt,0
+football_data_org,Borussia Dortmund,GER,borussia-dortmund,0
+football_data_org,Chelsea FC,ENG,chelsea,0
+football_data_org,Club Brugge KV,BEL,club-brugge,0
+football_data_org,Como 1907,ITA,como,0
+football_data_org,Eintracht Frankfurt,GER,eintracht-frankfurt,0
+football_data_org,Fenerbahçe SK,TUR,fenerbahce,0
+football_data_org,Feyenoord Rotterdam,NED,feyenoord,0
+football_data_org,Galatasaray SK,TUR,galatasaray,0
+football_data_org,FC Internazionale Milano,ITA,inter,0
+football_data_org,Juventus FC,ITA,juventus,0
+football_data_org,FK Kairat,KAZ,kairat,0
+football_data_org,FC København,DEN,kobenhavn,0
+football_data_org,LASK Linz,AUT,lask,0
+football_data_org,Racing Club de Lens,FRA,lens,0
+football_data_org,Lille OSC,FRA,lille,0
+football_data_org,Liverpool FC,ENG,liverpool,0
+football_data_org,Manchester City FC,ENG,manchester-city,0
+football_data_org,Manchester United FC,ENG,manchester-united,0
+football_data_org,AS Monaco FC,MCO,monaco,0
+football_data_org,SSC Napoli,ITA,napoli,0
+football_data_org,Newcastle United FC,ENG,newcastle-united,0
+football_data_org,PAE Olympiakos SFP,GRE,olympiakos,0
+football_data_org,Olympique de Marseille,FRA,olympique-marseille,0
+football_data_org,Paphos FC,CYP,paphos,0
+football_data_org,Paris Saint-Germain FC,FRA,paris-saint-germain,0
+football_data_org,FC Porto,POR,porto,0
+football_data_org,PSV,NED,psv,0
+football_data_org,Qarabağ Ağdam FK,AZE,qarabag,0
+football_data_org,RB Leipzig,GER,rb-leipzig,0
+football_data_org,Real Betis Balompié,ESP,real-betis,0
+football_data_org,Real Madrid CF,ESP,real-madrid,0
+football_data_org,AS Roma,ITA,roma,0
+football_data_org,Sabah FK,AZE,sabah,0
+football_data_org,FK Shakhtar Donetsk,UKR,shakhtar-donetsk,0
+football_data_org,SK Slavia Praha,CZE,slavia-praha,0
+football_data_org,ŠK Slovan Bratislava,SVK,slovan-bratislava,0
+football_data_org,Sporting Clube de Portugal,POR,sporting-cp,0
+football_data_org,VfB Stuttgart,GER,stuttgart,0
+football_data_org,Tottenham Hotspur FC,ENG,tottenham-hotspur,0
+football_data_org,Royale Union Saint-Gilloise,BEL,union-saint-gilloise,0
+football_data_org,Viking FK,NOR,viking,0
+football_data_org,Villarreal CF,ESP,villarreal,0
 openfootball,Aberdeen FC,SCO,aberdeen,0
 openfootball,AEK Athen,GRE,aek-athen,0
 openfootball,AEK Larnaca,CYP,aek-larnaca,0
