@@ -15,15 +15,16 @@ def _preds(p, comp, ids, res):
 def test_comparar_pareado_y_sobre_interseccion():
     ids = [f"m{k}" for k in range(200)]
     res = [0] * 100 + [1] * 50 + [2] * 50
-    a = _preds((0.5, 0.25, 0.25), "UCL", ids, res)
-    b = _preds((0.4, 0.3, 0.3), "UCL", ids, res)
-    b.loc[:9, ["p_l", "p_e", "p_v"]] = np.nan  # b no predice 10 partidos → se comparan 190
-    t = R.comparar({"a": a, "b": b}, "UCL", "a")
-    assert set(t["n"]) == {190}
+    a = _preds((0.5, 0.25, 0.25), "ENG", ids, res)
+    b = _preds((0.4, 0.3, 0.3), "ENG", ids, res)
+    b.loc[:9, ["p_l", "p_e", "p_v"]] = np.nan  # b (como el mercado) no cubre 10 partidos
+    t = R.comparar({"a": a, "b": b}, "ligas_con_cuota", "a", ids_con_cuota=set(ids))
+    assert set(t["n"]) == {190}  # se comparan sobre la intersección
     fb = t[t.modelo == "b"].iloc[0]
     assert fb["d_lo"] <= fb["d_rps"] <= fb["d_hi"]
-    md = R.tabla_markdown(t, "a")
-    assert "| UCL | `b` | 190 |" in md
+    assert "| ligas_con_cuota | `b` | 190 |" in R.tabla_markdown(t, "a")
+    t2 = R.comparar({"a": a, "b": b}, "ligas", "a")
+    assert list(t2["modelo"]) == ["a"] and t2["n"].iloc[0] == 200  # fuera de 'con cuota' se omite b
 
 
 def test_mercado_sin_cuotas_en_ucl_se_omite():

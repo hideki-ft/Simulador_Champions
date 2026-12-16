@@ -51,7 +51,10 @@ def comparar(preds: dict[str, pd.DataFrame], sub: str, referencia: str,
         d = df[mascara(df, sub)]
         if sub == "ligas_con_cuota":
             d = d[d["id_partido"].isin(ids_con_cuota or set())]
-        d = d[d[["p_l", "p_e", "p_v"]].notna().all(axis=1)]
+        completo = d[["p_l", "p_e", "p_v"]].notna().all(axis=1)
+        if sub != "ligas_con_cuota" and not completo.all():
+            continue  # modelo que no cubre todo el subconjunto (p. ej. el mercado sin cuotas)
+        d = d[completo]
         if len(d):
             validos[etq] = d.set_index(["id_partido", "origen"])
     if not validos:
@@ -159,6 +162,7 @@ def main(argv=None) -> None:
     ap.add_argument("--mercado", default="mercado", help="etiqueta del mercado para 'ligas_con_cuota'")
     ap.add_argument("--registrar", action="store_true", help="agregar filas a docs/experimentos.md")
     ap.add_argument("--figura", default=None, help="prefijo de las figuras en docs/figuras/")
+    ap.add_argument("--subconjuntos", nargs="+", default=list(SUBCONJUNTOS), choices=SUBCONJUNTOS)
     a = ap.parse_args(argv)
 
     preds, metas = {}, {}
@@ -169,7 +173,7 @@ def main(argv=None) -> None:
     if a.mercado in preds:
         m = preds[a.mercado]
         ids_cuota = set(m.loc[m["p_l"].notna(), "id_partido"])
-    tablas = [comparar(preds, s, ref, ids_cuota) for s in SUBCONJUNTOS]
+    tablas = [comparar(preds, s, ref, ids_cuota) for s in a.subconjuntos]
     t = pd.concat([x for x in tablas if len(x)], ignore_index=True)
     print(tabla_markdown(t, ref))
     if a.registrar:
