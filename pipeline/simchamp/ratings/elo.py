@@ -182,3 +182,50 @@ def elo_en(hist: pd.DataFrame, fecha) -> dict[str, float]:
     """Elo congelado al origen: último elo_post de cada equipo con fecha < `fecha` (sin fuga)."""
     h = hist[hist["fecha"] < pd.Timestamp(fecha)]
     return h.groupby("equipo")["elo_post"].last().to_dict()
+
+
+def exportar_json(hist: pd.DataFrame, equipos: pd.DataFrame, ruta, fecha_corte,
+                  dias_activo: int = 400) -> dict:
+    """public/data/elo.json: Elo al corte de los equipos con partidos en los últimos
+    `dias_activo` días. Artefacto propio derivado (CLAUDE.md regla 5)."""
+    import json
+
+    corte = pd.Timestamp(fecha_corte)
+    h = hist[hist["fecha"] < corte]
+    ultimo = h[h["competicion"] != "REGRESION"].groupby("equipo")["fecha"].max()
+    activos = ultimo[ultimo >= corte - pd.Timedelta(days=dias_activo)].index
+    r = elo_en(h, corte)
+    info = equipos.set_index("id")
+    salida = {
+        "version": "2.0.0", "fecha_corte": corte.date().isoformat(),
+        "parametros": ParamsElo().__dict__,
+        "equipos": {i: {"nombre": info.at[i, "nombre"], "liga": info.at[i, "liga"], "elo": round(r[i], 1)}
+                    for i in sorted(activos, key=lambda i: -r[i])},
+    }
+    with open(ruta, "w", encoding="utf-8") as f:
+        json.dump(salida, f, ensure_ascii=False, indent=1)
+    return salida
+
+
+if __name__ == "__main__":
+    import argparse
+    from pathlib import Path
+
+    from simchamp.normalizar.equipos import cargar_ref
+
+    ap = argparse.ArgumentParser(description="Elo de clubes → elo_diario.parquet y public/data/elo.json")
+    ap.add_argument("--partidos", type=Path, default=Path("../data/interim/partidos.parquet"))
+    ap.add_argument("--salida", type=Path, default=Path("../data/interim/elo_diario.parquet"))
+    ap.add_argument("--json", type=Path, default=Path("../public/data/elo.json"))
+    ap.add_argument("--corte", default=None, help="AAAA-MM-DD (por defecto, hoy)")
+    a = ap.parse_args()
+    eq, _ = cargar_ref()
+    hist, _ = calcular(pd.read_parquet(a.partidos), liga_equipo=dict(zip(eq["id"], eq["liga"])))
+    hist.to_parquet(a.salida, index=False)
+    corte = a.corte or pd.Timestamp.today().date().isoformat()
+    s = exportar_json(hist, eq, a.json, corte)
+    print(f"{len(hist)} filas → {a.salida}; {len(s['equipos'])} equipos activos → {a.json}")
+    for i, (k, v) in enumerate(s["equipos"].items()):
+        if i == 15:
+            break
+        print(f"  {k:24s} {v['liga']}  {v['elo']:7.1f}")
