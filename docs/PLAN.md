@@ -57,6 +57,14 @@ La especificación matemática está en `docs/MODELO.md` (las secciones se citan
 - [ ] `exportar/params.py` → `public/data/params_ucl.json` (esquema abajo)
 - [ ] (Opcional, rama aparte) `modelos/lgbm_poisson.py` (MODELO §5), explicado paso a paso para Hideki
 
+**Fase 3b — Selecciones** (lo pide la Fase 8; `docs/MUNDIAL_FIGHTER.md` §2):
+- [ ] Ingesta de partidos internacionales con licencia verificada (openfootball/worldcup CC0 y, si
+  hace falta, otra fuente CC0) con marcador a 90'
+- [ ] Elo de selecciones (MODELO §2, réplica de eloratings.net) con tests de propiedades
+- [ ] Dixon-Coles internacional (mismas piezas que clubes; localía solo para el anfitrión)
+- [ ] Validación con los Mundiales 2018 y 2022 (RPS por partido, TRPS) y comparación con el 2026 real
+- [ ] `public/data/params_mundial.json` (mismo esquema que `params_ucl.json`)
+
 Esquema `params_ucl.json`:
 ```json
 { "version": "2.0.0", "fecha_corte": "AAAA-MM-DD", "modelo": "dc_elo_liga_mkt",
@@ -79,7 +87,11 @@ Esquema `params_ucl.json`:
 - [ ] `motor/dixonColes.js`: matriz, CDF y muestreo (búsqueda binaria). **Test de paridad con Python**: fixtures JSON generados por `pipeline/tests/` → misma matriz a 1e-12
 - [ ] `motor/partido.js`: un partido (90' + prórroga κ + penales) y generación de `eventos` para animar
 - [ ] `motor/torneoUCL.js`: fase de liga con calendario real, tabla con los desempates del Art. 18.01, playoff, cuadro, ida y vuelta, final neutral (MODELO §7.1). Tests unitarios de cada desempate con tablas armadas a mano
+- [ ] `motor/torneoMundial.js`: formatos de 32 (2018, 2022) y 48 equipos (2026), grupos, mejores
+  terceros, cuadro (MODELO §7.2)
 - [ ] Incertidumbre S × M (MODELO §7.5) con muestreo vía `cov.L`
+- [ ] Racha dentro del torneo (MODELO §7.6) con `K_sim` configurable; `K_sim` se elige con TRPS
+  (UCL 2024-25 y 2025-26, Mundiales 2018 y 2022) y queda en 0 si no mejora
 - [ ] `motor/index.js` (API pública `Motor2`):
   - `cargarParametros(url | objeto)`
   - `probPartido(idA, idB, { neutral })` → `{ pL, pE, pV, matriz, lambdas }`
@@ -120,6 +132,30 @@ Esquema `params_ucl.json`:
 - [ ] `index.html` del Simulador Champions (vanilla, estética del equipo): tabla de probabilidades, detalle de partido, modo en vivo y "¿qué pasa si…?" (fijar un resultado y re-simular en el Worker)
 - [ ] Página de metodología: qué cambió frente a v1 y la tabla de RPS
 - [ ] Mundial Fighter: **decisión aparte del equipo**. Motor2 ya es compatible con su API
+
+---
+
+## Fase 8 — Mundial Fighter: 2 competiciones × 2 modos
+
+Especificación completa en `docs/MUNDIAL_FIGHTER.md` (reemplaza la antigua regla 7 de CLAUDE.md
+para esta fase). Se trabaja en una rama propia de `hideki-ft/mundial-fighter`.
+
+- [ ] `scripts/sincronizar_motor.sh` → `mundial-fighter/motor2/` (versión fijada en `motor2/VERSION`)
+- [ ] Datos: `params_ucl.json`, `calendario_ucl.json`, `params_mundial.json` y colores/códigos propios
+- [ ] Flujo START → competición (Champions / Mundial) → modo (Apuesta / Torneo)
+- [ ] Modo Apuesta con los 36 clubes o las 48 selecciones, duelo con `Motor2.simularDuelo` (neutral);
+  easter egg de Perú solo en Mundial
+- [ ] Modo Torneo Champions: 8 jornadas con tabla animada de 36 y zonas, cuadro con ida y vuelta,
+  inicio "Desde hoy" / "Desde cero"
+- [ ] Modo Torneo Mundial: 12 grupos, mejores terceros, cuadro de 32 → final
+- [ ] Panel de equipo y P(campeón) en vivo (Worker, 2,000 torneos < 300 ms), controles, partido minuto
+  a minuto, celebración, "ver en pelea"
+- [ ] `CLAUDE.md` de mundial-fighter actualizado (reglas 1–2 y los dos modos); extras intactos
+- [ ] Playwright: las 4 combinaciones hasta el final, sin errores de consola, capturas `docs/figuras/mf_*.png`
+
+**Aceptación** (`docs/MUNDIAL_FIGHTER.md` §6): las 4 combinaciones completas en Playwright sin errores;
+desempates y cuadro UCL correctos; tabla y panel cambian tras cada ronda; P(campeón) en vivo < 300 ms;
+el Modo Apuesta conserva caramelos, modo demo, cromo y todos los extras; GitHub Pages con los dos modos.
 
 ---
 

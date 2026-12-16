@@ -229,6 +229,22 @@ muestreados del perfil H(t) del §6.
 - Chequeos: Σ_equipos P(top 8) = 8; goles medios simulados dentro de ±5% de los observados en
   UCL 2024-25 y 2025-26.
 
+### 7.6 Racha dentro del torneo ("hot" simulation; `docs/MUNDIAL_FIGHTER.md` §5)
+
+Idea: si un equipo gana partidos en la simulación, es evidencia de que podría ser más fuerte de
+lo que creíamos. Su Elo **dentro de esa simulación** sube y su λ en los partidos siguientes
+también. No es momentum psicológico: es aprendizaje sobre la fuerza real.
+
+    Tras cada partido simulado (resultado a 90'):
+      Elo_i ← Elo_i + K_sim · G · (S_i − E_i)        (fórmulas de §2, con el resultado simulado)
+      ΔE se recalcula con el Elo actualizado → entra en log λ con el mismo γ de §3.1
+      Forma mostrada: EWMA de goles a favor y en contra (solo para mostrar, no entra en λ)
+
+- K_sim ∈ {0, K/2, K} **[calibrar]** con TRPS (UCL 2024-25 y 2025-26; Mundiales 2018 y 2022).
+  Si K_sim > 0 no mejora el TRPS, queda en 0 por defecto y se documenta.
+- Solo tiene efecto si γ > 0 (si el modelo final no usa ΔElo, la racha no cambia λ).
+- Reemplaza al `racha` manual del motor v1.
+
 ---
 
 ## 8. Evaluación (`evaluacion/`)
