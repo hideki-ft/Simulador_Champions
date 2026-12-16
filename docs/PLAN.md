@@ -8,20 +8,20 @@ La especificación matemática está en `docs/MODELO.md` (las secciones se citan
 
 ## Fase 0 — Andamiaje
 
-- [ ] Estructura de carpetas de `CLAUDE.md`, `.gitignore` (`data/raw`, `data/interim`, `.env`, `.venv`, `node_modules`)
-- [ ] `pipeline/pyproject.toml`: numpy, pandas, scipy, statsmodels, pyarrow, requests, python-dotenv; dev: pytest, penaltyblog; extra `ml`: lightgbm
-- [ ] `.env.example` con `FOOTBALL_DATA_ORG_KEY`, `ODDSPAPI_KEY`, `ODDS_API_KEY`, `API_FOOTBALL_KEY`
-- [ ] Copiar `mundial-fighter/motor.js` → `legacy/motor_v1.js` sin cambios (y `motor_simulacion.py` si Hideki lo pasa)
-- [ ] `.github/workflows/tests.yml`: pytest + `node --test` en cada push
-- [ ] `docs/experimentos.md` con una tabla vacía: fecha · modelo · split · n · RPS · IC95 · log-loss · Brier · nota
+- [x] Estructura de carpetas de `CLAUDE.md`, `.gitignore` (`data/raw`, `data/interim`, `.env`, `.venv`, `node_modules`)
+- [x] `pipeline/pyproject.toml`: numpy, pandas, scipy, statsmodels, pyarrow, requests, python-dotenv; dev: pytest, penaltyblog; extra `ml`: lightgbm
+- [x] `.env.example` con `FOOTBALL_DATA_ORG_KEY`, `ODDSPAPI_KEY`, `ODDS_API_KEY`, `API_FOOTBALL_KEY`
+- [x] Copiar `mundial-fighter/motor.js` → `legacy/motor_v1.js` sin cambios (commit 952d738 de mundial-fighter). Falta `motor_simulacion.py` si Hideki lo pasa
+- [x] `.github/workflows/tests.yml`: pytest + `node --test` en cada push
+- [x] `docs/experimentos.md` con una tabla vacía: fecha · modelo · split · n · RPS · IC95 · log-loss · Brier · nota
 
-**Aceptación**: `pytest -q` y `node --test motor/tests/` pasan (tests de humo) en local y en Actions.
+**Aceptación**: `pytest -q` y `node --test motor/tests/` pasan (tests de humo) en local y en Actions. ✅ (Actions verde en 9e76c36)
 
 ---
 
 ## Fase 1 — Datos (Etapa 0)
 
-- [ ] `ingesta/openfootball.py`: parser de `cl.txt`, `el.txt`, `conf.txt` (2011-12 → 2025-26). Extrae fecha, fase, equipos, país, marcador a 90', 120' y penales. Tests con las líneas reales de §9 de MODELO.md
+- [x] `ingesta/openfootball.py`: parser de `cl.txt`, `el.txt`, `conf.txt` (2011-12 → 2025-26). Extrae fecha, fase, equipos, país, marcador a 90', 120' y penales. Tests con las líneas reales de §9 de MODELO.md. Cobertura real: `el.txt` solo desde 2020-21, `conf.txt` de 2021-22 a 2024-25; 2025-26 solo trae CL completa (UEL/UECL solo previas)
 - [ ] `ingesta/football_data_couk.py`: CSV de ligas (E0, SP1, D1, I1, F1, N1, P1, B1, T1, G1, SC0 y las que aparezcan en la UCL) 2011 → hoy: FTHG, FTAG, HST, AST y cuotas de cierre
 - [ ] `ingesta/football_data_org.py`: CL 2026-27 (calendario + resultados) y las ligas de 2026-27. Limitador a 10 req/min y caché en `data/raw/AAAA-MM-DD/`
 - [ ] `ingesta/oddspapi.py`: cuotas de cierre UCL 2016-17 → hoy (presupuesto 250 req/mes: caché obligatoria, nunca repetir llamadas)
