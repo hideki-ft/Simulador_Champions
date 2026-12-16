@@ -15,6 +15,7 @@ dependencies = [
     "pyarrow",
     "requests",
     "python-dotenv",
+    "tabulate",
 ]
 
 [project.optional-dependencies]

@@ -22,16 +22,16 @@ La especificación matemática está en `docs/MODELO.md` (las secciones se citan
 ## Fase 1 — Datos (Etapa 0)
 
 - [x] `ingesta/openfootball.py`: parser de `cl.txt`, `el.txt`, `conf.txt` (2011-12 → 2025-26). Extrae fecha, fase, equipos, país, marcador a 90', 120' y penales. Tests con las líneas reales de §9 de MODELO.md. Cobertura real: `el.txt` solo desde 2020-21, `conf.txt` de 2021-22 a 2024-25; 2025-26 solo trae CL completa (UEL/UECL solo previas)
-- [ ] `ingesta/football_data_couk.py`: CSV de ligas (E0, SP1, D1, I1, F1, N1, P1, B1, T1, G1, SC0 y las que aparezcan en la UCL) 2011 → hoy: FTHG, FTAG, HST, AST y cuotas de cierre
-- [ ] `ingesta/football_data_org.py`: CL 2026-27 (calendario + resultados) y las ligas de 2026-27. Limitador a 10 req/min y caché en `data/raw/AAAA-MM-DD/`
-- [ ] `ingesta/oddspapi.py`: cuotas de cierre UCL 2016-17 → hoy (presupuesto 250 req/mes: caché obligatoria, nunca repetir llamadas)
-- [ ] `normalizar/equipos.py` + `data/ref/equipos.csv`: id canónico, nombre por fuente, país, liga. Coincidencia difusa + revisión manual de los dudosos
-- [ ] `normalizar/partidos.py` → `data/interim/partidos.parquet`: fecha, competicion, temporada, fase, local_id, visita_id, neutral, gl90, gv90, gl120, gv120, pen_l, pen_v, tiros, cuotas de cierre
-- [ ] `ratings/elo.py` (MODELO §2) → `data/interim/elo_diario.parquet` y `public/data/elo.json`
-- [ ] `data/ref/coef_uefa_2026.csv` (manual)
-- [ ] Reporte de cobertura: partidos por fuente y temporada, % de partidos UCL con cuotas, equipos sin mapear
+- [x] `ingesta/football_data_couk.py`: CSV de ligas (E0, SP1, D1, I1, F1, N1, P1, B1, T1, G1, SC0 y las que aparezcan en la UCL) 2011 → hoy: FTHG, FTAG, HST, AST y cuotas de cierre. 11 principales + 10 extra (AUT, SUI, DEN, RUS, POL, ROU, NOR, SWE, FIN, IRL). 2026-27 sin Pinnacle → promedio de cierre (`casa_cuota`)
+- [x] `ingesta/football_data_org.py`: CL 2026-27 (calendario + resultados) y las ligas de 2026-27. Limitador a 10 req/min y caché en `data/raw/AAAA-MM-DD/`. Ligas 2026-27: se toman de Football-Data.co.uk (ya las trae); el cliente sirve para cualquier código si hace falta
+- [ ] `ingesta/oddspapi.py`: cuotas de cierre UCL 2016-17 → hoy (presupuesto 250 req/mes: caché obligatoria, nunca repetir llamadas). **Bloqueado**: la key va como parámetro `apiKey` en la URL (no en encabezado), así que no puede correr en la nube de Claude; correrá local o en Actions. Falta la documentación de endpoints
+- [x] `normalizar/equipos.py` + `data/ref/equipos.csv`: id canónico, nombre por fuente, país, liga. Coincidencia difusa + revisión manual de los dudosos
+- [x] `normalizar/partidos.py` → `data/interim/partidos.parquet`: fecha, competicion, temporada, fase, local_id, visita_id, neutral, gl90, gv90, gl120, gv120, pen_l, pen_v, tiros, cuotas de cierre
+- [x] `ratings/elo.py` (MODELO §2) → `data/interim/elo_diario.parquet` y `public/data/elo.json`
+- [ ] `data/ref/coef_uefa_2026.csv` (manual) — pendiente de Hideki (fuente oficial UEFA)
+- [x] Reporte de cobertura: partidos por fuente y temporada, % de partidos UCL con cuotas, equipos sin mapear (`normalizar/cobertura.py` → `docs/experimentos.md`)
 
-**Aceptación**: 0 equipos UCL sin id; todos los partidos UCL 2011-12 → 2026-27 a la fecha cargados con marcador a 90'; tests del parser y de las propiedades del Elo en verde; reporte de cobertura en `docs/experimentos.md`.
+**Aceptación**: 0 equipos UCL sin id; todos los partidos UCL 2011-12 → 2026-27 a la fecha cargados con marcador a 90'; tests del parser y de las propiedades del Elo en verde; reporte de cobertura en `docs/experimentos.md`. ✅ (2026-12-16; quedan fuera del criterio OddsPapi y coeficientes UEFA)
 
 ---
 
