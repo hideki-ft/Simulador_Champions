@@ -125,13 +125,72 @@ def proponer(nombres: pd.DataFrame, fuente: str,
     return eq, al
 
 
+def proponer_por_temporadas(nombres: pd.DataFrame, fuente: str, eq: pd.DataFrame,
+                            al: pd.DataFrame, ciclos_uefa: dict[str, set[int]],
+                            umbral: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Alias para una fuente de ligas domésticas (nombres abreviados: 'Man United', 'Sp Lisbon').
+
+    nombres: columnas nombre, liga, ciclos (set de años de inicio 1-jul de la fuente).
+    ciclos_uefa: id → ciclos en que el equipo jugó UCL/UEL/UECL.
+
+    Para cada liga, puntaje(nombre, id europeo) = parecido de la clave (difflib)
+    + cobertura (fracción de los ciclos europeos del id, dentro del rango de la fuente,
+    en los que el nombre juega la liga). Se asigna de mayor a menor puntaje, uno a uno.
+    Clave idéntica → revisar=0; asignación por puntaje ≥ umbral → revisar=1; el resto son
+    equipos nuevos (clubes sin partidos europeos), revisar=0.
+    """
+    eq, al = eq.copy(), al.copy()
+    ya = set(zip(al.loc[al["fuente"] == fuente, "nombre_fuente"], al.loc[al["fuente"] == fuente, "pais_fuente"]))
+    for liga, g in nombres.groupby("liga"):
+        g = g[[(n, liga) not in ya for n in g["nombre"]]]
+        rango = set().union(*g["ciclos"]) if len(g) else set()
+        ids = [i for i in eq.loc[eq["liga"] == liga, "id"]
+               if i not in set(al.loc[al["fuente"] == fuente, "id"]) and ciclos_uefa.get(i, set()) & rango]
+        nombres_id = {i: [eq.set_index("id").at[i, "nombre"], *al.loc[al["id"] == i, "nombre_fuente"]] for i in ids}
+        pares = []
+        for n, cs in zip(g["nombre"], g["ciclos"]):
+            for i in ids:
+                eu = ciclos_uefa[i] & rango
+                cobertura = len(eu & cs) / len(eu)
+                igual = any(clave(x) == clave(n) for x in nombres_id[i])
+                txt = max(difflib.SequenceMatcher(None, clave(n), clave(x)).ratio() for x in nombres_id[i])
+                pares.append((2.0 if igual else txt + cobertura - 1.0, n, i, igual))
+        usados_n, usados_i = set(), set()
+        for punt, n, i, igual in sorted(pares, reverse=True):
+            if n in usados_n or i in usados_i or punt < umbral:
+                continue
+            al.loc[len(al)] = [fuente, n, liga, i, 0 if igual else 1]
+            usados_n.add(n)
+            usados_i.add(i)
+        for n in g["nombre"]:
+            if n in usados_n:
+                continue
+            id_ = slug(n)
+            base, k = id_, 2
+            while id_ in set(eq["id"]):
+                id_, k = f"{base}-{k}", k + 1
+            eq.loc[len(eq)] = [id_, n, liga, liga]
+            al.loc[len(al)] = [fuente, n, liga, id_, 0]
+    return eq, al
+
+
 def mapear(partidos: pd.DataFrame, fuente: str, al: pd.DataFrame,
-           col_local: str = "local", col_visita: str = "visita") -> tuple[pd.DataFrame, list[str]]:
-    """Agrega local_id y visita_id. Devuelve (partidos, nombres sin alias)."""
-    m = dict(zip(al.loc[al["fuente"] == fuente, "nombre_fuente"], al.loc[al["fuente"] == fuente, "id"]))
+           col_local: str = "local", col_visita: str = "visita",
+           col_pais: str | None = None) -> tuple[pd.DataFrame, list[str]]:
+    """Agrega local_id y visita_id. Devuelve (partidos, nombres sin alias).
+
+    Con col_pais (p. ej. 'competicion' en ligas) se busca por (nombre, país/liga).
+    """
+    a = al[al["fuente"] == fuente]
     out = partidos.copy()
-    out["local_id"] = out[col_local].map(m)
-    out["visita_id"] = out[col_visita].map(m)
+    if col_pais is None:
+        m = dict(zip(a["nombre_fuente"], a["id"]))
+        out["local_id"] = out[col_local].map(m)
+        out["visita_id"] = out[col_visita].map(m)
+    else:
+        m = dict(zip(zip(a["nombre_fuente"], a["pais_fuente"]), a["id"]))
+        out["local_id"] = [m.get(k) for k in zip(out[col_local], out[col_pais])]
+        out["visita_id"] = [m.get(k) for k in zip(out[col_visita], out[col_pais])]
     sin = sorted(set(out.loc[out["local_id"].isna(), col_local]) | set(out.loc[out["visita_id"].isna(), col_visita]))
     return out, sin
 

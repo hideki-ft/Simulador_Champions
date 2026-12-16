@@ -81,3 +81,26 @@ def test_desde_openfootball_falla_con_equipo_sin_id():
     _, al = equipos.cargar_ref()
     with pytest.raises(ValueError, match="sin id"):
         partidos.desde_openfootball(of, al)
+
+
+def test_proponer_por_temporadas_usa_coincidencia_temporal():
+    eq = pd.DataFrame({"id": ["manchester-united", "manchester-city", "athletic", "atletico-madrid"],
+                       "nombre": ["Manchester United", "Manchester City", "Athletic Club", "Atlético Madrid"],
+                       "pais": ["ENG", "ENG", "ESP", "ESP"], "liga": ["ENG", "ENG", "ESP", "ESP"]})
+    al = pd.DataFrame(columns=equipos.COLS_ALIAS)
+    ciclos_uefa = {"manchester-united": {2016, 2017}, "manchester-city": {2016, 2017, 2018},
+                   "athletic": {2024}, "atletico-madrid": {2016, 2024}}
+    todos = set(range(2015, 2026))
+    nombres = pd.DataFrame({
+        "nombre": ["Man United", "Man City", "Ath Bilbao", "Ath Madrid", "Burnley"],
+        "liga": ["ENG", "ENG", "ESP", "ESP", "ENG"],
+        "ciclos": [todos, todos, todos, todos, {2016, 2017}],
+    })
+    eq2, al2 = equipos.proponer_por_temporadas(nombres, "fdcouk", eq, al, ciclos_uefa)
+    m = dict(zip(al2["nombre_fuente"], al2["id"]))
+    assert m["Man United"] == "manchester-united" and m["Man City"] == "manchester-city"
+    assert m["Burnley"] == "burnley" and "burnley" in set(eq2["id"])
+    assert (al2.loc[al2["nombre_fuente"] == "Man City", "revisar"] == 1).all()
+    df, sin = equipos.mapear(pd.DataFrame({"local": ["Man City"], "visita": ["Burnley"], "competicion": ["ENG"]}),
+                             "fdcouk", al2, col_pais="competicion")
+    assert sin == [] and df.iloc[0]["local_id"] == "manchester-city"
