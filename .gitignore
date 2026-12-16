@@ -1,6 +1,6 @@
 # Datos crudos e intermedios: no se publican (CLAUDE.md regla 5)
-data/raw/
-data/interim/
+data/raw
+data/interim
 
 # Secretos (CLAUDE.md regla 4)
 .env

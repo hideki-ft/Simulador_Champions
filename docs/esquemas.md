@@ -11,54 +11,55 @@ siempre **a 90'** salvo los campos `*120` y `pen_*` (CLAUDE.md regla 9).
 
 ## 1. `public/data/params_ucl.json` (lo escribe `pipeline/simchamp/exportar/params.py`)
 
+Sigue el esquema de `docs/PLAN.md` (Fase 3) con algunos campos extra marcados con (+).
+
 ```jsonc
 {
-  "esquema": 1,
-  "competicion": "UCL",
-  "temporada": "2026-27",
-  "corte": "2026-12-14",          // solo se usaron partidos con fecha < corte (sin fuga)
-  "generado": "2026-12-16T10:00:00Z",
-  "provisional": false,           // true = params de prueba (no validados)
-  "modelo": {
-    "nombre": "dixon_coles",
-    "etiqueta": "dixon_coles__...", // etiqueta del experimento en docs/experimentos.md
-    "c": 0.12,                    // escalar: nivel base (log goles)
-    "h": 0.25,                    // escalar: localía (log), solo si no es sede neutral
-    "rho": -0.06,                 // escalar: corrección τ de Dixon-Coles
-    "gamma": 0.0,                 // escalar: peso de ΔElo = (Elo_i − Elo_j)/100; 0 si no se usa
-    "max_goles": 10,              // matriz 0..10 × 0..10 renormalizada
-    "prorroga_kappa": 0.90,       // λ_ET = κ·λ_90/3 (MODELO §7.4)
-    "elo": { "s": 400, "k": 25, "hfa": 70 }  // para la racha K_sim (MODELO §2 y §7.6)
+  "version": "2.0.0",
+  "fecha_corte": "2026-12-16",    // solo se usaron partidos con fecha < corte (sin fuga)
+  "generado": "2026-12-16T10:00:00Z",       // (+)
+  "provisional": false,           // (+) true = params de prueba, no validados
+  "competicion": "UCL", "temporada": "2026-27",   // (+)
+  "modelo": "dc_elo_liga_mkt",    // etiqueta del modelo (fila de docs/experimentos.md)
+  "c": 0.12,                      // escalar: nivel base (log goles)
+  "h": 0.25,                      // escalar: localía, solo si el partido no es en sede neutral
+  "rho": -0.06,                   // escalar: corrección τ de Dixon-Coles
+  "gamma": 0.0,                   // escalar: peso de ΔE = (Elo_i − Elo_j)/100 (0 si no se usa)
+  "w_mercado": 0.0,               // peso del mercado en la mezcla log-λ (MODELO §4.3)
+  "max_goles": 10,                // (+) matriz 0..10 × 0..10 renormalizada
+  "elo_params": { "s": 400, "k": 25, "hfa": 70 },  // (+) para la racha K_sim (MODELO §2, §7.6)
+  "k_sim": 0,                     // (+) racha dentro del torneo validada (0 = apagada)
+  "ligas": { "ENG": 0.31, "AZE": -0.40 },          // δ por liga (0 si falta)
+  "equipos": {
+    "real-madrid": { "nombre": "Real Madrid", "codigo": "RMA", "pais": "ESP",
+                     "colores": ["#ffffff", "#febe10"],   // (+) codigo, pais, colores
+                     "liga": "ESP", "a": 0.35, "d": -0.30, "elo": 1819.0, "coef_uefa": null }
   },
-  "k_sim": 0,                     // racha dentro del torneo validada (0 = apagada)
-  "equipos": [
-    { "id": "real-madrid", "nombre": "Real Madrid", "codigo": "RMA", "pais": "ESP",
-      "colores": ["#ffffff", "#febe10"],
-      "elo": 1819.0,              // Elo al corte
-      "ataque": 0.35,             // a_i + δ_liga(i)
-      "defensa": -0.30 }          // d_i − δ_liga(i)
-  ],
-  "incertidumbre": {              // MODELO §7.5; null si no hay covarianza
-    "orden": ["c", "h", "ataque:aek-athen", "...", "defensa:aek-athen", "..."],
-    "n": 74,
-    "L": [0.01, 0.002, 0.011, "..."]  // Cholesky inferior de Σ̂ empaquetado por filas:
-                                      // L[i][j] (j ≤ i) está en la posición i(i+1)/2 + j
+  "cov": {                        // MODELO §7.5; null si no hay covarianza
+    "orden": ["c", "h", "a:real-madrid", "d:real-madrid", "l:ESP"],
+    "L": [[0.01], [0.002, 0.011]] // Cholesky inferior de Σ̂ (fila i con i+1 elementos)
   },
-  "coef_uefa": null               // {id: coeficiente} para el desempate 10 del Art. 18.01; null → sorteo
+  "lambdas_mercado": { "<id_partido>": [1.6, 1.1] },  // λ implícitos del mercado (§4.2)
+  "prorroga_kappa": 0.90,         // λ_ET = κ·λ_90/3 (MODELO §7.4)
+  "penales": { "modo": "50_50", "beta_elo": 0.0005 }
 }
 ```
 
-Intensidades (MODELO §3.1, con ataque/defensa ya combinados con la fuerza de liga):
+Intensidades (MODELO §3.1):
 
-    log λ_L = c + h·(1 − neutral) + ataque_i + defensa_j + γ·(Elo_i − Elo_j)/100
-    log λ_V = c                   + ataque_j + defensa_i − γ·(Elo_i − Elo_j)/100
+    log λ_L = c + h·(1 − neutral) + a_i + d_j + (δ_liga(i) − δ_liga(j)) + γ·(Elo_i − Elo_j)/100
+    log λ_V = c                   + a_j + d_i + (δ_liga(j) − δ_liga(i)) − γ·(Elo_i − Elo_j)/100
 
-Matriz de marcadores: algoritmo exacto de `pipeline/simchamp/modelos/matriz.py` (paridad a 1e-12).
-Sorteo de parámetros (§7.5): θ^(s) = θ̂ + L·z, z ~ N(0, I), en el orden de `incertidumbre.orden`.
+Si el partido está en `lambdas_mercado`: log λ_mix = (1 − w)·log λ_DC + w·log λ_mkt (§4.3); los
+cruces hipotéticos usan λ_DC puro. Matriz de marcadores: algoritmo exacto de
+`pipeline/simchamp/modelos/matriz.py` (paridad a 1e-12). Sorteo de parámetros (§7.5):
+θ^(s) = θ̂ + L·z, z ~ N(0, I), en el orden de `cov.orden` (prefijos `a:`, `d:`, `l:` y los
+escalares `c`, `h`).
 
 ## 2. `public/data/params_mundial.json`
 
-Igual que `params_ucl.json` con `"competicion": "MUNDIAL"`, `"temporada": "2026"` y además:
+Igual que `params_ucl.json` (ids = trigrama FIFA en minúsculas, `liga` = confederación) con
+`"competicion": "MUNDIAL"`, `"temporada": "2026"` y además:
 
 ```jsonc
 "torneo": {
@@ -121,7 +122,9 @@ Compatibilidad con v1 (CLAUDE.md regla 7): mismas firmas y mismo formato de reto
 
 ```js
 import * as Motor2 from './motor/index.js';
-Motor2.cargarParams(json)                 // fija los params por defecto y los devuelve normalizados
+Motor2.cargarParametros(urlOObjeto)       // fija los params por defecto (async si es URL)
+Motor2.probPartido(idA, idB, { neutral })  // → { pL, pE, pV, matriz, lambdas }
+Motor2.simularTorneo({ n, semilla })       // → probabilidades por equipo (MODELO §7.5)
 Motor2.simularDuelo(teamA, teamB, { seed, isNeutral = true, params })
   // → { seed, teamA, teamB, golesA, golesB, ganador, perdedor, ganadorIdx, huboProrroga,
   //     huboPenales, marcadorPenales, eventos: [{ minuto, lado: 'home' | 'away' }], marcador }

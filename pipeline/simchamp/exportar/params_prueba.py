@@ -1,4 +1,4 @@
-"""Params PROVISIONALES con el esquema 1 (docs/esquemas.md), para desarrollar el motor JS y la web
+"""Params PROVISIONALES con el esquema de docs/esquemas.md (PLAN Fase 3), para desarrollar el motor JS y la web
 mientras la Fase 3 entrega los params validados. Usa la línea base Maher (ventana 5 años) al corte y
 una covarianza diagonal sintética (σ = 0.08). Quedan marcados con "provisional": true.
 
@@ -30,22 +30,23 @@ def construir(corte: str, sigma: float = 0.08) -> dict:
     train = train[(train["fecha"] < t) & (train["fecha"] >= t - pd.Timedelta(days=1825))]
     p = maher.ajustar(maher.filtrar_min_partidos(train, 5))
     idx = p.indice()
-    equipos = []
+    equipos = {}
     for e in cal["equipos"]:
         k = idx.get(e["id"])
-        equipos.append(dict(e, elo=round(float(elo_eq.get(e["id"], 1500.0)), 1),
-                            ataque=float(p.a[k]) if k is not None else 0.0,
-                            defensa=float(p.d[k]) if k is not None else 0.0))
-    orden = ["c", "h"] + [f"ataque:{e['id']}" for e in equipos] + [f"defensa:{e['id']}" for e in equipos]
-    n = len(orden)
-    L = [sigma if i == j else 0.0 for i in range(n) for j in range(i + 1)]
-    return dict(esquema=1, competicion="UCL", temporada=cal["temporada"], corte=corte,
+        liga = e["pais"]
+        equipos[e["id"]] = dict(nombre=e["nombre"], codigo=e["codigo"], pais=e["pais"], colores=e["colores"],
+                                liga=liga, a=float(p.a[k]) if k is not None else 0.0,
+                                d=float(p.d[k]) if k is not None else 0.0,
+                                elo=round(float(elo_eq.get(e["id"], 1500.0)), 1), coef_uefa=None)
+    orden = ["c", "h"] + [f"{x}:{i}" for i in equipos for x in ("a", "d")]
+    L = [[sigma if i == j else 0.0 for j in range(i + 1)] for i in range(len(orden))]
+    return dict(version="2.0.0", fecha_corte=corte,
                 generado=pd.Timestamp.now(tz="UTC").strftime("%Y-%m-%dT%H:%M:%SZ"), provisional=True,
-                modelo=dict(nombre="maher", etiqueta="maher__min_partidos=5__ventana_dias=1825",
-                            c=p.c, h=p.h, rho=0.0, gamma=0.0, max_goles=10, prorroga_kappa=0.90,
-                            elo=dict(s=400, k=25, hfa=70)),
-                k_sim=0, equipos=equipos,
-                incertidumbre=dict(orden=orden, n=n, L=L), coef_uefa=None)
+                competicion="UCL", temporada=cal["temporada"],
+                modelo="maher__min_partidos=5__ventana_dias=1825", c=p.c, h=p.h, rho=0.0, gamma=0.0,
+                w_mercado=0.0, max_goles=10, elo_params=dict(s=400, k=25, hfa=70), k_sim=0, ligas={},
+                equipos=equipos, cov=dict(orden=orden, L=L), lambdas_mercado={}, prorroga_kappa=0.90,
+                penales=dict(modo="50_50", beta_elo=0.0005))
 
 
 def main(argv=None) -> None:
