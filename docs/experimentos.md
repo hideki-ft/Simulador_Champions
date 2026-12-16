@@ -31,6 +31,26 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-16 | motor_v1__media_xg=0.6 | tuning | 619 | 0.2409 | [0.2267, 0.2560] | 1.1230 | 0.6617 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0525 [+0.0379, +0.0676]; commit 6b89b14+cambios; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split tuning --param media_xg=0.6` |
 | 2026-12-16 | motor_v1__media_xg=0.7 | tuning | 619 | 0.2438 | [0.2288, 0.2596] | 1.1359 | 0.6657 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0554 [+0.0402, +0.0711]; commit 6b89b14+cambios; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split tuning --param media_xg=0.7` |
 | 2026-12-16 | motor_v1__media_xg=0.8 | tuning | 619 | 0.2468 | [0.2314, 0.2634] | 1.1514 | 0.6713 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0584 [+0.0425, +0.0747]; commit 6b89b14+cambios; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split tuning --param media_xg=0.8` |
+| 2026-12-16 | maher__min_partidos=5__ventana_dias=1825 | holdout | 753 | 0.1931 | [0.1831, 0.2036] | 0.9121 | 0.5352 | UCL; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo maher --split holdout --param ventana_dias=1825 --param min_partidos=5 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1 | holdout | 753 | 0.2393 | [0.2245, 0.2553] | 1.0669 | 0.6321 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0462 [+0.0299, +0.0627]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1__media_xg=0.4 | holdout | 753 | 0.2276 | [0.2177, 0.2381] | 1.0612 | 0.6319 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0345 [+0.0221, +0.0469]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --param media_xg=0.4 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | maher__min_partidos=5__ventana_dias=1825 | holdout | 11667 | 0.2063 | [0.2041, 0.2086] | 1.0078 | 0.6024 | ligas; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo maher --split holdout --param ventana_dias=1825 --param min_partidos=5 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1 | holdout | 11667 | 0.2248 | [0.2216, 0.2283] | 1.0889 | 0.6477 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0186 [+0.0160, +0.0212]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1__media_xg=0.4 | holdout | 11667 | 0.2172 | [0.2149, 0.2196] | 1.0747 | 0.6456 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0109 [+0.0090, +0.0128]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --param media_xg=0.4 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | maher__min_partidos=5__ventana_dias=1825 | holdout | 11652 | 0.2063 | [0.2040, 0.2086] | 1.0080 | 0.6026 | ligas_con_cuota; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo maher --split holdout --param ventana_dias=1825 --param min_partidos=5 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1 | holdout | 11652 | 0.2251 | [0.2216, 0.2286] | 1.0900 | 0.6484 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0188 [+0.0160, +0.0214]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | motor_v1__media_xg=0.4 | holdout | 11652 | 0.2174 | [0.2150, 0.2200] | 1.0754 | 0.6460 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0111 [+0.0092, +0.0132]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --param media_xg=0.4 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-16 | mercado | holdout | 11652 | 0.1968 | [0.1944, 0.1992] | 0.9767 | 0.5818 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0094 [-0.0107, -0.0081]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo mercado --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+
+---
+
+## Resumen Fase 2 (2026-12-16)
+
+1. Línea base A (Maher, 5 temporadas, ≥ 5 partidos): RPS UCL 0.1884 [0.1767, 0.2002] en tuning y 0.1931 [0.1831, 0.2036] en holdout.
+2. Línea base B (motor v1 reproducido): 0.2573 en tuning y 0.2393 en holdout; predice ~6.1 goles por partido UCL (reales 3.1–3.2).
+3. B calibrado (mediaXg 0.4): 0.2376 y 0.2276; sigue peor que A por +0.035 [+0.022, +0.047] en holdout (DM p = 4e-8).
+4. Mercado sin margen (potencia ≈ Shin), solo ligas: 0.1968 vs 0.2063 de Maher en holdout (ΔRPS −0.0094 [−0.0107, −0.0081]); en UCL no hay cuotas.
+5. Calibración: Maher sin desvío sistemático; el v1 es sobreconfiado (curvas planas) y subestima el empate (14% vs 21.5% real).
 
 ---
 
