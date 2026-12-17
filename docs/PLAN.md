@@ -117,6 +117,16 @@ Esquema `params_ucl.json`:
 
 Estado (2026-12-17): workflow, orquestador (`simchamp.actualizar`), fuentes y ejecutor local listos. Los Secrets se cargan a mano (docs/PENDIENTES.md). La corrida en Actions y Pages requieren fusionar en `main`: no se puede verificar desde la sesión; se verifica con el ejecutor local (`scripts/correr_workflow_local.py`).
 
+Corrida local (2026-12-17, `python3 scripts/correr_workflow_local.py .github/workflows/actualizar.yml
+--input n_torneos=10000`, sin Docker ni `act`: clona la rama en un directorio temporal, usa
+`data/raw` como caché de prueba y ejecuta los pasos del YAML en orden): **verde en 116 s**
+(instalación, ingesta openfootball + football-data.co.uk + football-data.org, alias, partidos, Elo,
+calendario, params, simulación de 10,000 torneos en 255 ms con Σ P(top 8) = 8, resumen y commit a un
+remoto desechable). El commit automático tocó 4 archivos: `elo.json` (el corte pasa al 17 e incluye
+AEK–Atromitos del 16) y marcas de tiempo en los otros tres. Sin key de football-data.org en local,
+la ingesta usa la copia de `data/raw`. **Aceptación de la Fase 5: no verificada en GitHub** (requiere
+fusionar en `main`, cargar los Secrets y activar Pages: `docs/PENDIENTES.md`).
+
 ---
 
 ## Fase 6 — Etapa 2: en vivo
