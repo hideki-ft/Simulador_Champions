@@ -361,7 +361,7 @@ MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la p
 
 ## 2026-12-17 — Fase 8: Mundial Fighter en una rama propia, sin fusionar a `main`
 - **Decisión**: todo el trabajo de la Fase 8 queda en la rama `claude/jolly-lamport-oy9xt3` de
-  `hideki-ft/mundial-fighter` (en origin, commit `116d9ce`), sin PR y sin tocar `main`. El juego usa
+  `hideki-ft/mundial-fighter` (en origin, commit `3ab4589`), sin PR y sin tocar `main`. El juego usa
   la copia fijada `motor2/` (sincronizada con `scripts/sincronizar_motor.sh`, verificable con
   `--verificar`). Las decisiones de diseño del juego (sede neutral en la Apuesta, cuotas solo después
   de jugar, "MUNDIAL REAL", minutos ilustrativos en partidos reales, sin interruptor de racha,

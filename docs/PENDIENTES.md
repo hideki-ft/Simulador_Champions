@@ -149,7 +149,7 @@ UCL; enero de 2027 en adelante):
 
 ## Publicar Mundial Fighter con las 2 competiciones × 2 modos (Fase 8)
 - La Fase 8 está en la rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit
-  `116d9ce`). Para publicarla: abrir un PR de esa rama a `main` en mundial-fighter, revisarlo y
+  `3ab4589`). Para publicarla: abrir un PR de esa rama a `main` en mundial-fighter, revisarlo y
   fusionarlo; Pages (ya configurado desde `main`) la sirve en `https://hideki-ft.github.io/mundial-fighter/`.
 - Antes de fusionar, correr en local `node pruebas/probar_mf.mjs` (Playwright, ~75 s).
 - Cada vez que cambie Motor2 o los datos: `scripts/sincronizar_motor.sh ../mundial-fighter` desde

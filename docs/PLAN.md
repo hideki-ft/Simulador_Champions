@@ -205,7 +205,7 @@ desempates y cuadro UCL correctos; tabla y panel cambian tras cada ronda; P(camp
 el Modo Apuesta conserva caramelos, modo demo, cromo y todos los extras; GitHub Pages con los dos modos.
 
 **Estado (2026-12-17): cumplida en la rama, salvo Pages (no verificable desde la sesión).** Rama
-`claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit `116d9ce`, en origin; sin PR y
+`claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit `3ab4589`, en origin; sin PR y
 sin tocar `main`). `node pruebas/probar_mf.mjs` (Playwright): 35 comprobaciones en verde, sin errores
 de consola, excepciones ni HTTP ≥ 400, en ~73 s; juega hasta el final Apuesta Champions, Apuesta
 Mundial, Torneo Champions (desde hoy, con las 6 jornadas reales) y Torneo Mundial (desde cero y el

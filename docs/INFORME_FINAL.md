@@ -146,7 +146,7 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
 
 ## 5. Mundial Fighter (Fase 8): 2 competiciones × 2 modos
 
-Rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter`, commit `116d9ce` (en origin; sin PR
+Rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter`, commit `3ab4589` (en origin; sin PR
 y sin tocar `main`). El juego usa la copia fijada `motor2/`, verificada contra `motor2/VERSION`.
 Prueba: `node pruebas/probar_mf.mjs` (Playwright). Son 35 comprobaciones en verde, sin errores de
 consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además de las 3 de D).

@@ -700,3 +700,8 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    `test_holdout_exige_arbol_limpio`); `.gitignore` ignora `.env*` (salvo `.env.example`) y
    `.dev.vars*`; la tabla "Cierre Fase 3" tiene sus comandos y la etiqueta corregida de la última fila
    (DC + mercado contra el mercado: +0.0002 [+0.0001, +0.0003], p 1.7e−4).
+4. **G de selecciones en la racha del Mundial** (hallazgo (e)3). `deltaElo` usaba el G de clubes
+   (sqrt(max(1, N))) también en el Mundial; ahora usa el de MODELO §2 para selecciones (1 · 1.5 ·
+   (11 + N)/8), el mismo de `elo_selecciones.factor_g` (test de paridad en `partido.test.mjs`). Con
+   K_sim = 0 publicado no cambia nada: TRPS de los Mundiales 2018 y 2022 idéntico con 0, K/2 y K
+   (0.0974 y 0.1073). Mundial Fighter resincronizado (`3ab4589`) y su Playwright en verde.
