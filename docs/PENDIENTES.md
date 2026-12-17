@@ -37,3 +37,12 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
 - football-data.org (texto de atribución del plan gratis), The Odds API, OddsPapi y API-Football
   (redistribución de datos derivados). Sus páginas de términos no son accesibles desde la sesión.
   Criterio aplicado mientras tanto: solo se publican derivados propios (ver `docs/fuentes.md`).
+
+## Recalibrar el modo en vivo con el prior de Dixon-Coles internacional
+- La calibración de β0 y de la tabla de marcador (`public/data/envivo.json`) se hizo con un prior
+  CONSTANTE (λ0 = 1.309 para los dos equipos). Con un prior sin fuerza de equipos, ir ganando es
+  evidencia de ser más fuerte y la tabla de marcador empuja en contra: por eso salieron s = 0 y
+  β0 = 2.5 (borde inferior del rango). Cuando exista el modelo internacional (params de selecciones
+  con `fecha_corte` antes de cada torneo, o una tabla walk-forward de λ por partido), repetir:
+  `python -m simchamp.evaluacion.repeticion_envivo --prior params:<json>` (o `--prior tabla:<csv>`)
+  `--figuras --exportar` y revisar si vuelven a entrar el efecto marcador y un β0 mayor.

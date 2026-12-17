@@ -107,8 +107,8 @@ Lectura:
    goles ya están en el marcador y lo que se busca es medir la presión.
 3. Infla un 10% los goles de la prueba (0.90): en la Euro 2024 los tiros a puerta se convirtieron
    menos que en 2018-2020 (0.28 goles por tiro a puerta contra 0.35). Es la variación normal
-   entre torneos, y el modelo en vivo la absorbe porque el xG entra con peso 1/(β_0 + 1) ≈ 0.25
-   como máximo.
+   entre torneos, y el modelo en vivo la amortigua porque al final del partido el xG entra con
+   peso 1/(β_0 + 1): entre 0.20 (β_0 = 4) y 0.29 (β_0 = 2.5, el valor calibrado).
 
 La figura `docs/figuras/envivo_xg_sintetico.png` muestra, en la prueba, el xG sintético contra el
 de StatsBomb (r = 0.76) y la calibración por octiles (los puntos siguen la diagonal dentro del

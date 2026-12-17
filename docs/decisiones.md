@@ -111,3 +111,26 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   que corre en el navegador.
 - **Alternativa descartada**: llamar a Node desde Python en cada configuración (lento, y deja dos
   lenguajes dentro del bucle de calibración).
+
+## 2026-12-17 — Modo en vivo: calibración por rejilla de RPS (β0 = 2.5, sin tabla de marcador) con prior constante
+- **Decisión**: β0, la escala s de la tabla de marcador (m(Δg)^s: s = 1 es MODELO §6.4, s = 0
+  la apaga) y la fórmula de â2 se eligen en una rejilla por el RPS medio de t = 15…90 en
+  entrenamiento (Mundial 2018 + Euro 2020, 115 partidos). Elegido: β0 = 2.5 (borde inferior de
+  MODELO §6.1), s = 0, â2 de MODELO. Rojas fijas en ×0.68 / ×1.30 (MODELO §6.4: solo 9 rojas en
+  entrenamiento). t = 90 es el reloj en 90:00 (falta el descuento). Lo calibrado se publica en
+  `public/data/envivo.json`; `PARAMS_DEFECTO` de `motor/enVivo.js` conserva los valores de MODELO.
+- **Por qué**: la rejilla optimiza directamente la métrica del proyecto sin supuestos extra. Con
+  un prior constante (sin fuerza de equipos), ir ganando es evidencia de ser más fuerte y la
+  tabla de marcador (que frena al que gana) empuja en contra: de ahí s = 0 y β0 mínimo. Es un
+  efecto del prior, no un hallazgo sobre el fútbol: se recalibra con el prior de Dixon-Coles
+  internacional (`docs/PENDIENTES.md`).
+- **Resultado en prueba** (Mundial 2022 + Euro 2024, 115 partidos, una sola corrida): el RPS baja
+  de 0.228 (t = 0) a 0.050 (t = 90). Ninguna ablación (sin xG, con tabla de marcador, sin rojas,
+  Poisson puro, MODELO sin calibrar) tiene un IC95 pareado que excluya 0, así que por la regla 1
+  NO se declara que el xG, el marcador o las rojas mejoren. Se mantienen porque son la
+  especificación de MODELO §6 y en promedio no empeoran (sin xG: +0.0012 de RPS; Poisson puro:
+  +0.0018). Se reevalúan con más partidos.
+- **Alternativa descartada**: estimar los multiplicadores con un GLM de goles minuto a minuto con
+  efectos fijos por equipo-partido. Δg contiene los goles propios pasados y el efecto fijo
+  condiciona en el total del equipo: dio m(+1) = 0.28 y m(−1) = 4.1 (un artefacto). Sin efectos
+  fijos, el efecto queda confundido con la fuerza.

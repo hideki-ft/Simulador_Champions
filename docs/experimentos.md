@@ -126,3 +126,91 @@ Generado con `python -m simchamp.normalizar.cobertura` sobre `data/interim/parti
   solo de los partidos europeos.
 - **Elo** (`public/data/elo.json`): 385 equipos activos. Top al corte: Barcelona 1855, PSG 1822,
   Real Madrid 1819, Arsenal 1791, Bayern 1761.
+
+---
+
+## Fase 6 — En vivo: repeticiones StatsBomb (2026-12-17)
+
+Generado con `python -m simchamp.evaluacion.repeticion_envivo --figuras --exportar --registrar`. Entrenamiento: Mundial 2018 + Euro 2020 (115 partidos); prueba: Mundial 2022 + Euro 2024 (115 partidos), corrida una sola vez con la configuración elegida en entrenamiento. Resultado a 90'. Datos: StatsBomb Open Data.
+
+- Prior λ0: constante λ0 = 1.309 (goles medios por equipo a 90' en entrenamiento, sin localía). xG sintético con coeficientes ajustados solo en entrenamiento.
+- t = 45 es el descanso; t = 90 es el reloj en 90:00 (falta el descuento).
+- Rojas: ×0.68 propia y ×1.30 rival (MODELO; 9 rojas en entrenamiento no alcanzan para calibrar).
+
+#### Calibración en entrenamiento
+
+RPS medio (t = 15…90) por β0 (filas) y escala s de la tabla de marcador (columnas; s = 1 es MODELO §6.4, s = 0 sin efecto), con â2 = MODELO (4.5 + 1.0·[|Δg| ≤ 1] + 0.5·eventos). β0 = 1.5 y 2.0 están fuera del rango de MODELO: solo diagnóstico.
+
+| β0 | s = 0 | s = 0.5 | s = 1 | s = 1.5 |
+|---|---|---|---|---|
+| 1.5 | 0.13779 | 0.13787 | 0.13831 | 0.13915 |
+| 2 | 0.13793 | 0.13806 | 0.13856 | 0.13947 |
+| 2.5 | 0.13809 | 0.13825 | 0.13879 | 0.13975 |
+| 2.75 | 0.13816 | 0.13833 | 0.13889 | 0.13987 |
+| 3 | 0.13823 | 0.13841 | 0.13899 | 0.13998 |
+| 3.25 | 0.13829 | 0.13849 | 0.13907 | 0.14008 |
+| 3.5 | 0.13835 | 0.13855 | 0.13915 | 0.14017 |
+| 3.75 | 0.13840 | 0.13862 | 0.13922 | 0.14025 |
+| 4 | 0.13845 | 0.13867 | 0.13929 | 0.14032 |
+
+Con la otra fórmula de â2 (MCO entrenamiento) y el mismo β0 y s: RPS 0.13817 (elegida: 0.13809).
+
+Elegido: β0 = 2.5, s = 0, â2 = MODELO.
+
+#### RPS por minuto (prueba, configuración final)
+
+| t | n | RPS prueba [IC95] | log-loss | Brier | RPS entrenamiento |
+|---|---|---|---|---|---|
+| 0 | 115 | 0.2284 [0.2170, 0.2387] | 1.0981 | 0.6661 | 0.2330 |
+| 15 | 115 | 0.2195 [0.1969, 0.2426] | 1.0691 | 0.6416 | 0.2145 |
+| 30 | 115 | 0.1884 [0.1658, 0.2122] | 0.9678 | 0.5779 | 0.1956 |
+| 45 | 115 | 0.1592 [0.1304, 0.1889] | 0.8655 | 0.5083 | 0.1673 |
+| 60 | 115 | 0.1235 [0.0957, 0.1517] | 0.7258 | 0.4225 | 0.1221 |
+| 75 | 115 | 0.1121 [0.0848, 0.1399] | 0.6823 | 0.4040 | 0.0787 |
+| 90 | 115 | 0.0504 [0.0283, 0.0761] | 0.3570 | 0.1967 | 0.0503 |
+
+#### Ablaciones (prueba; informativas, no se usaron para elegir)
+
+Δ = RPS de la variante − RPS de la final, pareado por partido (Δ > 0: la variante es peor). Regla 1: si el IC incluye 0 no se declara diferencia.
+
+| variante | RPS t=0 | RPS t=60 | RPS medio t=15…90 | Δ vs final [IC95] |
+|---|---|---|---|---|
+| final (xG sintético) | 0.2284 | 0.1235 | 0.1422 | +0.0000 [+0.0000, +0.0000] |
+| sin xG (λ fijo) | 0.2284 | 0.1231 | 0.1434 | +0.0012 [-0.0015, +0.0040] |
+| con tabla de marcador de MODELO (s = 1) | 0.2282 | 0.1243 | 0.1420 | -0.0002 [-0.0024, +0.0019] |
+| sin rojas | 0.2284 | 0.1237 | 0.1428 | +0.0006 [+0.0000, +0.0019] |
+| Poisson puro (sin xG, marcador ni rojas) | 0.2284 | 0.1233 | 0.1440 | +0.0018 [-0.0009, +0.0047] |
+| MODELO sin calibrar (β0 = 3.25, s = 1) | 0.2282 | 0.1241 | 0.1422 | +0.0000 [-0.0024, +0.0023] |
+| xG de StatsBomb (referencia) | 0.2284 | 0.1218 | 0.1423 | +0.0001 [-0.0017, +0.0020] |
+
+#### Calibración en el minuto 60 (prueba, quintiles)
+
+| resultado | quintil | n | p media | frecuencia |
+|---|---|---|---|---|
+| local | 1 | 23 | 0.031 | 0.043 |
+| local | 2 | 23 | 0.197 | 0.130 |
+| local | 3 | 23 | 0.285 | 0.217 |
+| local | 4 | 23 | 0.661 | 0.739 |
+| local | 5 | 23 | 0.908 | 0.870 |
+| empate | 1 | 23 | 0.028 | 0.087 |
+| empate | 2 | 23 | 0.173 | 0.174 |
+| empate | 3 | 23 | 0.206 | 0.217 |
+| empate | 4 | 23 | 0.415 | 0.435 |
+| empate | 5 | 23 | 0.477 | 0.565 |
+| visita | 1 | 23 | 0.018 | 0.043 |
+| visita | 2 | 23 | 0.090 | 0.000 |
+| visita | 3 | 23 | 0.252 | 0.217 |
+| visita | 4 | 23 | 0.417 | 0.478 |
+| visita | 5 | 23 | 0.842 | 0.783 |
+
+Promedio en t = 60, p media vs frecuencia observada: local 0.417 vs 0.400; empate 0.260 vs 0.296; visita 0.324 vs 0.304.
+
+Figuras: `docs/figuras/envivo_rps_tramos.png`, `docs/figuras/envivo_calibracion_60.png`, `docs/figuras/envivo_xg_sintetico.png`.
+
+#### Lectura (5 líneas)
+
+1. Criterio de aceptación de la Fase 6 cumplido en la prueba: el RPS baja de 0.228 (t = 0) a 0.050 (t = 90), sin subir en ningún tramo.
+2. A t = 75 la prueba (0.112) queda peor que el entrenamiento (0.079). Coincide con más goles desde el minuto 75 en el Mundial 2022 (0.66 por partido, contra 0.57 en los otros tres torneos) y con descuentos más largos (7.4 min de media en el 2T).
+3. Regla 1: ninguna ablación tiene un IC95 pareado que excluya 0 (Diebold-Mariano: p = 0.39 sin xG, 0.21 Poisson puro). "Sin rojas" cambia solo 3 partidos (7 rojas en la prueba).
+4. Calibración en el minuto 60: los quintiles caen sobre la diagonal dentro del IC95. El empate sale algo bajo (0.260 frente a 0.296; error estándar ≈ 0.043), igual que en t = 0 (0.263): viene del prior constante.
+5. Siguiente: recalibrar con el prior de Dixon-Coles internacional (`docs/PENDIENTES.md`) y probar en una jornada real de la UCL con el proxy.
