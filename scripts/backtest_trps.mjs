@@ -37,13 +37,18 @@ const salida = arg('salida');
 const agregar = arg('agregar');  // lista JSON para metricas.json (--trps): reemplaza las filas de este torneo
 
 // Etapas por competición, de peor a mejor. `fases` = fases eliminatorias en orden.
+// `llegar(e)` = probabilidades de llegar al menos a la etapa 1, 2, …, C−1 (la última es campeón).
 const FORMATOS = {
   UCL: { primera: 'liga', fases: ['playoff', 'octavos', 'cuartos', 'semis', 'final'],
-         campos: ['p_octavos', 'p_cuartos', 'p_semis', 'p_final', 'p_campeon'] },
+         llegar: (e) => [1 - e.p_eliminado, e.p_octavos, e.p_cuartos, e.p_semis, e.p_final, e.p_campeon] },
+  Mundial32: { primera: 'grupos', fases: ['octavos', 'cuartos', 'semis', 'final'],
+               llegar: (e) => [e.p_octavos, e.p_cuartos, e.p_semis, e.p_final, e.p_campeon] },
+  Mundial48: { primera: 'grupos', fases: ['dieciseisavos', 'octavos', 'cuartos', 'semis', 'final'],
+               llegar: (e) => [e.p_dieciseisavos, e.p_octavos, e.p_cuartos, e.p_semis, e.p_final, e.p_campeon] },
 };
 
 async function modulo() {
-  if (comp === 'UCL') return import('../motor/torneoUCL.js');
+  if (comp.toUpperCase() === 'UCL') return import('../motor/torneoUCL.js');
   return import('../motor/torneoMundial.js');
 }
 
@@ -65,11 +70,9 @@ function etapasReales(cal, formato) {
   return etapa;
 }
 
-/** F_ik acumuladas a partir de las probabilidades de llegar a cada etapa. */
+/** F_ik acumuladas: F_k = P(etapa ≤ k) = 1 − P(llegar al menos a la etapa k+1). */
 function acumuladas(e, formato) {
-  // P(etapa ≥ 1) = 1 − P(eliminado en la primera fase); P(etapa ≥ k+1) = campos[k−1].
-  const llegar = [1 - (e.p_eliminado ?? e.p_eliminado_grupos), ...formato.campos.map((c) => e[c])];
-  return llegar.map((p) => 1 - p);  // F_k = P(etapa ≤ k) = 1 − P(etapa ≥ k+1)
+  return formato.llegar(e).map((p) => 1 - p);
 }
 
 function trpsPorEquipo(res, reales, formato) {
@@ -113,8 +116,13 @@ function goles(cal, prm, formato) {
   return { n: ms.length, observados: obs / ms.length, esperados_lambda: esp / ms.length };
 }
 
-const formato = FORMATOS[comp];
+// Mundial: se simula el torneo tal como se conocía al kickoff (params.torneo: solo los grupos) y la
+// etapa real sale del calendario con resultados. UCL: desde 'cero' el motor ignora resultados y
+// cruces del calendario (comprobado: mismas probabilidades que con un calendario sin fases KO).
+const esMundial = comp.toLowerCase() === 'mundial';
+const formato = esMundial ? FORMATOS[calendario.equipos.length > 32 ? 'Mundial48' : 'Mundial32'] : FORMATOS[comp];
 if (!formato) throw new Error(`Competición sin formato de etapas: ${comp}`);
+const entradaSim = esMundial ? params.torneo : calendario;
 const T = await modulo();
 const reales = etapasReales(calendario, formato);
 const K = params.elo_params?.k ?? 25;
@@ -127,7 +135,7 @@ const variantes = [...fracciones.map((f) => ({ nombre: `k_sim=${f}·K`, prm: par
 const resultados = [];
 for (const v of variantes) {
   const t0 = performance.now();
-  const r = T.simular(v.prm, calendario, { n, semilla, kSim: v.kSim, desde: 'cero' });
+  const r = T.simular(v.prm, entradaSim, { n, semilla, kSim: v.kSim, desde: 'cero' });
   const ms = performance.now() - t0;
   const porEquipo = trpsPorEquipo(r, reales, formato);
   const ids = Object.keys(porEquipo).sort();

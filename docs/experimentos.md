@@ -359,6 +359,37 @@ misma localía): referencia para leer el TRPS. Δ = nulo − modelo (positivo = 
   con los 5 años previos, no anticipa una temporada más goleadora; no se corrige con estos datos
   porque son holdout.
 
+### Mundiales y protocolo de K_sim (pre-registrado en `docs/decisiones.md`, 2026-12-17)
+
+Modelo final de selecciones (`dc_int__neutral=True__rho=True`) congelado el día del primer partido
+(`public/data/backtest/params_mundial_<año>.json`). Se simula el torneo tal como se conocía al
+kickoff (`params.torneo`: solo los grupos); la etapa real sale de `calendario_mundial_<año>.json`.
+Etapas: 32 equipos C = 6 (grupos, octavos, cuartos, semis, final, campeón); 48 equipos C = 7 (se
+agregan los dieciseisavos). 10,000 torneos, semilla 2026, IC 95% bootstrap sobre equipos; Δ pareado
+contra K_sim = 0 con la misma semilla. K = 60 (K de partidos de Mundial del Elo de selecciones).
+
+| Fecha | Torneo | K_sim | TRPS | IC 95% | Δ vs K_sim = 0 [IC 95%] | Nulo | Goles grupos obs / sim | Comando |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | Mundial 2018 | 0 | 0.0974 | [0.0651, 0.1388] | — | 0.1247 | 2.542 / 2.186 (−14.0%) | `node scripts/backtest_trps.mjs --comp Mundial --params public/data/backtest/params_mundial_2018.json --calendario public/data/backtest/calendario_mundial_2018.json --n 10000 --semilla 2026 --ksim 0,0.5,1` |
+| 2026-12-17 | Mundial 2018 | K/2 = 30 | 0.0974 | [0.0651, 0.1388] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
+| 2026-12-17 | Mundial 2018 | K = 60 | 0.0974 | [0.0651, 0.1388] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
+| 2026-12-17 | Mundial 2022 | 0 | 0.1073 | [0.0711, 0.1497] | — | 0.1293 | 2.500 / 2.175 (−13.0%) | ídem con `2022` |
+| 2026-12-17 | Mundial 2022 | K/2 = 30 | 0.1073 | [0.0711, 0.1497] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
+| 2026-12-17 | Mundial 2022 | K = 60 | 0.1073 | [0.0711, 0.1497] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
+| 2026-12-17 | Mundial 2026 (reporte, después de fijar K_sim) | 0 | 0.0666 | [0.0513, 0.0855] | — | 0.0985 | 2.986 / 2.524 (−15.5%) | ídem con `2026` |
+
+- **Decisión de K_sim: queda en 0 (no se activa).** Ni el modelo de clubes ni el de selecciones
+  usan ΔElo (γ = 0: no pasó la ablación en ninguno de los dos), y la racha de MODELO §7.6 solo
+  cambia λ a través de γ·ΔE. Por eso el TRPS es idéntico, número por número, con K_sim = 0, K/2 y
+  K: el Δ pareado es exactamente 0 y su IC no queda por debajo de 0. No hay nada que reportar como
+  mejora; la racha queda implementada en Motor2 y apagada.
+- El modelo le gana al nulo en los tres Mundiales (Δ nulo − modelo: 2018 +0.0273 [+0.0063,
+  +0.0476]; 2022 +0.0221 [−0.0049, +0.0557]; 2026 +0.0319 [+0.0149, +0.0522]).
+- Chequeo de goles medios (±5%): **no se cumple en ningún Mundial** (−13% a −16%). Es el mismo
+  desvío que encontró la validación por partido (la Fase 3b): el modelo, ajustado con todos los
+  partidos internacionales, subestima cuántos goles hay en un Mundial. No se corrige con estos
+  torneos porque son validación.
+
 ### Cierre Fase 3 — holdout UCL 2021-22 → 2025-26 (una sola corrida, 2026-12-17)
 
 Modelo final `dixon_coles__neutral=True` (elegido solo en tuning) y mezcla con w = 1.00 fijo:
