@@ -189,6 +189,8 @@ function prepararContexto(params, calendario, opciones = {}) {
   const usaReal = desde !== 'cero';
   const esFijo = (p) => usaReal && p.estado === 'jugado' && p.gl != null && p.gv != null
     && (desde === 'hoy' || p.fecha < desde);
+  // Lo que se sabía en el origen: con desde = fecha, solo partidos (y sorteos) anteriores a esa fecha.
+  const conocido = (fecha) => usaReal && (desde === 'hoy' || (esFecha(fecha) && fecha < desde));
   const mercadoDe = (id) => (base.wMercado > 0 && base.mercado[id]) || null;
 
   const liga = calendario.partidos.filter((p) => p.fase === 'liga');
@@ -215,7 +217,7 @@ function prepararContexto(params, calendario, opciones = {}) {
   for (const f of FASES_KO) { ko[f] = new Map(); koEquipos[f] = new Set(); }
   if (usaReal) {
     for (const p of calendario.partidos) {
-      if (!ko[p.fase]) continue;
+      if (!ko[p.fase] || !conocido(p.fecha)) continue;
       const i = ix(p.local), j = ix(p.visita);
       const clave = parClave(i, j);
       const llave = ko[p.fase].get(clave) ?? { piernas: {} };
@@ -232,7 +234,8 @@ function prepararContexto(params, calendario, opciones = {}) {
       koEquipos[p.fase].add(i); koEquipos[p.fase].add(j);
     }
   }
-  const cuadroOct = calendario.cuadro?.octavos ? calendario.cuadro.octavos.map(ix) : null;
+  const cuadro = calendario.cuadro;
+  const cuadroOct = cuadro?.octavos && conocido(cuadro.fecha) ? cuadro.octavos.map(ix) : null;
   const rondas = [...jornadas.map((j) => `jornada_${j}`), 'playoff_ida', 'playoff_vuelta', 'octavos_ida',
     'octavos_vuelta', 'cuartos_ida', 'cuartos_vuelta', 'semis_ida', 'semis_vuelta', 'final'];
   const nombres = calendario.equipos.map((e) => e.nombre ?? e.id);
@@ -665,9 +668,10 @@ function partidosPendientes(ctx, est) {
     if (est.gl[k] >= 0 || ctx.fgl[k] >= 0) continue;
     out.push({ ...fila(ctx.idsL[k], ctx.li[k], ctx.lv[k], ctx.neu[k] === 1, ctx.ovr[k], ctx.mkt[k]), fase: 'liga', jornada: ctx.jor[k] });
   }
-  const vistos = new Set();
+  const vistos = new Set(), cubiertas = new Set();
   for (const f of FASES_KO) {
     for (const ll of est.llaves[f] ?? []) {
+      cubiertas.add(`${f}:${parClave(ll.a, ll.b)}`);
       const piernas = ll.unica ? [0] : [1, 2];
       for (const p of piernas) {
         const leg = ll.conocida?.piernas[p] ?? null;
@@ -679,10 +683,16 @@ function partidosPendientes(ctx, est) {
       }
     }
     // Llaves ya sorteadas en el calendario que el estado todavía no alcanzó (p. ej. desde 'hoy').
-    for (const ll of ctx.ko[f].values()) {
+    for (const [clave, ll] of ctx.ko[f]) {
+      if (cubiertas.has(`${f}:${clave}`)) continue;
       for (const [p, leg] of Object.entries(ll.piernas)) {
         if (leg.fijo || vistos.has(leg.id)) continue;
         out.push({ ...fila(leg.id, leg.local, leg.visita, leg.neutral, leg.override, leg.mkt), fase: f, pierna: Number(p) });
+      }
+      // Con desde = fecha la vuelta puede no estar "conocida" todavía, pero la llave sí: se agrega.
+      const ida = ll.piernas[1];
+      if (f !== 'final' && ida && !ll.piernas[2]) {
+        out.push({ ...fila(null, ida.visita, ida.local, ida.neutral, null, null), fase: f, pierna: 2 });
       }
     }
   }

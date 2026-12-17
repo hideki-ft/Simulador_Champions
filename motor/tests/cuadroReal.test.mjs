@@ -127,3 +127,34 @@ for (const temporada of ['2024-25', '2025-26']) {
     assert.deepEqual(new Set(est.cuadro.cuartos.map((l) => [l.a, l.b].sort().join('|'))), realesQF);
   });
 }
+
+test("desde una fecha (2024-25): solo cuenta lo jugado y sorteado antes del corte (sin fuga)", () => {
+  const cal = fixture('calendario_ucl_2024-25.json');
+  const params = paramsSinteticos(cal, { semilla: 3 });
+  // 15-feb-2025: liga completa e idas del playoff jugadas; vueltas, octavos y lo demás por delante.
+  const r = simular(params, cal, { n: 400, semilla: 9, desde: '2025-02-15' });
+  assert.deepEqual(r.avisos, []);
+  const e = Object.fromEntries(r.equipos.map((x) => [x.id, x]));
+  const reales = llavesReales(cal, 'playoff');
+  assert.equal(reales.length, 8);
+  for (const ll of reales) { // llave real conocida: exactamente uno de los dos pasa a octavos
+    assert.ok(Math.abs(e[ll[1].local].p_octavos + e[ll[1].visita].p_octavos - 1) < 1e-12);
+  }
+  // Los octavos reales (sorteados el 21-feb) no se conocían: el cuadro se sortea en cada torneo.
+  const rivalesOct = new Set();
+  const inst = crear(params, cal, { semilla: 4, desde: '2025-02-15' });
+  while (!inst.terminado()) inst.siguiente();
+  assert.equal(inst.estado().cuadro.octavos.length, 8);
+  for (let s = 0; s < 40; s++) {
+    const x = crear(params, cal, { semilla: s, desde: '2025-02-15' });
+    while (x.rondaActual !== 'octavos_ida') x.siguiente();
+    for (const l of x.estado().cuadro.octavos) rivalesOct.add([l.a, l.b].sort().join('|'));
+  }
+  assert.ok(rivalesOct.size > 8, 'los cruces de octavos varían entre simulaciones');
+  // Pendientes: solo las 8 vueltas del playoff entre los partidos ya definidos.
+  assert.equal(r.partidos.filter((p) => p.fase === 'playoff').length, 8);
+  // Antes de la jornada 8: ninguna llave conocida y quedan los 18 partidos de la jornada 8.
+  const r8 = simular(params, cal, { n: 200, semilla: 9, desde: '2025-01-25' });
+  assert.deepEqual(r8.avisos, []);
+  assert.equal(r8.partidos.length, 18);
+});
