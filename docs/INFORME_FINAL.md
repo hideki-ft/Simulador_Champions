@@ -141,9 +141,38 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
 - Mundial 2026: la primera corrida dio 0.0666 por un error de datos (cuartos y semis etiquetados
   como octavos); corregido y documentado en `docs/experimentos.md`.
 
-## 5. Mundial Fighter (Fase 8)
+## 5. Mundial Fighter (Fase 8): 2 competiciones × 2 modos
 
-TODO: se completa al cerrar la Fase 8.
+Rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter`, commit `116d9ce` (en origin; sin PR
+y sin tocar `main`). El juego usa la copia fijada `motor2/`, verificada contra `motor2/VERSION`.
+Prueba: `node pruebas/probar_mf.mjs` (Playwright). Son 35 comprobaciones en verde, sin errores de
+consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además de las 3 de D).
+
+| combinación | qué se jugó hasta el final | captura |
+|---|---|---|
+| Champions × Apuesta | ruletas con los 36 clubes (nunca Perú), perfiles con Elo y λ, pelea con `Motor2.simularDuelo` en sede neutral, panel de la matemática con cuotas, cromo, escalera completa | `mf_apuesta.png`, `mf_pelea.png` |
+| Mundial × Apuesta | 48 selecciones; con `__peruTest` aparece Perú y gana la "leyenda inca"; retirada con bote; iniciales al TOP DEL DÍA | sin captura propia (la opción se ve en `mf_selector.png`) |
+| Champions × Torneo | "desde hoy" carga las 6 jornadas reales; tabla de 36 con zonas 8/16/12 y flechas; panel de equipo; partido minuto a minuto; "ver en pelea" respeta el resultado; AUTO hasta la final, celebración y curva de P(campeón) | `mf_selector_modo.png`, `mf_tabla_liga.png`, `mf_panel_equipo.png`, `mf_partido.png`, `mf_exhibicion.png`, `mf_cuadro.png`, `mf_celebracion.png` |
+| Mundial × Torneo | "desde cero": 12 grupos, ranking de terceros, cuadro de 32 hasta la final (misma semilla → mismo campeón); "MUNDIAL REAL" reproduce las 8 rondas reales y corona a España | `mf_grupos_mundial.png`, `mf_cuadro_mundial.png` |
+
+- P(campeón) en vivo en el Web Worker (2,000 torneos por ronda, 51 cálculos): UCL mediana 61 ms
+  (máx. 160 ms), Mundial mediana 41 ms (máx. 116 ms); ninguna ronda pasa de 300 ms. Con la CPU
+  saturada por otros procesos, D midió rondas de 300 a 450 ms; por eso el Worker se precalienta al
+  elegir la competición.
+- Extras probados: música, Konami, modo demo, Modo FIFA, cromo, caramelos y TOP DEL DÍA, Perú solo
+  en Mundial. Pantalla completa, CRT, cursor guante y arenas siguen en el código; la auditoría (§9)
+  los revisa.
+- Sin escudos ni logos: los clubes son camisetas pixel con colores propios y código de 3 letras.
+  Las selecciones, banderas pixel generadas por código.
+- Decisiones del juego (en el `CLAUDE.md` de mundial-fighter): `motor.js` (v1) ya no decide
+  resultados y queda en la Línea de tiempo; las cuotas se muestran solo después de jugar; sin
+  interruptor de racha (K_sim = 0); hasta el playoff, el cuadro de octavos usa un orden provisional y
+  lo avisa; "ver en pelea" es una exhibición y no suma caramelos.
+- Limitaciones: el calendario aún no trae las eliminatorias de 2026-27 (hay que resincronizar
+  después del sorteo) y Motor2 no simula el partido por el tercer puesto del Mundial.
+- Link: <https://hideki-ft.github.io/mundial-fighter/>. Mostrará los dos modos cuando la rama se
+  fusione en `main` (`docs/PENDIENTES.md`). Hasta entonces, para verlo en local:
+  `python3 -m http.server 8001` dentro de `mundial-fighter` y abrir <http://localhost:8001>.
 
 ## 6. Pruebas obligatorias
 
@@ -158,7 +187,8 @@ TODO: se completa al cerrar la Fase 8.
 | 10,000 torneos < 1.5 s | UCL 252 ms (desde hoy) / 322 ms (desde cero); Mundial 48: 240 ms |
 | 2,000 torneos < 300 ms | UCL 79 ms; Mundial 48: 69 ms |
 | Playwright simulador (`node scripts/probar_web.mjs`) | todo verde, sin errores de consola; capturas `docs/figuras/web_*.png` |
-| Playwright Mundial Fighter (4 combinaciones) | TODO: Fase 8 |
+| Playwright Mundial Fighter (`node pruebas/probar_mf.mjs`) | 35 comprobaciones en verde, las 4 combinaciones hasta el final, sin errores de consola; capturas `docs/figuras/mf_*.png` |
+| P(campeón) en vivo en Mundial Fighter (2,000 torneos en el Worker) | mediana 61 ms (UCL) y 41 ms (Mundial); máximo 160 ms |
 | `actualizar.yml` en local (`scripts/correr_workflow_local.py`) | verde en 116 s |
 
 ## 7. Pendientes manuales y cómo correr todo
