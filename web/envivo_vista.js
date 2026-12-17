@@ -147,7 +147,7 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
         el('table', { class: 'datos' }, el('thead', {}, el('tr', {}, ['Equipo', 'Top 8', 'Campeón'].map((t, i) => el('th', { scope: 'col', class: i ? null : 'izq' }, t)))),
           el('tbody', {}, filas.map((e) => el('tr', {}, el('td', { class: 'izq' }, chipEquipo(equipo(e.id))),
             el('td', { class: 'p' }, el('span', { class: 'v' }, pct(e.p_top8), el('span', { class: `delta ${e.p_top8 >= b.get(e.id).p_top8 ? 'sube' : 'baja'}` }, d(e.p_top8 - b.get(e.id).p_top8))), medidor(e.p_top8)),
-            el('td', { class: 'p' }, el('span', { class: 'v' }, pct(e.p_campeon), el('span', { class: `delta ${e.p_campeon >= b.get(e.id).p_campeon ? 'sube' : 'baja'}` }, d(e.p_campeon - b.get(e.id).p_campeon))), medidor(e.p_campeon)))))))));
+            el('td', { class: 'p' }, el('span', { class: 'v' }, pct(e.p_campeon), el('span', { class: `delta ${e.p_campeon >= b.get(e.id).p_campeon ? 'sube' : 'baja'}` }, d(e.p_campeon - b.get(e.id).p_campeon))), medidor(e.p_campeon))))))));
     } catch (e) {
       torneo.replaceChildren(aviso(`La simulación falló: ${e.message}`, true));
     } finally {
