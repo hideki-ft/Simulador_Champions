@@ -26,3 +26,12 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
 - Además de la key (entrada de arriba), falta la documentación de endpoints: el cliente y el parser
   están escritos contra un formato SUPUESTO (constantes marcadas `TODO(verificar)`) y probados solo
   con respuestas simuladas. Con la primera respuesta real: ajustar constantes y fixtures del test.
+
+## Fase 3b — verificaciones de selecciones (2026-12-17)
+
+- TODO(verificar) `data/ref/selecciones.csv`: los 211 trigramas FIFA y la confederación se
+  escribieron a mano; falta cotejarlos con la lista oficial de asociaciones miembro de la FIFA.
+  Los 48 del Mundial 2026 y los 64 de 2018/2022 sí se ejercitan en los tests (todos mapean).
+- TODO(verificar) categorías de K del Elo de selecciones que MODELO §2 no nombra: Copa
+  Confederaciones y Finalissima como continentales (50), UEFA/CONCACAF Nations League como
+  eliminatorias (40). Revisar contra la descripción del método en eloratings.net.

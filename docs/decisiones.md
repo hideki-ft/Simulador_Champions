@@ -110,3 +110,28 @@ el ridge solo ya se probó en el paso 3 y no entró.
 
 **Alternativa descartada**: fijar κ_a = κ_d = 0 y buscar solo κ_δ (no cambia nada), o fijar κ
 en el óptimo del paso 3 (κ = 0.1), donde el encogimiento es tan débil que δ casi no se mueve.
+
+## 2026-12-17 — Fuentes de partidos internacionales (Fase 3b) y marcador a 90'
+
+**Decisión**: los partidos de selecciones salen de dos repositorios públicos con licencia CC0,
+bajados por raw.githubusercontent.com (sin API ni scraping):
+- `martj42/international_results` — LICENSE: "CC0 1.0 Universal" (verificado el 2026-12-17).
+  results.csv (1872 → 2026-11-17, marcador final con prórroga y sin penales), shootouts.csv y
+  goalscorers.csv (minuto de cada gol; el descuento del 90 figura como 90).
+- `openfootball/worldcup` — LICENSE.md: CC0 1.0 (verificado el 2026-12-17). Mundiales 2018,
+  2022 y 2026 con grupos, fases y el marcador a 90' explícito cuando hubo prórroga.
+El marcador a 90' de martj42 se reconstruye restando los goles con minuto > 90. En los 232
+partidos de los tres Mundiales coincide con openfootball (test). Los partidos con penales sin
+goleadores registrados quedan con `fiable_90 = False` (328 de 50 093) y no se usan para ajustar.
+Las selecciones que no son miembros FIFA quedan como `x-<nombre>` y entran al Elo (como en
+eloratings.net); los estados disueltos (Yugoslavia, Checoslovaquia) no se fusionan con sus
+sucesores: Serbia y Chequia arrancan en 1500 en 1994, con más de 20 años de margen antes de 2018.
+
+**Por qué**: la regla 3 de CLAUDE.md prohíbe scraping; ambas fuentes son de dominio público y
+el PLAN (Fase 3b) nombra openfootball/worldcup "y, si hace falta, otra fuente CC0": hace falta,
+porque el Elo y el Dixon-Coles necesitan todos los partidos internacionales, no solo los
+Mundiales.
+
+**Alternativa descartada**: solo openfootball (no tiene eliminatorias ni amistosos, imposible
+estimar fuerzas); eloratings.net como fuente de partidos (no tiene licencia de reutilización:
+solo se cita para validar, MODELO §9).
