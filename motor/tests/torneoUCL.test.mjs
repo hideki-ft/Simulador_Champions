@@ -36,6 +36,11 @@ test("Montecarlo desde 'hoy': Σ P(top 8) = 8, Σ P(octavos) = 16, Σ P(campeón
   const r = simular(params, cal, { n: 3000, semilla: 2026 });
   chequearSumas(r, 3000);
   assert.equal(r.s_sorteos, 200); assert.equal(r.m_por_sorteo, 15);
+  // Bloque de chequeos (MODELO §7.5): sumas y goles a 90' de los 36 partidos de liga simulados.
+  assert.ok(cerca(r.chequeos.suma_p_top8, 8) && cerca(r.chequeos.suma_p_campeon, 1) && cerca(r.chequeos.suma_p_octavos, 16));
+  assert.equal(r.chequeos.n_partidos_simulados, 36 * 3000);
+  const lam = r.partidos.reduce((a, p) => a + p.lambda_l + p.lambda_v, 0) / r.partidos.length;
+  assert.ok(Math.abs(r.chequeos.goles_medios_simulados / lam - 1) < 0.05, `${r.chequeos.goles_medios_simulados} vs ${lam}`);
   assert.equal(r.partidos.length, 36); // jornadas 7 y 8 pendientes
   for (const p of r.partidos) {
     assert.ok(cerca(p.p_l + p.p_e + p.p_v, 1));

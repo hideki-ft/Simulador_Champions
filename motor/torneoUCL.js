@@ -612,13 +612,17 @@ function montecarlo(ctx, est0, opciones = {}) {
   const mod = new Modelo(base, { dinamico: base.kSim > 0 && base.gamma !== 0 });
   const rng = crearRNG(semilla);
   const dist = new Float64Array(N * N), alc = new Float64Array(N * 7), pts = new Float64Array(N);
-  let t = 0, sorteos = 0;
+  // Partidos de liga que se simulan (ni fijos ni ya jugados en est0): goles medios para los chequeos.
+  const sim = [];
+  for (let k = 0; k < ctx.nL; k++) if (ctx.fgl[k] < 0 && est0.gl[k] < 0) sim.push(k);
+  let goles = 0, t = 0, sorteos = 0;
   const e = estadoInicial(ctx);
   for (let s = 0; s < S && t < n; s++) {
     mod.fijarTheta(conCov ? rng : null); sorteos++;
     for (let k = 0; k < M && t < n; k++, t++) {
       copiarEstado(e, est0);
       while (e.ronda < ctx.rondas.length) jugarRonda(ctx, mod, e, rng, null);
+      for (const x of sim) goles += e.gl[x] + e.gv[x];
       for (let i = 0; i < N; i++) {
         dist[i * N + e.posLiga[i] - 1]++;
         pts[i] += e.ptsLiga[i];
@@ -640,11 +644,17 @@ function montecarlo(ctx, est0, opciones = {}) {
     };
   });
   const pCampeon = Object.fromEntries(equipos.map((e) => [e.id, e.p_campeon]));
+  const suma = (k) => equipos.reduce((a, x) => a + x[k], 0);
+  const nSim = sim.length * n;
   return {
     esquema: 1, competicion: 'UCL', temporada: ctx.calendario.temporada ?? ctx.params.temporada ?? null,
     corte: ctx.params.fecha_corte ?? null, n_torneos: n, semilla, s_sorteos: sorteos, m_por_sorteo: M,
     k_sim: base.kSim, desde: ctx.opciones.desde, equipos, pCampeon,
     partidos: partidosPendientes(ctx, est0), avisos: [...ctx.avisos],
+    chequeos: { // MODELO §7.5: Σ P(top 8) = 8, Σ P(campeón) = 1; goles a 90' de los partidos de liga simulados
+      suma_p_top8: suma('p_top8'), suma_p_campeon: suma('p_campeon'), suma_p_octavos: suma('p_octavos'),
+      goles_medios_simulados: nSim ? goles / nSim : null, n_partidos_simulados: nSim,
+    },
   };
 }
 

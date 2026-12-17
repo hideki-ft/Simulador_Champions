@@ -116,6 +116,19 @@ y final; `estado` ∈ jugado, pendiente, en_juego.
 `p_octavos` = pasar a octavos (top 8 directo o ganar el playoff). Chequeos (§7.5):
 Σ p_top8 = 8, Σ p_campeon = 1.
 
+(+) `simular()` y `montecarloDesde()` (UCL y Mundial) devuelven además un bloque de chequeos:
+
+```jsonc
+"chequeos": {
+  "suma_p_top8": 8.0,               // null en el Mundial
+  "suma_p_campeon": 1.0, "suma_p_octavos": 16.0,
+  "suma_p_dieciseisavos": 32.0,     // solo Mundial de 48 (null en 32); no existe en UCL
+  "goles_medios_simulados": 3.36,   // goles a 90' por partido, promedio de los partidos de liga /
+                                    // grupos SIMULADOS (no los fijos ya jugados); null si no hay
+  "n_partidos_simulados": 360000    // total en los n torneos (= n × partidos de liga/grupos simulados)
+}
+```
+
 ## 5. API pública de Motor2 (`motor/index.js`, ES module sin dependencias)
 
 Compatibilidad con v1 (CLAUDE.md regla 7): mismas firmas y mismo formato de retorno.
