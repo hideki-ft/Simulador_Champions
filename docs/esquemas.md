@@ -150,3 +150,5 @@ Motor2.torneoMundial.simular / crear / montecarloDesde      // mismo patrón, co
 mismo esquema que §1/§2, modelo final con los hiperparámetros elegidos en tuning, ajustado solo
 con partidos de fecha < primer partido del torneo (`fecha_corte` = ese día); los calendarios de
 los Mundiales con resultados reales a 90' van al lado como `calendario_mundial_<año>.json` (§3).
+En `params_mundial_<año>.json` el bloque `torneo.partidos` trae solo los partidos de grupos como
+`pendiente` (lo que se sabía al kickoff); `public/data/params_mundial.json` (2026) trae los 104 reales.
