@@ -150,3 +150,21 @@ arrancar en 1872 deja un siglo de margen antes de cualquier torneo que evaluamos
 
 **Alternativa descartada**: replicar exactamente eloratings.net contando la prórroga (contradice
 MODELO §2) o arrancar en 1990 (los grandes llegarían subvaluados a 2018).
+
+## 2026-12-17 — Dixon-Coles de selecciones: tuning en finales continentales, validación en Mundiales
+
+**Decisión**: los hiperparámetros del Dixon-Coles internacional se eligen con las fases finales
+continentales 2014 → 2025 (883 partidos, un origen por día) y los Mundiales 2018, 2022 y 2026 solo
+se miran al final, para validar. Componentes probados en el orden de MODELO §3.4 con la misma regla
+que en clubes (IC95 pareado de ΔRPS entero < 0). La sede neutral se trata como parte de la base:
+el PLAN exige "localía solo para el anfitrión" (igual pasa la regla: −0.0055 [−0.0088, −0.0024]).
+Los params de backtest de cada Mundial se congelan al kickoff (fecha_corte = primer partido) y
+llevan solo los partidos de grupos como pendientes; los resultados reales a 90' van aparte en
+`calendario_mundial_<año>.json`, para que el backtest de torneo no los lea por error.
+
+**Por qué**: con solo 64 partidos por Mundial, elegir hiperparámetros con ellos sería ruido puro y
+dejaría sin validación limpia. Las finales continentales son el torneo más parecido que hay en
+cantidad suficiente.
+
+**Alternativa descartada**: elegir con 2018 + 2022 y validar solo en 2026 (128 partidos para elegir,
+IC de ±0.03 en RPS); incluir los resultados reales dentro de params_mundial_<año>.json.

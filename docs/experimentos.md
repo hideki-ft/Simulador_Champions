@@ -280,3 +280,78 @@ Resumen en 5 líneas:
 3. En ligas sí ayudan ΔElo (−0.0009) y δ + ridge + ΔElo (−0.0026), pero la regla se aplica en UCL.
 4. Holdout UCL: DC final 0.1931 = Maher 0.1931; ambos muy por debajo de v1 (0.2393) y v1 calibrado (0.2276).
 5. El mercado domina en ligas (0.1968 contra 0.2063): w = 1; la victoria local en UCL queda subestimada ~3.6 pp.
+
+## Fase 3b — Selecciones: Dixon-Coles internacional (2026-12-17)
+
+Datos: `data/interim/internacional.parquet` (martj42 + openfootball, CC0), solo partidos entre
+miembros FIFA con 90' fiable. Ventana 4 años, mínimo 5 partidos. Elo de selecciones de
+`ratings/elo_selecciones.py`. Protocolo (`python -m simchamp.evaluacion.mundial`): un origen por
+día con partidos; TUNING = fases finales continentales 2014 → 2025 (n = 883; Euro, Copa América,
+Copa Africana, Copa Asiática, Copa Oro, Oceanía); VALIDACIÓN = Mundiales 2018, 2022 y 2026, que
+no se usaron para elegir nada. Regla: IC95 pareado de ΔRPS entero < 0 contra el último aceptado.
+
+Tuning (referencia: Maher internacional, `dc_int`, localía para el local listado aunque la sede
+sea neutral):
+
+| conjunto | modelo | n | RPS [IC95] | log-loss | Brier | goles pred/real | ΔRPS vs `dc_int` [IC95] | p DM |
+|---|---|---|---|---|---|---|---|---|
+| tuning | `dc_int` | 883 | 0.1813 [0.1717, 0.1920] | 0.9571 | 0.5736 | 2.51/2.37 | — | — |
+| tuning | `dc_int__elo=True__kappa=10000__neutral=True` | 883 | 0.1782 [0.1697, 0.1866] | 0.9472 | 0.5651 | 2.31/2.37 | -0.0031 [-0.0080, +0.0018] | 0.206 |
+| tuning | `dc_int__neutral=True` | 883 | 0.1758 [0.1669, 0.1851] | 0.9368 | 0.5595 | 2.32/2.37 | -0.0055 [-0.0088, -0.0024] | 0.000954 |
+| tuning | `dc_int__neutral=True__rho=True` | 883 | 0.1756 [0.1667, 0.1848] | 0.9339 | 0.5580 | 2.32/2.37 | -0.0057 [-0.0091, -0.0025] | 0.000627 |
+| tuning | `dc_int__neutral=True__rho=True__ventana_dias=2922` | 883 | 0.1749 [0.1665, 0.1837] | 0.9307 | 0.5566 | 2.33/2.37 | -0.0064 [-0.0109, -0.0020] | 0.00574 |
+| tuning | `dc_int__neutral=True__rho=True__vida_media=1461` | 883 | 0.1753 [0.1664, 0.1846] | 0.9329 | 0.5576 | 2.32/2.37 | -0.0060 [-0.0095, -0.0027] | 0.000609 |
+| tuning | `dc_int__kappa=0.3__neutral=True` | 883 | 0.1770 [0.1682, 0.1861] | 0.9413 | 0.5620 | 2.32/2.37 | -0.0043 [-0.0078, -0.0011] | 0.0112 |
+| tuning | `dc_int__kappa=0.3__kappa_l=1__liga=True__neutral=True__rho=True` | 883 | 0.1759 [0.1671, 0.1851] | 0.9352 | 0.5587 | 2.32/2.37 | -0.0054 [-0.0089, -0.0022] | 0.00139 |
+| tuning | `dc_int__elo=True__neutral=True__rho=True` | 883 | 0.1768 [0.1677, 0.1863] | 0.9374 | 0.5606 | 2.32/2.37 | -0.0045 [-0.0084, -0.0007] | 0.0198 |
+
+- **Sede neutral (localía solo para el anfitrión, lo pide el PLAN)**: ENTRA. −0.0055 [−0.0088,
+  −0.0024] contra Maher internacional (0.1758 contra 0.1813).
+- **ρ (τ de Dixon-Coles)**: ENTRA. −0.0003 [−0.0004, −0.0001], p = 0.007 sobre la sede neutral
+  (ρ̂ = −0.066 al corte de 2026).
+- No entran (contra neutral + ρ): ventana 8 años −0.0007 [−0.0038, +0.0025]; ventana 2 años
+  +0.0080 (contra neutral); vida media 1461 −0.0002 [−0.0010, +0.0005]; 730 y 365 peores; ridge
+  κ = 0.3 +0.0011 [+0.0004, +0.0018] (κ 1, 3, 10 peor aún); δ por confederación (κ 0.3, κ_δ 1)
+  +0.0003 [+0.0000, +0.0006] y (κ 1, κ_δ 1) +0.0008; ΔElo +0.0012 [−0.0008, +0.0032]. Elo puro
+  (c, h y γ·ΔElo, sin a ni d) 0.1782, peor que el Dixon-Coles.
+- Limitación: el tuning son torneos DENTRO de cada confederación, donde δ no actúa (igual que δ de
+  liga en partidos de liga). δ queda sin evaluar donde importa (cruces entre confederaciones).
+- **Modelo final de selecciones**: `dc_int__neutral=True__rho=True` (exportado en
+  `public/data/params_mundial.json` y `public/data/backtest/params_mundial_<año>.json`).
+
+Validación en Mundiales (un origen por día; "congelado" = un solo ajuste al kickoff, lo que usa el
+backtest de torneo). ΔRPS contra Maher internacional en los mismos partidos:
+
+| Mundial | modelo | n | RPS [IC95] | log-loss | Brier | goles pred/real | ΔRPS vs `dc_int` [IC95] | p DM |
+|---|---|---|---|---|---|---|---|---|
+| mundial2018 | `dc_int` | 64 | 0.2102 [0.1758, 0.2482] | 0.9871 | 0.5918 | 2.38/2.59 | — | — |
+| mundial2018 | `dc_int__neutral=True__rho=True` | 64 | 0.1968 [0.1672, 0.2265] | 0.9521 | 0.5660 | 2.15/2.59 | -0.0134 [-0.0285, +0.0020] | 0.0841 |
+| mundial2018 | `dc_int__neutral=True` | 64 | 0.1965 [0.1669, 0.2262] | 0.9493 | 0.5640 | 2.15/2.59 | -0.0138 [-0.0289, +0.0016] | 0.077 |
+| mundial2018 | `dc_int__elo=True__kappa=10000__neutral=True` | 64 | 0.2045 [0.1760, 0.2368] | 0.9823 | 0.5843 | 2.17/2.59 | -0.0058 [-0.0260, +0.0147] | 0.563 |
+| mundial2018 | `dc_int__neutral=True__rho=True__congelado` | 64 | 0.1962 [0.1659, 0.2272] | 0.9532 | 0.5653 | 2.15/2.59 | -0.0140 [-0.0295, +0.0020] | 0.0812 |
+| mundial2018 | `dc_int__congelado` | 64 | 0.2088 [0.1741, 0.2466] | 0.9858 | 0.5887 | 2.38/2.59 | -0.0014 [-0.0056, +0.0026] | 0.49 |
+| mundial2018 | `dc_int__elo=True__kappa=10000__neutral=True__congelado` | 64 | 0.2055 [0.1755, 0.2369] | 0.9854 | 0.5849 | 2.17/2.59 | -0.0048 [-0.0257, +0.0160] | 0.643 |
+| mundial2022 | `dc_int` | 64 | 0.2213 [0.1762, 0.2695] | 1.0583 | 0.6187 | 2.36/2.62 | — | — |
+| mundial2022 | `dc_int__neutral=True__rho=True` | 64 | 0.2198 [0.1768, 0.2653] | 1.0609 | 0.6167 | 2.15/2.62 | -0.0016 [-0.0137, +0.0101] | 0.802 |
+| mundial2022 | `dc_int__neutral=True` | 64 | 0.2197 [0.1768, 0.2651] | 1.0586 | 0.6162 | 2.15/2.62 | -0.0017 [-0.0138, +0.0099] | 0.79 |
+| mundial2022 | `dc_int__elo=True__kappa=10000__neutral=True` | 64 | 0.2239 [0.1827, 0.2682] | 1.0658 | 0.6210 | 2.22/2.62 | +0.0025 [-0.0181, +0.0223] | 0.808 |
+| mundial2022 | `dc_int__neutral=True__rho=True__congelado` | 64 | 0.2161 [0.1740, 0.2604] | 1.0489 | 0.6098 | 2.12/2.62 | -0.0053 [-0.0189, +0.0074] | 0.445 |
+| mundial2022 | `dc_int__congelado` | 64 | 0.2178 [0.1721, 0.2660] | 1.0456 | 0.6114 | 2.36/2.62 | -0.0035 [-0.0084, +0.0013] | 0.152 |
+| mundial2022 | `dc_int__elo=True__kappa=10000__neutral=True__congelado` | 64 | 0.2174 [0.1778, 0.2607] | 1.0419 | 0.6087 | 2.22/2.62 | -0.0040 [-0.0261, +0.0161] | 0.717 |
+| mundial2026 | `dc_int` | 104 | 0.1560 [0.1350, 0.1765] | 0.8721 | 0.5195 | 2.63/2.88 | — | — |
+| mundial2026 | `dc_int__neutral=True__rho=True` | 104 | 0.1541 [0.1345, 0.1740] | 0.8544 | 0.5090 | 2.45/2.88 | -0.0020 [-0.0095, +0.0053] | 0.606 |
+| mundial2026 | `dc_int__neutral=True` | 104 | 0.1542 [0.1347, 0.1740] | 0.8591 | 0.5100 | 2.45/2.88 | -0.0018 [-0.0090, +0.0053] | 0.619 |
+| mundial2026 | `dc_int__elo=True__kappa=10000__neutral=True` | 104 | 0.1673 [0.1465, 0.1891] | 0.9048 | 0.5370 | 2.40/2.88 | +0.0113 [-0.0021, +0.0245] | 0.0913 |
+| mundial2026 | `dc_int__neutral=True__rho=True__congelado` | 104 | 0.1549 [0.1360, 0.1742] | 0.8573 | 0.5115 | 2.43/2.88 | -0.0011 [-0.0094, +0.0072] | 0.792 |
+| mundial2026 | `dc_int__congelado` | 104 | 0.1561 [0.1352, 0.1764] | 0.8726 | 0.5203 | 2.62/2.88 | +0.0000 [-0.0027, +0.0030] | 0.981 |
+| mundial2026 | `dc_int__elo=True__kappa=10000__neutral=True__congelado` | 104 | 0.1648 [0.1452, 0.1860] | 0.8989 | 0.5335 | 2.40/2.88 | +0.0088 [-0.0046, +0.0224] | 0.19 |
+
+- El modelo final le gana a Maher internacional en los tres Mundiales, pero ningún IC pareado
+  queda entero bajo 0: 2018 −0.0134 [−0.0285, +0.0020] (p 0.084), 2022 −0.0016 [−0.0137,
+  +0.0101], 2026 −0.0020 [−0.0095, +0.0053]. Al Elo puro le gana en los tres (2026: 0.1541 contra
+  0.1673). Congelado al kickoff rinde casi igual que actualizando día a día (2018 0.1962, 2022
+  0.2161, 2026 0.1549).
+- **Desvío sistemático de goles en Mundiales**: el modelo pronostica 2.15 goles por partido contra
+  2.59 reales en 2018, 2.15 contra 2.62 en 2022 y 2.45 contra 2.88 en 2026 (−15 a −18 %). En el
+  tuning (finales continentales) el nivel está bien (2.32 contra 2.37). El chequeo de goles medios
+  ±5 % del backtest de torneo va a fallar con estos params: avisado en PENDIENTES.

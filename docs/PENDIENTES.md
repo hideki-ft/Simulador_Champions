@@ -46,3 +46,12 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
     bra 2066, por 2037, ecu 2027, ned 2016, ger 2016.
   Diferencias esperables: usamos el marcador a 90' (MODELO §2; eloratings cuenta la prórroga) y
   arrancamos a todos en 1500 en su primer partido.
+- Dixon-Coles de selecciones (`dc_int__neutral=True__rho=True`): subestima los goles de los
+  Mundiales en 15–18 % (2.15 contra 2.59 en 2018; 2.15 contra 2.62 en 2022; 2.45 contra 2.88 en
+  2026), aunque en las finales continentales del tuning el nivel está bien. El chequeo ±5 % de goles
+  del backtest de torneo va a fallar. Candidatos, a validar SIN mirar de nuevo los Mundiales: un
+  tuning con partidos entre confederaciones (amistosos intercontinentales, Copa Confederaciones,
+  invitados de Copa América / Copa Oro) para evaluar δ por confederación y el nivel de goles; con
+  los Mundiales 2018/2022/2026 ya vistos, haría falta otro conjunto de validación.
+- `colores` de las selecciones va en null en params_mundial*.json y calendario_mundial_*.json:
+  falta una paleta propia (regla 6 de CLAUDE.md), tarea del front (Fase 7).
