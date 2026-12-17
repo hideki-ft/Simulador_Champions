@@ -260,8 +260,8 @@ def main(argv=None) -> None:
     import sys
 
     from simchamp.evaluacion import metricas
-    from simchamp.evaluacion.walk_forward import (INTERIM, UEFA, commit_actual, guardar, leer_meta,
-                                                  registrar_holdout, ruta_preds)
+    from simchamp.evaluacion.walk_forward import (INTERIM, UEFA, commit_actual, exigir_arbol_limpio, guardar,
+                                                  leer_meta, registrar_holdout, ruta_preds)
 
     ap = argparse.ArgumentParser(description=main.__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", required=True)
@@ -274,6 +274,8 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     if a.split == "holdout" and (a.rejilla or not a.confirmar_holdout or a.w is None):
         raise SystemExit("En el holdout w va fijo desde tuning: --w <valor> --confirmar-holdout (sin --rejilla).")
+    if a.split == "holdout":
+        exigir_arbol_limpio()
     ruta = ruta_preds(a.base, a.split)
     preds, meta = pd.read_parquet(ruta), leer_meta(ruta)
     df = preparar_mezcla(preds, pd.read_parquet(INTERIM / "partidos.parquet"))

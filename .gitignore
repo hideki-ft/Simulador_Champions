@@ -2,9 +2,10 @@
 data/raw
 data/interim
 
-# Secretos (CLAUDE.md regla 4)
-.env
-.dev.vars
+# Secretos (CLAUDE.md regla 4): cualquier .env (.env.local, .env.produccion…) salvo la plantilla
+.env*
+!.env.example
+.dev.vars*
 
 # Entornos y dependencias
 .venv/

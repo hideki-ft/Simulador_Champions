@@ -415,7 +415,19 @@ Modelo final `dixon_coles__neutral=True` (elegido solo en tuning) y mezcla con w
 | UCL | B calibrado (media_xg 0.4) | 753 | 0.2276 [0.2177, 0.2381] | 1.0612 | 0.6319 | DC vs B cal. −0.0346 [−0.0470, −0.0222], p 4e−8 |
 | ligas con cuota | DC final | 11652 | 0.2063 [0.2040, 0.2086] | 1.0080 | 0.6025 | vs mercado +0.0094 [+0.0081, +0.0107] |
 | ligas con cuota | mercado | 11652 | 0.1968 [0.1944, 0.1992] | 0.9767 | 0.5818 | — |
-| ligas con cuota | DC + mercado log-λ w 1.00 | 11652 | 0.1970 [0.1947, 0.1994] | 0.9786 | 0.5828 | vs A −0.0093 [−0.0106, −0.0079] |
+| ligas con cuota | DC + mercado log-λ w 1.00 | 11652 | 0.1970 [0.1947, 0.1994] | 0.9786 | 0.5828 | vs DC final −0.0093 [−0.0106, −0.0079]; vs mercado +0.0002 [+0.0001, +0.0003], p 1.7e−4 |
+
+Comandos (en `pipeline/`, commit b117e82; las dos corridas de la mezcla quedaron con cambios sin
+commit en el árbol, ver `docs/holdout_log.md`, y desde la auditoría el holdout exige el árbol limpio):
+`python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split holdout --param neutral=true
+--confirmar-holdout`; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split
+holdout --w 1.0 --confirmar-holdout`; la tabla, con las predicciones guardadas (no vuelve a tocar el
+holdout): `python -m simchamp.evaluacion.reporte --split holdout --modelos
+maher__min_partidos=5__ventana_dias=1825 dixon_coles__neutral=True motor_v1 motor_v1__media_xg=0.4
+mercado dixon_coles__neutral=True+mkt__w=1.00 --referencia maher__min_partidos=5__ventana_dias=1825`
+(y `--referencia mercado --subconjuntos ligas_con_cuota` para la última columna de las ligas).
+Corrección de la auditoría (2026-12-17): la última fila decía "vs A" y es contra el DC final; contra
+el mercado la mezcla queda apenas peor (+0.0002, p 1.7e−4): con w = 1 la mezcla es casi el mercado.
 
 Criterio de aceptación de la Fase 3 (PLAN): **NO se cumple**. El DC final le gana a B con IC que no
 se solapan, pero frente a A (Maher) la diferencia es nula (ΔRPS −0.0000 [−0.0004, +0.0003],
@@ -683,3 +695,8 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    recibe `--orden-vuelta` y `scripts/regenerar_metricas.sh` pasa `sorteo` en 2024-25: TRPS 0.1048
    [0.0734, 0.1453] → 0.1043 [0.0731, 0.1445]; nulo 0.1368; Δ (nulo − modelo) +0.0325 [−0.0008,
    +0.0613]. `trps.json` y `metricas.json` regenerados; el resto de las métricas sale idéntico.
+3. **Guardas y limpieza** (hallazgos (c)2, (c)3 y (d)1). `walk_forward` y `mercado` con `--split
+   holdout` se niegan a correr con cambios sin commit fuera de `docs/` (test
+   `test_holdout_exige_arbol_limpio`); `.gitignore` ignora `.env*` (salvo `.env.example`) y
+   `.dev.vars*`; la tabla "Cierre Fase 3" tiene sus comandos y la etiqueta corregida de la última fila
+   (DC + mercado contra el mercado: +0.0002 [+0.0001, +0.0003], p 1.7e−4).

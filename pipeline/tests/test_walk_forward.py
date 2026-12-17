@@ -92,3 +92,19 @@ def test_elo_congelado_en_el_origen():
 def test_holdout_exige_confirmacion():
     with pytest.raises(SystemExit):
         WF.main(["--modelo", "maher", "--split", "holdout"])
+
+
+def test_holdout_exige_arbol_limpio(monkeypatch):
+    """Con cambios sin commit (fuera de docs/) el holdout no corre, ni el walk-forward ni la mezcla."""
+    from simchamp.modelos import mercado as MK
+
+    monkeypatch.setattr(WF, "cambios_sin_commit", lambda: ["pipeline/simchamp/modelos/maher.py"])
+    with pytest.raises(SystemExit, match="árbol limpio"):
+        WF.main(["--modelo", "maher", "--split", "holdout", "--confirmar-holdout"])
+    with pytest.raises(SystemExit, match="árbol limpio"):
+        MK.main(["--base", "maher", "--split", "holdout", "--w", "0.3", "--confirmar-holdout"])
+
+
+def test_cambios_sin_commit_ignora_docs():
+    """docs/ no cuenta (la corrida escribe ahí); la lista sale de git status."""
+    assert all(not r.startswith("docs/") for r in WF.cambios_sin_commit())

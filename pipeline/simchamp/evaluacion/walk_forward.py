@@ -12,8 +12,8 @@ El predictor recibe los partidos objetivo SIN goles ni estado (solo identificaci
 cuotas, que existen antes del pitazo), así que no puede mirar el resultado.
 
 Splits (MODELO §8): tuning UCL 2016-17 → 2020-21 (para elegir hiperparámetros) y holdout
-UCL 2021-22 → 2025-26 (se corre una vez al cerrar cada fase; exige --confirmar-holdout y
-queda registrado en docs/holdout_log.md).
+UCL 2021-22 → 2025-26 (se corre una vez al cerrar cada fase; exige --confirmar-holdout y el árbol
+limpio fuera de docs/, y queda registrado en docs/holdout_log.md).
 
 Uso:
     python -m simchamp.evaluacion.walk_forward --modelo maher --split tuning [--param ventana_dias=730]
@@ -204,6 +204,26 @@ def commit_actual() -> str:
         return "desconocido"
 
 
+def cambios_sin_commit() -> list[str]:
+    """Archivos versionados con cambios sin commit, fuera de docs/ (código, datos de referencia)."""
+    try:
+        out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no", "--", ".",
+                              ":(exclude)docs"], cwd=RAIZ, capture_output=True, text=True, check=True).stdout
+    except Exception:  # sin git (copia suelta): no hay commit que registrar ni árbol que revisar
+        return []
+    return [linea[3:] for linea in out.splitlines() if linea.strip()]
+
+
+def exigir_arbol_limpio() -> None:
+    """El holdout se corre solo con el código commiteado, para que el commit que queda en
+    docs/holdout_log.md reproduzca la corrida (auditoría 2026-12-17, hallazgo (c)2). docs/ queda
+    fuera porque la propia corrida escribe ahí y no cambia ningún número."""
+    sucios = cambios_sin_commit()
+    if sucios:
+        raise SystemExit("El holdout se corre con el árbol limpio (fuera de docs/). Haz commit de: "
+                         + ", ".join(sucios[:5]) + (" …" if len(sucios) > 5 else ""))
+
+
 def etiqueta(nombre: str, params: dict) -> str:
     return nombre + "".join(f"__{k}={v}" for k, v in sorted(params.items()))
 
@@ -257,6 +277,8 @@ def main(argv=None) -> None:
 
     if a.split == "holdout" and not a.confirmar_holdout:
         raise SystemExit("El holdout se toca solo al cerrar una fase: agrega --confirmar-holdout.")
+    if a.split == "holdout":
+        exigir_arbol_limpio()
     params = {k: _valor(v) for k, v in (p.split("=", 1) for p in a.param)}
     modelo = cargar_modelo(a.modelo, **params)
     etq = a.etiqueta or etiqueta(a.modelo, params)
