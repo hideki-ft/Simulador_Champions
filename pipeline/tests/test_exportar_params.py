@@ -53,7 +53,7 @@ def test_contrato_params_ucl(ruta):
     f = RAIZ / ruta
     if not f.exists():
         pytest.skip("sin exportar")
-    d = json.loads(f.read_text(encoding="utf-8"))
+    d = json.loads(f.read_text(encoding="utf-8"), parse_constant=lambda x: pytest.fail(f"{x} en el JSON"))
     for k in ("version", "fecha_corte", "modelo", "c", "h", "rho", "gamma", "w_mercado", "ligas",
               "equipos", "cov", "lambdas_mercado", "prorroga_kappa", "penales"):
         assert k in d, k

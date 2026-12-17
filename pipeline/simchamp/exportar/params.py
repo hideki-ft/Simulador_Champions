@@ -161,7 +161,7 @@ def primera_jornada(cal: dict) -> str:
 
 
 def escribir(d: dict, ruta: Path) -> None:
-    ruta.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    ruta.write_text(json.dumps(d, ensure_ascii=False, indent=1, allow_nan=False), encoding="utf-8")
     print(f"→ {ruta.relative_to(RAIZ)}  ({d['modelo']}, corte {d['fecha_corte']}, {len(d['equipos'])} equipos, "
           f"cov {len(d['cov']['orden'])}×{len(d['cov']['orden'])}, {len(d['lambdas_mercado'])} λ de mercado)")
 
