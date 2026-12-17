@@ -41,6 +41,18 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-16 | motor_v1 | holdout | 11652 | 0.2251 | [0.2216, 0.2286] | 1.0900 | 0.6484 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0188 [+0.0160, +0.0214]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
 | 2026-12-16 | motor_v1__media_xg=0.4 | holdout | 11652 | 0.2174 | [0.2150, 0.2200] | 1.0754 | 0.6460 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0111 [+0.0092, +0.0132]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo motor_v1 --split holdout --param media_xg=0.4 --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
 | 2026-12-16 | mercado | holdout | 11652 | 0.1968 | [0.1944, 0.1992] | 0.9767 | 0.5818 | ligas_con_cuota; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0094 [-0.0107, -0.0081]; commit e513d0e; `python -m simchamp.evaluacion.walk_forward --modelo mercado --split holdout --confirmar-holdout --nota cierre Fase 2 (config elegida en tuning)` |
+| 2026-12-17 | dixon_coles__vida_media=90 | tuning | 619 | 0.2010 | [0.1865, 0.2163] | 0.9838 | 0.5715 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0126 [+0.0031, +0.0224]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=90` |
+| 2026-12-17 | dixon_coles__vida_media=180 | tuning | 619 | 0.1952 | [0.1821, 0.2088] | 0.9490 | 0.5598 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0068 [+0.0001, +0.0137]; commit fbe3367+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=180` |
+| 2026-12-17 | dixon_coles__vida_media=270 | tuning | 619 | 0.1922 | [0.1799, 0.2052] | 0.9378 | 0.5537 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0038 [-0.0013, +0.0088]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=270` |
+| 2026-12-17 | dixon_coles__vida_media=365 | tuning | 619 | 0.1906 | [0.1786, 0.2032] | 0.9324 | 0.5503 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0022 [-0.0018, +0.0061]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=365` |
+| 2026-12-17 | dixon_coles__vida_media=540 | tuning | 619 | 0.1895 | [0.1777, 0.2017] | 0.9283 | 0.5479 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0011 [-0.0017, +0.0038]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=540` |
+| 2026-12-17 | dixon_coles__vida_media=730 | tuning | 619 | 0.1890 | [0.1772, 0.2008] | 0.9266 | 0.5469 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0006 [-0.0015, +0.0027]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=730` |
+| 2026-12-17 | dixon_coles__vida_media=90 | tuning | 10313 | 0.2075 | [0.2047, 0.2104] | 1.0091 | 0.6002 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0018 [+0.0001, +0.0035]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=90` |
+| 2026-12-17 | dixon_coles__vida_media=180 | tuning | 10313 | 0.2042 | [0.2015, 0.2069] | 0.9953 | 0.5928 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0016 [-0.0028, -0.0004]; commit fbe3367+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=180` |
+| 2026-12-17 | dixon_coles__vida_media=270 | tuning | 10313 | 0.2034 | [0.2009, 0.2060] | 0.9925 | 0.5911 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0023 [-0.0032, -0.0014]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=270` |
+| 2026-12-17 | dixon_coles__vida_media=365 | tuning | 10313 | 0.2034 | [0.2009, 0.2059] | 0.9919 | 0.5909 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0024 [-0.0031, -0.0016]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=365` |
+| 2026-12-17 | dixon_coles__vida_media=540 | tuning | 10313 | 0.2036 | [0.2012, 0.2061] | 0.9926 | 0.5914 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0021 [-0.0026, -0.0016]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=540` |
+| 2026-12-17 | dixon_coles__vida_media=730 | tuning | 10313 | 0.2039 | [0.2015, 0.2065] | 0.9935 | 0.5920 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0018 [-0.0022, -0.0014]; commit ca4a0f3; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param vida_media=730` |
 
 ---
 
@@ -126,3 +138,18 @@ Generado con `python -m simchamp.normalizar.cobertura` sobre `data/interim/parti
   solo de los partidos europeos.
 - **Elo** (`public/data/elo.json`): 385 equipos activos. Top al corte: Barcelona 1855, PSG 1822,
   Real Madrid 1819, Arsenal 1791, Bayern 1761.
+
+---
+
+## Ablación Fase 3 — Dixon-Coles en tuning (MODELO §3.4; regla de decisión en `docs/decisiones.md`)
+
+Cada paso agrega UN componente al último modelo aceptado; los hiperparámetros del componente se
+eligen por RPS UCL en tuning y el componente entra solo si el IC95 pareado de ΔRPS (UCL) queda
+entero bajo 0.
+
+- **Paso 2 — decaimiento (vida media 90…730 d) sobre Maher**: NO entra. RPS UCL 0.2010 / 0.1952 /
+  0.1922 / 0.1906 / 0.1895 / 0.1890 para 90 / 180 / 270 / 365 / 540 / 730 d contra 0.1884 de Maher;
+  el mejor (730 d) da ΔRPS +0.0006 [−0.0015, +0.0027]. En ligas sí mejora (365 d: −0.0024
+  [−0.0031, −0.0016]): sin ridge, bajar el peso de lo viejo deja con menos datos efectivos a los
+  equipos de ligas chicas, que son los que más pesan en la UCL. Se vuelve a probar al final, cuando
+  ya estén el ridge y la fuerza de liga.
