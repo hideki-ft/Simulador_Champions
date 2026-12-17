@@ -101,6 +101,9 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-17 | dixon_coles__elo=True__kappa=10__kappa_l=10__liga=True__neutral=True | tuning | 10313 | 0.2032 | [0.2008, 0.2057] | 0.9904 | 0.5904 | ligas; ΔRPS vs dixon_coles__neutral=True -0.0026 [-0.0033, -0.0018]; commit f89c017+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param liga=true --param kappa=10 --param kappa_l=10 --param elo=true` |
 | 2026-12-17 | dixon_coles__elo=True__kappa=10__kappa_l=10__liga=True__neutral=True__rho=True | tuning | 10313 | 0.2031 | [0.2008, 0.2057] | 0.9902 | 0.5902 | ligas; ΔRPS vs dixon_coles__neutral=True -0.0026 [-0.0033, -0.0018]; commit f89c017+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param liga=true --param kappa=10 --param kappa_l=10 --param elo=true --param rho=true` |
 | 2026-12-17 | dixon_coles__elo=True__neutral=True__vida_media=730 | tuning | 10313 | 0.2037 | [0.2012, 0.2062] | 0.9926 | 0.5914 | ligas; ΔRPS vs dixon_coles__neutral=True -0.0021 [-0.0026, -0.0016]; commit f89c017+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param elo=true --param vida_media=730` |
+| 2026-12-17 | dixon_coles__neutral=True | tuning | 10295 | 0.2058 | [0.2034, 0.2084] | 0.9992 | 0.5959 | ligas_con_cuota; ΔRPS vs mercado +0.0088 [+0.0074, +0.0102]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true` |
+| 2026-12-17 | dixon_coles__neutral=True+mkt__w=1.00 | tuning | 10295 | 0.1972 | [0.1946, 0.1999] | 0.9724 | 0.5780 | ligas_con_cuota; ΔRPS vs mercado +0.0002 [+0.0001, +0.0003]; commit f89c017+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split tuning --rejilla` |
+| 2026-12-17 | dixon_coles__neutral=True+pool__w=1.00 | tuning | 10295 | 0.1971 | [0.1944, 0.1997] | 0.9702 | 0.5769 | ligas_con_cuota; ΔRPS vs mercado -0.0000 [-0.0000, +0.0000]; commit f89c017+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split tuning --rejilla` |
 
 ---
 
@@ -237,3 +240,10 @@ entero bajo 0.
 - **Modelo final de la Fase 3** (lo que entró): `dixon_coles__neutral=True` = Maher (ventana
   5 años, mín. 5 partidos) + sede neutral. Ridge, decaimiento, ρ, δ y ΔElo quedaron fuera por
   no tener IC pareado entero < 0 en UCL tuning.
+- **Mezcla con el mercado (MODELO §4.3), calibrada en ligas con cuota de cierre (tuning,
+  n = 10 295, 2 205 con O/U 2.5)**: rejilla w ∈ {0, 0.05, …, 1} sobre el modelo final. El RPS
+  baja de forma monótona hasta w = 1 en las dos variantes: log-λ 0.2058 → 0.1972, log-pool
+  0.2058 → 0.1971. w elegido = 1.00 (borde de la rejilla: el modelo no aporta nada que el
+  mercado no tenga). Skill frente al mercado: modelo − mercado = +0.0088 [+0.0074, +0.0102]
+  (el modelo es peor). En UCL no hay cuotas históricas: w solo actúa en los partidos con
+  cuotas actuales (`lambdas_mercado` de params_ucl.json), hoy ninguno (falta la key, PENDIENTES).
