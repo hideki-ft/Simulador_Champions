@@ -139,6 +139,23 @@ test('rendimiento: una predicción desde el minuto 0 en menos de 50 ms', () => {
   assert.ok(ms < 50, `${ms.toFixed(1)} ms`);
 });
 
+test('paridad con la referencia Python a 1e-12 (fixtures/envivo_paridad.json)', () => {
+  const { casos } = JSON.parse(readFileSync(new URL('./fixtures/envivo_paridad.json', import.meta.url)));
+  assert.ok(casos.length >= 10);
+  for (const c of casos) {
+    const r = predecir(c.estado, c.lambda0, c.params);
+    const s = c.salida;
+    assert.equal(r.filas, s.filas);
+    assert.equal(r.columnas, s.columnas);
+    for (const k of ['pL', 'pE', 'pV', 'tau', 'tEff', 'H']) {
+      assert.ok(Math.abs(r[k] - s[k]) < 1e-12, `${k}: ${r[k]} vs ${s[k]} en ${JSON.stringify(c.estado)}`);
+    }
+    let maxErr = 0;
+    for (let i = 0; i < s.matriz.length; i++) maxErr = Math.max(maxErr, Math.abs(r.matriz[i] - s.matriz[i]));
+    assert.ok(maxErr < 1e-12, `matriz: error ${maxErr} en ${JSON.stringify(c.estado)}`);
+  }
+});
+
 test('los parámetros por defecto son los de MODELO §6', () => {
   assert.equal(PARAMS_DEFECTO.gammaW, 1.13);
   assert.ok(PARAMS_DEFECTO.beta0 >= 2.5 && PARAMS_DEFECTO.beta0 <= 4);

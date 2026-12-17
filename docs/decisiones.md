@@ -99,3 +99,15 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
 - **Alternativa descartada**: enlace log con offset de minutos (explota con muchos tiros y obliga a
   guardar la historia por tramo); quitar tiros_area (pesa ≈ 0, pero MODELO §6.6 lo pide y no
   estorba).
+
+## 2026-12-17 — Modo en vivo: réplica Python exacta de `motor/enVivo.js` para calibrar
+- **Decisión**: `pipeline/simchamp/modelos/en_vivo.py` replica la DP de `motor/enVivo.js` con los
+  mismos bucles y las mismas claves de parámetros, más una versión vectorizada por lotes. La
+  paridad se comprueba con un fixture compartido (`motor/tests/fixtures/envivo_paridad.json`): la
+  diferencia máxima es 4e-16. La calibración y las repeticiones corren en Python; la web y el juego
+  usan el JS.
+- **Por qué**: regla 8 (Python ajusta, JS simula). La rejilla son 72 configuraciones × 690 estados,
+  y en Python vectorizado tarda minutos. La paridad garantiza que lo calibrado es exactamente lo
+  que corre en el navegador.
+- **Alternativa descartada**: llamar a Node desde Python en cada configuración (lento, y deja dos
+  lenguajes dentro del bucle de calibración).
