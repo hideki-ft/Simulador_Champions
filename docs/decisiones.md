@@ -85,3 +85,31 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
 - **Descartado:** `act` (necesita Docker); correr el orquestador a mano (no probaría el YAML).
 - **Nota de dependencias:** `penaltyblog` (solo `dev`, para la paridad de la Fase 3) arrastra un
   paquete marcador de PyPI llamado `socks==0` sin código (solo metadatos). No se usa en producción.
+
+## 2026-12-17 — Protocolo de calibración de K_sim (pre-registrado, antes de ver resultados)
+
+- **Conflicto:** MODELO §7.6 y PLAN Fase 4 dicen elegir K_sim con el TRPS de UCL 2024-25 y 2025-26
+  y de los Mundiales 2018 y 2022. Pero 2024-25 y 2025-26 son temporadas de **holdout** (2021-22 →
+  2025-26) y la regla dura 2 prohíbe usarlas para elegir hiperparámetros. Manda la regla dura.
+- **Decisión:**
+  1. Conjunto de selección: Mundiales 2018 y 2022 (modelo de selecciones, parámetros congelados el
+     día antes del partido inaugural). K_sim = f · K del Elo del partido, f ∈ {0, 1/2, 1}.
+  2. Métrica: TRPS (Ekstrøm et al.) por equipo sobre las etapas ordenadas del torneo (fase de
+     grupos, octavos, cuartos, semis, final perdida, campeón; en el formato de 48 se agregan
+     dieciseisavos). TRPS_i = Σ_k (F_ik − O_ik)² / (C − 1) con F y O acumuladas. Se promedia sobre
+     los equipos de ambos Mundiales.
+  3. Regla: f* = argmin del TRPS medio. Queda activado por defecto solo si el IC 95% bootstrap
+     pareado por equipo (2000 remuestreos, semilla 2026) de ΔTRPS(f* − 0) está entero por debajo
+     de 0. Si no, K_sim = 0 por defecto y se documenta.
+  4. Simulación: 10,000 torneos por (torneo, f), semilla 2026, misma configuración S × M que la
+     producción.
+  5. UCL 2024-25 y 2025-26: el TRPS para cada f se calcula y se **informa** recién después de fijar
+     f; no participa en la elección (aceptación, como el holdout de cada fase). El Mundial 2026
+     real se informa igual (fuera de muestra para selecciones).
+- **Por qué:** respeta la regla 2 sin dejar K_sim sin calibrar; fijar el protocolo antes de mirar
+  números evita elegir a posteriori el conjunto que más favorezca a la racha.
+- **Descartado:** (a) usar UCL 2024-25/2025-26 para elegir (viola la regla 2); (b) simular el
+  formato UCL clásico 2016-17 → 2020-21 (tuning) para calibrar con clubes: exige un tercer
+  formato de torneo (grupos ida y vuelta con desempate por enfrentamiento directo, sorteo de
+  octavos con restricciones de país, gol de visitante, final a 8 de Lisboa 2020) y queda como
+  trabajo futuro.
