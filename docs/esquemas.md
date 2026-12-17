@@ -207,6 +207,11 @@ Fases aceptadas en `torneo.partidos[].fase`: `grupos`, `dieciseisavos`, `octavos
   de serie de octavos en orden de cuadro, una vez sorteado (si falta, las mitades se sortean de modo
   compatible con los cruces de cuartos y semis que ya estén en el calendario).
 - UCL: `opciones.ordenVuelta`: `'clasificacion'` (por defecto, 2025-26) o `'sorteo'` (2024-25).
+- UCL, orden de los pares en las llaves (`.estado().cuadro`, `llaves` del registro): `a` es el que
+  juega la ida de local y `b` el que juega la vuelta de local. `ida` y `global` van como [a, b];
+  `vuelta`, `prorroga` y `penales` van en el orden del partido de vuelta, [b, a] (como en el registro
+  de `partidos`, donde cada partido es [local, visita]). En un partido único (`unica: true`, la final)
+  todo va como [a, b]. Mundial Fighter reorienta `prorroga` y `penales` a [a, b] para mostrarlos.
 - `torneoUCL.restaurar(instantanea)` / `torneoMundial.restaurar(instantanea)`: retoma una instancia
   paso a paso con la misma secuencia de azar.
 - `avisos`: lista de textos cuando el calendario no es consistente con la simulación (p. ej. un
