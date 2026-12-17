@@ -113,3 +113,39 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   formato de torneo (grupos ida y vuelta con desempate por enfrentamiento directo, sorteo de
   octavos con restricciones de país, gol de visitante, final a 8 de Lisboa 2020) y queda como
   trabajo futuro.
+## 2026-12-17 — Dixon-Coles: detalles de implementación no fijados en MODELO §3
+- **Decisión**: (1) θ = (c, h, γ, ρ, a, d, δ); cada componente apagado queda fijo en 0 y fuera del
+  optimizador, así que con todo apagado el objetivo es el de Maher (mismo ε = 1e-6, misma ventana de
+  1825 días y mínimo de 5 partidos) y lo reproduce (test). (2) Cotas de ρ: se recalculan con las λ de
+  todos los partidos de entrenamiento para que τ > 0 en las 4 celdas (intervalo × 0.99), y en la
+  predicción ρ̂ se recorta por partido a ese intervalo (solo importa con λ ≈ 1/|ρ̂| ≈ 10). (3) Equipo sin
+  Elo al origen (debutante de una liga sin datos domésticos): 1400, el rating de recién llegado de liga
+  chica de MODELO §2. (4) δ de liga solo se identifica junto con la media de a y d de la liga
+  ((a_i + k, d_i − k, δ_L − k) da la misma verosimilitud): el reparto lo decide el ridge, por eso δ va
+  después del ridge en la ablación. (5) Covarianza: Hessiano por diferencias centrales del gradiente
+  analítico; los bloques sin ridge se identifican con Σ = 0 (Σ̂ = Z (ZᵀHZ)⁻¹ Zᵀ).
+- **Por qué**: son las elecciones mínimas que dejan el modelo bien definido sin agregar supuestos.
+- **Alternativa descartada**: cotas fijas para ρ (p. ej. ±0.3): no garantizan τ > 0 con λ grandes.
+
+## 2026-12-17 — Tolerancia de la paridad con penaltyblog
+- **Decisión**: el test compara (1) la función objetivo: la pérdida de `DixonColesGoalModel` y nuestra
+  −ℓ difieren en una constante (Σ φ log x!y!) a 1e-8 en varios θ; y (2) el óptimo: nuestro θ̂ tiene una
+  pérdida de penaltyblog ≤ la de su propio óptimo, parámetros a 0.02 y 1X2 a 0.005.
+- **Por qué**: penaltyblog usa SLSQP con la restricción Σ attack = n; con ftol = 1e-8 se detiene a
+  ~0.03 de log-verosimilitud del óptimo (medido) y con ftol ≤ 1e-10 agota las iteraciones. Una
+  tolerancia más estricta en los parámetros mediría su optimizador, no el modelo.
+- **Alternativa descartada**: exigir parámetros a 1e-4 (falla por el criterio de parada de SLSQP).
+
+## 2026-12-17 — Ablación de δ de liga: rejilla conjunta con el ridge de a y d
+
+**Decisión**: el paso "+δ liga" de MODELO §3.4 se evalúa con una rejilla conjunta
+κ = κ_a = κ_d × κ_δ, no con κ_δ solo sobre el modelo sin ridge.
+
+**Por qué**: sin ridge en a y d, el modelo es invariante a (a_i + k, d_i − k, δ_L − k) para todos
+los equipos de la liga L: δ no se identifica y cualquier κ_δ > 0 lo lleva a 0 sin cambiar una
+sola predicción. δ solo tiene efecto cuando el ridge encoge a los equipos hacia la media de su
+liga (encogimiento jerárquico). Por eso el componente "δ" es en la práctica el par (ridge, δ);
+el ridge solo ya se probó en el paso 3 y no entró.
+
+**Alternativa descartada**: fijar κ_a = κ_d = 0 y buscar solo κ_δ (no cambia nada), o fijar κ
+en el óptimo del paso 3 (κ = 0.1), donde el encogimiento es tan débil que δ casi no se mueve.

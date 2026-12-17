@@ -97,8 +97,14 @@ def tabla_markdown(t: pd.DataFrame, referencia: str) -> str:
     return "\n".join(lineas)
 
 
-def registrar(t: pd.DataFrame, metas: dict[str, dict], split: str, referencia: str) -> None:
-    """Agrega una fila por (modelo, subconjunto) a la tabla de docs/experimentos.md."""
+def registrar(t: pd.DataFrame, metas: dict[str, dict], split: str, referencia: str,
+              omitir_referencia: bool = False) -> None:
+    """Agrega una fila por (modelo, subconjunto) a la tabla de docs/experimentos.md.
+
+    omitir_referencia: no repetir la fila de la referencia (ya registrada en el paso anterior).
+    """
+    if omitir_referencia:
+        t = t[t["modelo"] != referencia]
     texto = EXPERIMENTOS.read_text(encoding="utf-8").splitlines()
     i = next(k for k, l in enumerate(texto) if l.startswith("|---|---|"))
     while i + 1 < len(texto) and texto[i + 1].startswith("|"):
@@ -161,6 +167,7 @@ def main(argv=None) -> None:
     ap.add_argument("--referencia", default=None)
     ap.add_argument("--mercado", default="mercado", help="etiqueta del mercado para 'ligas_con_cuota'")
     ap.add_argument("--registrar", action="store_true", help="agregar filas a docs/experimentos.md")
+    ap.add_argument("--omitir-referencia", action="store_true", help="no registrar de nuevo la referencia")
     ap.add_argument("--figura", default=None, help="prefijo de las figuras en docs/figuras/")
     ap.add_argument("--subconjuntos", nargs="+", default=list(SUBCONJUNTOS), choices=SUBCONJUNTOS)
     a = ap.parse_args(argv)
@@ -177,7 +184,7 @@ def main(argv=None) -> None:
     t = pd.concat([x for x in tablas if len(x)], ignore_index=True)
     print(tabla_markdown(t, ref))
     if a.registrar:
-        registrar(t, metas, a.split, ref)
+        registrar(t, metas, a.split, ref, a.omitir_referencia)
         print(f"→ {EXPERIMENTOS.relative_to(RAIZ)}")
     if a.figura:
         for sub in ("UCL", "ligas"):
