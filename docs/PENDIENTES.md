@@ -107,3 +107,22 @@ UCL; enero de 2027 en adelante):
   final (sin ellos el xG sintético queda en el término de minutos y el modelo pesa casi solo el prior).
 - Anotar `limite_restante` al principio y al final para medir el consumo real de la cuota.
 - Registrar lo observado en `docs/experimentos.md` (sección Fase 6).
+## Fase 3b — verificaciones de selecciones (2026-12-17)
+
+- TODO(verificar) `data/ref/selecciones.csv`: los 211 trigramas FIFA y la confederación se
+  escribieron a mano; falta cotejarlos con la lista oficial de asociaciones miembro de la FIFA.
+  Los 48 del Mundial 2026 y los 64 de 2018/2022 sí se ejercitan en los tests (todos mapean).
+- TODO(verificar) categorías de K del Elo de selecciones que MODELO §2 no nombra: Copa
+  Confederaciones y Finalissima como continentales (50), UEFA/CONCACAF Nations League como
+  eliminatorias (40). Revisar contra la descripción del método en eloratings.net.
+- TODO(verificar) Elo de selecciones contra eloratings.net (MODELO §9: solo para validar; el host
+  no está permitido desde las sesiones). Top 10 nuestro para cotejar a mano
+  (`python -m simchamp.ratings.elo_selecciones`):
+  - antes del Mundial 2018 (corte 2018-06-14): bra 2187, ger 2111, esp 2085, arg 2046, fra 2037,
+    per 2003, col 1990, eng 1987, por 1984, bel 1978.
+  - antes del Mundial 2022 (corte 2022-11-20): bra 2230, arg 2204, esp 2082, ned 2080, bel 2062,
+    por 2051, fra 2047, den 2035, ita 2035, ger 2010.
+  - antes del Mundial 2026 (corte 2026-06-11): esp 2201, arg 2177, fra 2122, eng 2075, col 2073,
+    bra 2066, por 2037, ecu 2027, ned 2016, ger 2016.
+  Diferencias esperables: usamos el marcador a 90' (MODELO §2; eloratings cuenta la prórroga) y
+  arrancamos a todos en 1500 en su primer partido.

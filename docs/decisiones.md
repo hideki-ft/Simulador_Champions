@@ -211,3 +211,43 @@ en el óptimo del paso 3 (κ = 0.1), donde el encogimiento es tan débil que δ 
   mensajes del upstream ni imágenes (reglas 4 y 6).
 - **Alternativa descartada**: reenviar la respuesta cruda de API-Football (expone logos, jugadores
   y textos de error del proveedor, y deja la web atada a su formato).
+
+## 2026-12-17 — Fuentes de partidos internacionales (Fase 3b) y marcador a 90'
+
+**Decisión**: los partidos de selecciones salen de dos repositorios públicos con licencia CC0,
+bajados por raw.githubusercontent.com (sin API ni scraping):
+- `martj42/international_results` — LICENSE: "CC0 1.0 Universal" (verificado el 2026-12-17).
+  results.csv (1872 → 2026-11-17, marcador final con prórroga y sin penales), shootouts.csv y
+  goalscorers.csv (minuto de cada gol; el descuento del 90 figura como 90).
+- `openfootball/worldcup` — LICENSE.md: CC0 1.0 (verificado el 2026-12-17). Mundiales 2018,
+  2022 y 2026 con grupos, fases y el marcador a 90' explícito cuando hubo prórroga.
+El marcador a 90' de martj42 se reconstruye restando los goles con minuto > 90. En los 232
+partidos de los tres Mundiales coincide con openfootball (test). Los partidos con penales sin
+goleadores registrados quedan con `fiable_90 = False` (328 de 50 093) y no se usan para ajustar.
+Las selecciones que no son miembros FIFA quedan como `x-<nombre>` y entran al Elo (como en
+eloratings.net); los estados disueltos (Yugoslavia, Checoslovaquia) no se fusionan con sus
+sucesores: Serbia y Chequia arrancan en 1500 en 1994, con más de 20 años de margen antes de 2018.
+
+**Por qué**: la regla 3 de CLAUDE.md prohíbe scraping; ambas fuentes son de dominio público y
+el PLAN (Fase 3b) nombra openfootball/worldcup "y, si hace falta, otra fuente CC0": hace falta,
+porque el Elo y el Dixon-Coles necesitan todos los partidos internacionales, no solo los
+Mundiales.
+
+**Alternativa descartada**: solo openfootball (no tiene eliminatorias ni amistosos, imposible
+estimar fuerzas); eloratings.net como fuente de partidos (no tiene licencia de reutilización:
+solo se cita para validar, MODELO §9).
+
+## 2026-12-17 — Elo de selecciones: historia completa, 1500 inicial y marcador a 90'
+
+**Decisión**: el Elo de selecciones (`ratings/elo_selecciones.py`) recorre los 50 093 partidos de
+martj42 desde 1872, con todas las selecciones en 1500 en su primer partido, y usa el marcador a
+90' para S y para G, como dice MODELO §2 (una serie a penales o ganada en la prórroga es empate).
+Los partidos con 90' no fiable (penales sin goleadores) entran igual: terminaron empatados a los
+90', así que S = ½ y G = 1 son exactos salvo en una vuelta de eliminatoria a doble partido.
+
+**Por qué**: con K de 20 a 60, una selección necesita decenas de partidos para separarse de 1500;
+arrancar en 1872 deja un siglo de margen antes de cualquier torneo que evaluamos. El marcador a
+90' es una regla explícita de MODELO §2 y es la misma convención del modelo de goles (regla 9).
+
+**Alternativa descartada**: replicar exactamente eloratings.net contando la prórroga (contradice
+MODELO §2) o arrancar en 1990 (los grandes llegarían subvaluados a 2018).
