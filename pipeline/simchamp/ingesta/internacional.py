@@ -53,8 +53,13 @@ CIUDADES_2026 = {"Mexico City": "MEX", "Guadalajara": "MEX", "Monterrey": "MEX",
 PARES = (("local", "visita"), ("local_id", "visita_id"), ("gl90", "gv90"), ("gl120", "gv120"),
          ("pen_l", "pen_v"))
 GIRO = {a: b for x, y in PARES for a, b in ((x, y), (y, x))}
-FASES = {"Round of 32": "dieciseisavos", "Round of 16": "octavos", "Quarter-finals": "cuartos",
-         "Semi-finals": "semis", "Match for third place": "tercer_puesto", "Final": "final"}
+# openfootball escribe las rondas en plural en 2018/2022 ("Quarter-finals") y en singular en
+# 2026 ("Quarter-final"): se aceptan las dos. Una sección desconocida es un error (antes heredaba
+# en silencio la fase anterior y los cuartos y semis de 2026 quedaban como "octavos").
+FASES = {"Round of 32": "dieciseisavos", "Round of 16": "octavos",
+         "Quarter-finals": "cuartos", "Quarter-final": "cuartos",
+         "Semi-finals": "semis", "Semi-final": "semis",
+         "Match for third place": "tercer_puesto", "Final": "final"}
 
 # K por categoría de torneo (MODELO §2, réplica de eloratings.net).
 K_CATEGORIA = {"MUN": 60, "CONT": 50, "ELIM": 40, "OTRO": 30, "AMI": 20}
@@ -233,6 +238,8 @@ def leer_mundial_txt(texto: str, anio: int) -> tuple[dict[str, list[str]], list[
                 fase, grupo = "grupos", nombre.split()[1]
             elif nombre in FASES:
                 fase, grupo = FASES[nombre], None
+            else:
+                raise ValueError(f"sección de openfootball desconocida: {nombre!r}")
         elif m := _RE_FECHA.match(linea):
             fecha = pd.Timestamp(anio, _MESES[m.group(1)[:3].lower()], int(m.group(2)))
         elif "@" in linea and (m := _RE_PARTIDO.match(linea) or _RE_PENDIENTE.match(linea)):

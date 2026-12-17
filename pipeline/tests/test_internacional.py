@@ -71,6 +71,20 @@ def test_parser_openfootball():
     assert (p4["gl90"], p4["gv90"], p4["gl120"], p4["gv120"]) == (2, 2, 3, 2)
 
 
+def test_parser_rondas_en_singular_y_plural():
+    """2026 escribe "Quarter-final"/"Semi-final"; 2018/2022, "Quarter-finals"/"Semi-finals"."""
+    partido = "  (90) 16:00 UTC-4  Spain 2-1 (1-0)  Argentina  @ Boston (Foxborough)\n"
+    for cuartos, semis in (("Quarter-final", "Semi-final"), ("Quarter-finals", "Semi-finals")):
+        txt = f"▪ {cuartos}\nFri Jul 10\n{partido}\n▪ {semis}\nTue Jul 14\n{partido}"
+        _, partidos = I.leer_mundial_txt(txt, 2026)
+        assert [p["fase"] for p in partidos] == ["cuartos", "semis"]
+
+
+def test_parser_seccion_desconocida_falla():
+    with pytest.raises(ValueError, match="desconocida"):
+        I.leer_mundial_txt("▪ Round of 64\nMon Jun 29\n", 2026)
+
+
 def _csvs(tmp_path):
     d = tmp_path / "martj42"
     d.mkdir()

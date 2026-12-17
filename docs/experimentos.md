@@ -376,7 +376,15 @@ contra K_sim = 0 con la misma semilla. K = 60 (K de partidos de Mundial del Elo 
 | 2026-12-17 | Mundial 2022 | 0 | 0.1073 | [0.0711, 0.1497] | — | 0.1293 | 2.500 / 2.175 (−13.0%) | ídem con `2022` |
 | 2026-12-17 | Mundial 2022 | K/2 = 30 | 0.1073 | [0.0711, 0.1497] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
 | 2026-12-17 | Mundial 2022 | K = 60 | 0.1073 | [0.0711, 0.1497] | +0.0000 [+0.0000, +0.0000] | — | — | ídem |
-| 2026-12-17 | Mundial 2026 (reporte, después de fijar K_sim) | 0 | 0.0666 | [0.0513, 0.0855] | — | 0.0985 | 2.986 / 2.524 (−15.5%) | ídem con `2026` |
+| 2026-12-17 | Mundial 2026 (reporte, después de fijar K_sim) | 0 | 0.0783 | [0.0600, 0.0982] | — | 0.1184 | 2.986 / 2.524 (−15.5%) | ídem con `2026` |
+
+- **Corrección (2026-12-17, tarde):** la primera corrida del Mundial 2026 dio 0.0666 [0.0513, 0.0855]
+  (nulo 0.0985) porque el calendario real tenía los 4 cuartos y las 2 semis etiquetados como
+  `octavos` (openfootball escribe "Quarter-final"/"Semi-final" en singular en 2026 y la ingesta solo
+  aceptaba el plural). Con eso, ninguna selección "llegaba" a cuartos ni a semis y la etapa real
+  quedaba mal. Arreglado en `ingesta/internacional.py` (acepta las dos formas y falla ante una
+  sección desconocida) y regenerados `params_mundial.json` y `calendario_mundial_2026.json`.
+  2018 y 2022 no cambian (usan el plural). El valor válido es 0.0783.
 
 - **Decisión de K_sim: queda en 0 (no se activa).** Ni el modelo de clubes ni el de selecciones
   usan ΔElo (γ = 0: no pasó la ablación en ninguno de los dos), y la racha de MODELO §7.6 solo
@@ -384,7 +392,7 @@ contra K_sim = 0 con la misma semilla. K = 60 (K de partidos de Mundial del Elo 
   K: el Δ pareado es exactamente 0 y su IC no queda por debajo de 0. No hay nada que reportar como
   mejora; la racha queda implementada en Motor2 y apagada.
 - El modelo le gana al nulo en los tres Mundiales (Δ nulo − modelo: 2018 +0.0273 [+0.0063,
-  +0.0476]; 2022 +0.0221 [−0.0049, +0.0557]; 2026 +0.0319 [+0.0149, +0.0522]).
+  +0.0476]; 2022 +0.0221 [−0.0049, +0.0557]; 2026 +0.0401 [+0.0204, +0.0620]).
 - Chequeo de goles medios (±5%): **no se cumple en ningún Mundial** (−13% a −16%). Es el mismo
   desvío que encontró la validación por partido (la Fase 3b): el modelo, ajustado con todos los
   partidos internacionales, subestima cuántos goles hay en un Mundial. No se corrige con estos

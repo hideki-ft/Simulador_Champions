@@ -2,7 +2,7 @@
  "esquema": 1,
  "version": "2.0.0",
  "fecha_corte": "2026-06-11",
- "generado": "2026-12-17T06:06:01Z",
+ "generado": "2026-12-17T15:45:51Z",
  "provisional": false,
  "competicion": "MUNDIAL",
  "temporada": "2026",
@@ -7718,7 +7718,7 @@
    },
    {
     "id": "20260709-fra-mar",
-    "fase": "octavos",
+    "fase": "cuartos",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
@@ -7738,7 +7738,7 @@
    },
    {
     "id": "20260710-esp-bel",
-    "fase": "octavos",
+    "fase": "cuartos",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
@@ -7758,7 +7758,7 @@
    },
    {
     "id": "20260711-nor-eng",
-    "fase": "octavos",
+    "fase": "cuartos",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
@@ -7778,7 +7778,7 @@
    },
    {
     "id": "20260711-arg-sui",
-    "fase": "octavos",
+    "fase": "cuartos",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
@@ -7798,7 +7798,7 @@
    },
    {
     "id": "20260714-fra-esp",
-    "fase": "octavos",
+    "fase": "semis",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
@@ -7818,7 +7818,7 @@
    },
    {
     "id": "20260715-eng-arg",
-    "fase": "octavos",
+    "fase": "semis",
     "grupo": null,
     "jornada": null,
     "pierna": 0,
