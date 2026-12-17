@@ -332,3 +332,24 @@ Figuras: `docs/figuras/envivo_rps_tramos.png`, `docs/figuras/envivo_calibracion_
 3. Regla 1: ninguna ablación tiene un IC95 pareado que excluya 0 (Diebold-Mariano: p = 0.39 sin xG, 0.21 Poisson puro). "Sin rojas" cambia solo 3 partidos (7 rojas en la prueba).
 4. Calibración en el minuto 60: los quintiles caen sobre la diagonal dentro del IC95. El empate sale algo bajo (0.260 frente a 0.296; error estándar ≈ 0.043), igual que en t = 0 (0.263): viene del prior constante.
 5. Siguiente: recalibrar con el prior de Dixon-Coles internacional (`docs/PENDIENTES.md`) y probar en una jornada real de la UCL con el proxy.
+
+## Backtest de torneo — TRPS (MODELO §7.5 y §8; `scripts/backtest_trps.mjs`)
+
+Simulación desde cero (nada del torneo conocido), 10,000 torneos, semilla 2026, parámetros del
+modelo final congelados el día del primer partido (`public/data/backtest/params_ucl_<temporada>.json`).
+Son temporadas de holdout: se reportan con el modelo ya fijado, sin elegir nada con ellas.
+Etapas (C = 7): eliminado en la liga, en el playoff, en octavos, cuartos, semis, final perdida,
+campeón. IC 95% por bootstrap sobre los 36 equipos. "Nulo" = todos los equipos iguales (a = d = 0,
+misma localía): referencia para leer el TRPS. Δ = nulo − modelo (positivo = el modelo es mejor).
+
+| Fecha | Torneo | Modelo | TRPS | IC 95% | Nulo | Δ (nulo − modelo) | IC 95% Δ | Comando |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-17 | UCL 2024-25 | dixon_coles__neutral=True (K_sim = 0) | 0.1048 | [0.0734, 0.1453] | 0.1365 | +0.0317 | [−0.0012, +0.0599] | `node scripts/backtest_trps.mjs --comp UCL --params public/data/backtest/params_ucl_2024-25.json --calendario motor/tests/fixtures/calendario_ucl_2024-25.json --n 10000 --semilla 2026` |
+| 2026-12-17 | UCL 2025-26 | dixon_coles__neutral=True (K_sim = 0) | 0.1026 | [0.0740, 0.1375] | 0.1362 | +0.0337 | [+0.0058, +0.0614] | ídem con `2025-26` |
+
+- K_sim no se evalúa en UCL: el modelo final tiene γ = 0 (ΔElo no entró), así que la racha no
+  cambia ningún λ de clubes (MODELO §7.6). Queda K_sim = 0.
+- Goles por partido en la fase de liga (chequeo MODELO §7.5, ±5%): 2024-25 observados 3.264,
+  esperados por el modelo 3.150 (−3.5%, **cumple**); 2025-26 observados 3.382, esperados 3.169
+  (−6.3%, **no cumple**). El modelo, ajustado con los 5 años previos, no anticipa una temporada
+  más goleadora; no se corrige con estos datos porque son holdout.
