@@ -4,6 +4,7 @@
 //   node scripts/backtest_trps.mjs --comp UCL --params public/data/backtest/params_ucl_2024-25.json \
 //        --calendario motor/tests/fixtures/calendario_ucl_2024-25.json --n 10000 --semilla 2026 \
 //        [--ksim 0,0.5,1] [--salida informe.json] [--agregar public/data/backtest/trps.json]
+//        [--orden-vuelta clasificacion|sorteo]
 //
 // Para cada equipo i se ordenan las etapas finales k = 0..C−1 (UCL: eliminado en la liga, en el
 // playoff, en octavos, cuartos, semis, final perdida, campeón). F_ik = P(etapa final ≤ k) según la
@@ -35,6 +36,10 @@ const semilla = Number(arg('semilla', 2026));
 const fracciones = arg('ksim', '0').split(',').map(Number);
 const salida = arg('salida');
 const agregar = arg('agregar');  // lista JSON para metricas.json (--trps): reemplaza las filas de este torneo
+// UCL: quién juega la vuelta en casa en cuartos y semis. 'clasificacion' (Art. 19.04, como 2025-26) o
+// 'sorteo' (como 2024-25, donde el orden de cuartos y semis salió del sorteo). Auditoría 2026-12-17.
+const ordenVuelta = arg('orden-vuelta', 'clasificacion');
+if (!['clasificacion', 'sorteo'].includes(ordenVuelta)) throw new Error(`--orden-vuelta '${ordenVuelta}' no válido`);
 
 // Etapas por competición, de peor a mejor. `fases` = fases eliminatorias en orden.
 // `llegar(e)` = probabilidades de llegar al menos a la etapa 1, 2, …, C−1 (la última es campeón).
@@ -135,7 +140,8 @@ const variantes = [...fracciones.map((f) => ({ nombre: `k_sim=${f}·K`, prm: par
 const resultados = [];
 for (const v of variantes) {
   const t0 = performance.now();
-  const r = T.simular(v.prm, entradaSim, { n, semilla, kSim: v.kSim, desde: 'cero' });
+  const r = T.simular(v.prm, entradaSim, { n, semilla, kSim: v.kSim, desde: 'cero',
+                                           ...(esMundial ? {} : { ordenVuelta }) });
   const ms = performance.now() - t0;
   const porEquipo = trpsPorEquipo(r, reales, formato);
   const ids = Object.keys(porEquipo).sort();
@@ -155,10 +161,12 @@ const filas = resultados.map((x) => {
            goles_medios_simulados: x.goles_simulados, ms: Math.round(x.ms) };
 });
 const informe = { comp, temporada: calendario.temporada, params: arg('params'), n, semilla,
+                  orden_vuelta: esMundial ? null : ordenVuelta,
                   fecha_corte: params.fecha_corte, gamma: params.gamma ?? 0, goles: g, filas };
 
 const f4 = (x) => (x == null ? '—' : x.toFixed(4));
-console.log(`${comp} ${calendario.temporada} · params ${params.fecha_corte} · γ = ${params.gamma ?? 0} · n = ${n}`);
+console.log(`${comp} ${calendario.temporada} · params ${params.fecha_corte} · γ = ${params.gamma ?? 0} · n = ${n}`
+  + (esMundial ? '' : ` · vuelta: ${ordenVuelta}`));
 for (const f of filas) {
   console.log(`  ${f.variante.padEnd(22)} TRPS ${f4(f.trps)} [${f4(f.trps_ic[0])}, ${f4(f.trps_ic[1])}]`
     + `  Δ ${f4(f.delta_vs_primera)} [${f4(f.delta_ic[0])}, ${f4(f.delta_ic[1])}]  (${f.ms} ms)`);
@@ -176,7 +184,8 @@ if (agregar) {
   const nuevas = filas.slice(0, -1).map((f) => ({
     torneo, k_sim: f.k_sim, trps: f.trps, trps_ic: f.trps_ic, trps_nulo: nul.trps,
     delta_vs_k0: f.delta_vs_primera, delta_ic: f.delta_ic, n_equipos: f.n_equipos,
-    fecha_corte: params.fecha_corte, n_torneos: n, semilla }));
+    fecha_corte: params.fecha_corte, n_torneos: n, semilla,
+    ...(esMundial ? {} : { orden_vuelta: ordenVuelta }) }));
   lista = lista.filter((r) => r.torneo !== torneo).concat(nuevas);
   writeFileSync(agregar, JSON.stringify(lista, null, 1) + '\n');
 }

@@ -127,7 +127,7 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
 
 | torneo | TRPS [IC 95 %] | nulo | goles medios obs / sim (liga o grupos) |
 |---|---|---|---|
-| UCL 2024-25 | 0.1048 [0.0734, 0.1453] | 0.1365 | 3.264 / 3.165 (−3.0 %, dentro de ±5 %) |
+| UCL 2024-25 | 0.1043 [0.0731, 0.1445] | 0.1368 | 3.264 / 3.168 (−2.9 %, dentro de ±5 %) |
 | UCL 2025-26 | 0.1026 [0.0740, 0.1375] | 0.1362 | 3.382 / 3.208 (−5.1 %, **fuera** por 0.1 pp) |
 | Mundial 2018 | 0.0974 [0.0651, 0.1388] | 0.1247 | 2.542 / 2.186 (−14.0 %, **fuera**) |
 | Mundial 2022 | 0.1073 [0.0711, 0.1497] | 0.1293 | 2.500 / 2.175 (−13.0 %, **fuera**) |
@@ -135,7 +135,10 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
 
 - El modelo le gana al nulo en los cinco torneos; con IC pareado entero a favor en UCL 2025-26
   (+0.0337 [+0.0058, +0.0614]), Mundial 2018 (+0.0273 [+0.0063, +0.0476]) y Mundial 2026
-  (+0.0401 [+0.0204, +0.0620]); en UCL 2024-25 y Mundial 2022 el IC toca el 0.
+  (+0.0401 [+0.0204, +0.0620]); en UCL 2024-25 (+0.0325 [−0.0008, +0.0613]) y Mundial 2022
+  (+0.0221 [−0.0049, +0.0557]) el IC toca el 0.
+- UCL 2024-25 se simula con la vuelta de cuartos y semis por sorteo, como se jugó esa temporada
+  (corrección de la auditoría, §9; antes daba 0.1048).
 - K_sim = 0, K/2 y K dan el mismo TRPS número por número (γ = 0) → la racha queda apagada.
 - El chequeo de goles ±5 % falla en 4 de 5 torneos: es el sesgo de goles descrito en §1.3.
 - Mundial 2026: la primera corrida dio 0.0666 por un error de datos (cuartos y semis etiquetados

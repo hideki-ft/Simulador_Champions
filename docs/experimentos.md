@@ -347,14 +347,19 @@ misma localía): referencia para leer el TRPS. Δ = nulo − modelo (positivo = 
 
 | Fecha | Torneo | Modelo | TRPS | IC 95% | Nulo | Δ (nulo − modelo) | IC 95% Δ | Comando |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-17 | UCL 2024-25 | dixon_coles__neutral=True (K_sim = 0) | 0.1048 | [0.0734, 0.1453] | 0.1365 | +0.0317 | [−0.0012, +0.0599] | `node scripts/backtest_trps.mjs --comp UCL --params public/data/backtest/params_ucl_2024-25.json --calendario motor/tests/fixtures/calendario_ucl_2024-25.json --n 10000 --semilla 2026` |
-| 2026-12-17 | UCL 2025-26 | dixon_coles__neutral=True (K_sim = 0) | 0.1026 | [0.0740, 0.1375] | 0.1362 | +0.0337 | [+0.0058, +0.0614] | ídem con `2025-26` |
+| 2026-12-17 | UCL 2024-25 | dixon_coles__neutral=True (K_sim = 0) | ~~0.1048~~ | ~~[0.0734, 0.1453]~~ | ~~0.1365~~ | ~~+0.0317~~ | ~~[−0.0012, +0.0599]~~ | reemplazada por la fila siguiente: simulaba cuartos y semis con la vuelta en casa del mejor clasificado (regla de 2025-26) |
+| 2026-12-17 | UCL 2024-25 | dixon_coles__neutral=True (K_sim = 0), vuelta por sorteo | 0.1043 | [0.0731, 0.1445] | 0.1368 | +0.0325 | [−0.0008, +0.0613] | `node scripts/backtest_trps.mjs --comp UCL --params public/data/backtest/params_ucl_2024-25.json --calendario motor/tests/fixtures/calendario_ucl_2024-25.json --n 10000 --semilla 2026 --orden-vuelta sorteo` |
+| 2026-12-17 | UCL 2025-26 | dixon_coles__neutral=True (K_sim = 0) | 0.1026 | [0.0740, 0.1375] | 0.1362 | +0.0337 | [+0.0058, +0.0614] | ídem con `2025-26` y `--orden-vuelta clasificacion` (el valor por defecto) |
 
+- Corrección de la auditoría (2026-12-17): en 2024-25 el orden de la vuelta en cuartos y semis
+  salió del sorteo (en 2025-26, de la clasificación, Art. 19.04). La primera corrida usó la regla
+  de 2025-26 para las dos temporadas; con la regla de cada temporada el TRPS de 2024-25 baja de
+  0.1048 a 0.1043 y el de 2025-26 no cambia. Ninguna decisión dependía de este número.
 - K_sim no se evalúa en UCL: el modelo final tiene γ = 0 (ΔElo no entró), así que la racha no
   cambia ningún λ de clubes (MODELO §7.6). Queda K_sim = 0.
 - Goles por partido en la fase de liga (chequeo MODELO §7.5, ±5%; simulados = promedio de los
-  10,000 torneos, con la incertidumbre de parámetros): 2024-25 observados 3.264, simulados 3.165
-  (−3.0%, **cumple**); 2025-26 observados 3.382, simulados 3.208 (−5.1%, **no cumple**, por 0.1
+  10,000 torneos, con la incertidumbre de parámetros): 2024-25 observados 3.264, simulados 3.168
+  (−2.9%, **cumple**); 2025-26 observados 3.382, simulados 3.208 (−5.1%, **no cumple**, por 0.1
   puntos). Con λ puntuales (sin incertidumbre) los esperados son 3.150 y 3.169. El modelo, ajustado
   con los 5 años previos, no anticipa una temporada más goleadora; no se corrige con estos datos
   porque son holdout.
@@ -670,3 +675,7 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    campo `elo`; `probabilidades_ucl.json` re-simulado sale idéntico. Reproducibilidad del ajuste:
    con BLAS fijo en 2 hilos, `python -m simchamp.exportar.params --corte 2026-12-17` reproduce bit a
    bit c, h, a, d y cov.L publicados (antes, en una máquina de 4 núcleos, difería hasta 2.8e-5).
+2. **TRPS de UCL 2024-25 con la vuelta por sorteo** (hallazgo (b)4). `scripts/backtest_trps.mjs`
+   recibe `--orden-vuelta` y `scripts/regenerar_metricas.sh` pasa `sorteo` en 2024-25: TRPS 0.1048
+   [0.0734, 0.1453] → 0.1043 [0.0731, 0.1445]; nulo 0.1368; Δ (nulo − modelo) +0.0325 [−0.0008,
+   +0.0613]. `trps.json` y `metricas.json` regenerados; el resto de las métricas sale idéntico.

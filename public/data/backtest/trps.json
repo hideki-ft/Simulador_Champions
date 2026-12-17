@@ -2,12 +2,12 @@
  {
   "torneo": "UCL 2024-25",
   "k_sim": 0,
-  "trps": 0.10476297055555557,
+  "trps": 0.10432179592592594,
   "trps_ic": [
-   0.07344477824074074,
-   0.14533809097222222
+   0.07313800430555556,
+   0.14450792986111108
   ],
-  "trps_nulo": 0.13646010925925928,
+  "trps_nulo": 0.1368093052777778,
   "delta_vs_k0": 0,
   "delta_ic": [
    0,
@@ -16,7 +16,8 @@
   "n_equipos": 36,
   "fecha_corte": "2024-09-17",
   "n_torneos": 10000,
-  "semilla": 2026
+  "semilla": 2026,
+  "orden_vuelta": "sorteo"
  },
  {
   "torneo": "UCL 2025-26",
@@ -35,7 +36,8 @@
   "n_equipos": 36,
   "fecha_corte": "2025-09-16",
   "n_torneos": 10000,
-  "semilla": 2026
+  "semilla": 2026,
+  "orden_vuelta": "clasificacion"
  },
  {
   "torneo": "Mundial 2018",

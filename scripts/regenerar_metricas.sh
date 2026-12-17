@@ -6,10 +6,11 @@ set -euo pipefail
 raiz="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$raiz"
 
-for t in 2024-25 2025-26; do
-  node scripts/backtest_trps.mjs --comp UCL --params "public/data/backtest/params_ucl_$t.json" \
-    --calendario "motor/tests/fixtures/calendario_ucl_$t.json" --n 10000 --semilla 2026 \
-    --agregar public/data/backtest/trps.json
+# Orden de la vuelta en cuartos y semis: en 2024-25 salió del sorteo; en 2025-26, de la clasificación.
+for t in 2024-25:sorteo 2025-26:clasificacion; do
+  node scripts/backtest_trps.mjs --comp UCL --params "public/data/backtest/params_ucl_${t%%:*}.json" \
+    --calendario "motor/tests/fixtures/calendario_ucl_${t%%:*}.json" --n 10000 --semilla 2026 \
+    --orden-vuelta "${t##*:}" --agregar public/data/backtest/trps.json
 done
 for y in 2018 2022 2026; do
   node scripts/backtest_trps.mjs --comp Mundial --params "public/data/backtest/params_mundial_$y.json" \

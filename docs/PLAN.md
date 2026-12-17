@@ -121,9 +121,9 @@ subestima los goles de los Mundiales en 15–18 % (`docs/PENDIENTES.md`). Detall
 **Estado (2026-12-17): cumplida salvo el chequeo de goles.** Tests en verde (`node --test
 "motor/tests/*.test.mjs"`); paridad Python/JS de la matriz < 1e−12 con los params reales;
 Σ P(top 8) = 8, Σ P(octavos) = 16 y Σ P(campeón) = 1 en todas las corridas; 10,000 torneos UCL en
-252–322 ms y 2,000 en 79 ms (Node, este contenedor); TRPS registrado (UCL 2024-25 0.1048, 2025-26
+252–322 ms y 2,000 en 79 ms (Node, este contenedor); TRPS registrado (UCL 2024-25 0.1043 con la vuelta por sorteo, 2025-26
 0.1026; Mundiales 2018 0.0974, 2022 0.1073, 2026 0.0783). **Goles medios ±5 %: no se cumple** en
-UCL 2025-26 (−5.1 %) ni en los Mundiales (−13 % a −16 %); en UCL 2024-25 sí (−3.0 %). K_sim = 0:
+UCL 2025-26 (−5.1 %) ni en los Mundiales (−13 % a −16 %); en UCL 2024-25 sí (−2.9 %). K_sim = 0:
 con γ = 0 la racha no cambia ningún λ y el TRPS es idéntico con 0, K/2 y K.
 
 ---
