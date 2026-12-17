@@ -349,7 +349,9 @@ misma localía): referencia para leer el TRPS. Δ = nulo − modelo (positivo = 
 
 - K_sim no se evalúa en UCL: el modelo final tiene γ = 0 (ΔElo no entró), así que la racha no
   cambia ningún λ de clubes (MODELO §7.6). Queda K_sim = 0.
-- Goles por partido en la fase de liga (chequeo MODELO §7.5, ±5%): 2024-25 observados 3.264,
-  esperados por el modelo 3.150 (−3.5%, **cumple**); 2025-26 observados 3.382, esperados 3.169
-  (−6.3%, **no cumple**). El modelo, ajustado con los 5 años previos, no anticipa una temporada
-  más goleadora; no se corrige con estos datos porque son holdout.
+- Goles por partido en la fase de liga (chequeo MODELO §7.5, ±5%; simulados = promedio de los
+  10,000 torneos, con la incertidumbre de parámetros): 2024-25 observados 3.264, simulados 3.165
+  (−3.0%, **cumple**); 2025-26 observados 3.382, simulados 3.208 (−5.1%, **no cumple**, por 0.1
+  puntos). Con λ puntuales (sin incertidumbre) los esperados son 3.150 y 3.169. El modelo, ajustado
+  con los 5 años previos, no anticipa una temporada más goleadora; no se corrige con estos datos
+  porque son holdout.
