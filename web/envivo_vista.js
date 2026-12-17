@@ -27,7 +27,10 @@ function numero(etq, valor, { min = 0, max = 30, paso = 1 } = {}) {
 export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorker, EV, CONFIG }) {
   let M;
   try { M = await motor(); } catch (e) { main.append(aviso(`No se pudo cargar Motor2 (${e.message}).`, true)); return; }
-  const pesos = await fetch('public/data/xg_sintetico.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const leerJSON = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  // Pesos del xG sintético y parámetros calibrados del modo en vivo (MODELO §6; sin archivo → PARAMS_DEFECTO).
+  const [pesos, calib] = await Promise.all([leerJSON('public/data/xg_sintetico.json'), leerJSON('public/data/envivo.json')]);
+  const paramsEV = calib?.params ?? {};
   const pend = estado.cal.partidos.filter((m) => m.estado !== 'jugado')
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
   if (!pend.length) { main.append(aviso('No quedan partidos pendientes para seguir en vivo.')); return; }
@@ -100,7 +103,7 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
     const st = estadoActual();
     campos.L.xgTxt.textContent = st.xgL == null ? 'sin pesos' : num(st.xgL, 2);
     campos.V.xgTxt.textContent = st.xgV == null ? 'sin pesos' : num(st.xgV, 2);
-    const r = EV.predecir(st, pre.lambdas);
+    const r = EV.predecir(st, pre.lambdas, paramsEV);
     const m11 = plegar(r);
     ultimo = { m, m11 };
     const nombres = [`Gana ${L.nombre}`, 'Empate', `Gana ${V.nombre}`];
@@ -158,7 +161,7 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
     if (!/^\d+$/.test(id)) { est.textContent = 'ID inválido'; return; }
     const leerProxy = async () => {
       try {
-        const r = await fetch(`${CONFIG.PROXY_URL.replace(/\/$/, '')}/envivo/${id}`);
+        const r = await fetch(`${CONFIG.PROXY_URL.replace(/\/$/, '')}/partido?id=${encodeURIComponent(id)}`);
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
         const st = EV.estadoDesdeProxy(await r.json(), pesos);
         if (!st) { est.textContent = 'el partido no empezó'; return; }
