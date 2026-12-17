@@ -3,7 +3,7 @@
 //
 //   node scripts/backtest_trps.mjs --comp UCL --params public/data/backtest/params_ucl_2024-25.json \
 //        --calendario motor/tests/fixtures/calendario_ucl_2024-25.json --n 10000 --semilla 2026 \
-//        [--ksim 0,0.5,1] [--salida archivo.json]
+//        [--ksim 0,0.5,1] [--salida informe.json] [--agregar public/data/backtest/trps.json]
 //
 // Para cada equipo i se ordenan las etapas finales k = 0..C−1 (UCL: eliminado en la liga, en el
 // playoff, en octavos, cuartos, semis, final perdida, campeón). F_ik = P(etapa final ≤ k) según la
@@ -34,6 +34,7 @@ const n = Number(arg('n', 10000));
 const semilla = Number(arg('semilla', 2026));
 const fracciones = arg('ksim', '0').split(',').map(Number);
 const salida = arg('salida');
+const agregar = arg('agregar');  // lista JSON para metricas.json (--trps): reemplaza las filas de este torneo
 
 // Etapas por competición, de peor a mejor. `fases` = fases eliminatorias en orden.
 const FORMATOS = {
@@ -159,3 +160,15 @@ console.log(`  goles/partido ${formato.primera}: observados ${g.observados.toFix
   + `${g.esperados_lambda.toFixed(3)}${gs == null ? '' : ` · simulados ${gs.toFixed(3)}`}`
   + ` · desvío ${(100 * ((gs ?? g.esperados_lambda) / g.observados - 1)).toFixed(1)}%`);
 if (salida) writeFileSync(salida, JSON.stringify(informe, null, 1) + '\n');
+if (agregar) {
+  let lista = [];
+  try { lista = leer(agregar); } catch { /* archivo nuevo */ }
+  const torneo = `${comp} ${calendario.temporada}`;
+  const nul = filas[filas.length - 1];
+  const nuevas = filas.slice(0, -1).map((f) => ({
+    torneo, k_sim: f.k_sim, trps: f.trps, trps_ic: f.trps_ic, trps_nulo: nul.trps,
+    delta_vs_k0: f.delta_vs_primera, delta_ic: f.delta_ic, n_equipos: f.n_equipos,
+    fecha_corte: params.fecha_corte, n_torneos: n, semilla }));
+  lista = lista.filter((r) => r.torneo !== torneo).concat(nuevas);
+  writeFileSync(agregar, JSON.stringify(lista, null, 1) + '\n');
+}

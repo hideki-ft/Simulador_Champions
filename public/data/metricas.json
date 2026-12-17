@@ -1,0 +1,171 @@
+{
+ "esquema": 1,
+ "generado": "2026-12-17T05:57:11Z",
+ "split": "holdout",
+ "figuras": [
+  {
+   "src": "docs/figuras/fase3_calibracion_ucl_holdout.png",
+   "alt": "Calibración en UCL (holdout 2021-22 a 2025-26): probabilidad pronosticada contra frecuencia observada"
+  }
+ ],
+ "ucl": {
+  "n": 753,
+  "referencia_nombre": "Maher (línea base)",
+  "modelos": [
+   {
+    "nombre": "Motor v1",
+    "rps": 0.239329,
+    "rps_ic": [
+     0.22449,
+     0.255251
+    ],
+    "log_loss": 1.066887,
+    "brier": 0.632146,
+    "delta_rps": 0.046231,
+    "delta_ic": [
+     0.029879,
+     0.062703
+    ],
+    "dm_p": 2.9649941497727358e-08
+   },
+   {
+    "nombre": "Motor v1 calibrado",
+    "rps": 0.22762,
+    "rps_ic": [
+     0.217651,
+     0.238135
+    ],
+    "log_loss": 1.061163,
+    "brier": 0.631893,
+    "delta_rps": 0.034522,
+    "delta_ic": [
+     0.022137,
+     0.046931
+    ],
+    "dm_p": 4.224754108493886e-08
+   },
+   {
+    "nombre": "Maher (línea base)",
+    "rps": 0.193098,
+    "rps_ic": [
+     0.183116,
+     0.203581
+    ],
+    "log_loss": 0.912087,
+    "brier": 0.535234,
+    "delta_rps": null,
+    "delta_ic": null,
+    "dm_p": null
+   },
+   {
+    "nombre": "Dixon-Coles final",
+    "rps": 0.193066,
+    "rps_ic": [
+     0.183196,
+     0.20353
+    ],
+    "log_loss": 0.912013,
+    "brier": 0.535203,
+    "delta_rps": -3.2e-05,
+    "delta_ic": [
+     -0.000377,
+     0.000274
+    ],
+    "dm_p": 0.8503701767125811
+   }
+  ],
+  "desde": "2021-22",
+  "hasta": "2025-26"
+ },
+ "ligas": {
+  "n": 11652,
+  "referencia_nombre": "Mercado (cuotas de cierre)",
+  "modelos": [
+   {
+    "nombre": "Dixon-Coles final",
+    "rps": 0.206252,
+    "rps_ic": [
+     0.203986,
+     0.208585
+    ],
+    "log_loss": 1.007982,
+    "brier": 0.602546,
+    "delta_rps": 0.009434,
+    "delta_ic": [
+     0.008089,
+     0.010745
+    ],
+    "dm_p": 7.153114032845769e-44
+   },
+   {
+    "nombre": "Mercado (cuotas de cierre)",
+    "rps": 0.196817,
+    "rps_ic": [
+     0.194443,
+     0.199213
+    ],
+    "log_loss": 0.976651,
+    "brier": 0.581833,
+    "delta_rps": null,
+    "delta_ic": null,
+    "dm_p": null
+   },
+   {
+    "nombre": "Dixon-Coles + mercado",
+    "rps": 0.19699,
+    "rps_ic": [
+     0.194656,
+     0.199364
+    ],
+    "log_loss": 0.978562,
+    "brier": 0.582838,
+    "delta_rps": 0.000173,
+    "delta_ic": [
+     8.1e-05,
+     0.000261
+    ],
+    "dm_p": 0.00017429531106856862
+   }
+  ]
+ },
+ "trps": [
+  {
+   "torneo": "UCL 2024-25",
+   "k_sim": 0,
+   "trps": 0.10476297055555557,
+   "trps_ic": [
+    0.07344477824074074,
+    0.14533809097222222
+   ],
+   "trps_nulo": 0.13646010925925928,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 36,
+   "fecha_corte": "2024-09-17",
+   "n_torneos": 10000,
+   "semilla": 2026
+  },
+  {
+   "torneo": "UCL 2025-26",
+   "k_sim": 0,
+   "trps": 0.10258425379629629,
+   "trps_ic": [
+    0.07402893444444442,
+    0.13747041643518518
+   ],
+   "trps_nulo": 0.13624869657407407,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 36,
+   "fecha_corte": "2025-09-16",
+   "n_torneos": 10000,
+   "semilla": 2026
+  }
+ ]
+}

@@ -485,9 +485,13 @@ function vistaMetodologia(main) {
     if (met.ligas) p.append(el('h3', {}, 'Ligas con cuotas de cierre'), el('p', { class: 'sec chico' }, `n = ${num(met.ligas.n)}.`), tablaMetricas(met.ligas));
     if (met.selecciones) p.append(el('h3', {}, 'Selecciones'), el('p', { class: 'sec chico' }, met.selecciones.descripcion || ''), tablaMetricas(met.selecciones));
     if (met.trps?.length) {
-      p.append(el('h3', {}, 'Torneos completos (TRPS)'), el('div', { class: 'tabla-envoltura' }, el('table', { class: 'datos' },
-        el('thead', {}, el('tr', {}, ['Torneo', 'K_sim', 'TRPS'].map((t, i) => el('th', { scope: 'col', class: i ? null : 'izq' }, t)))),
-        el('tbody', {}, met.trps.map((r) => el('tr', {}, el('td', { class: 'izq' }, r.torneo), el('td', {}, r.k_sim), el('td', {}, num(r.trps, 4))))))));
+      const ic = (r) => (r.trps_ic ? `[${num(r.trps_ic[0], 4)}, ${num(r.trps_ic[1], 4)}]` : '—');
+      p.append(el('h3', {}, 'Torneos completos (TRPS)'),
+        el('p', { class: 'sec chico' }, 'Simulación desde cero con los parámetros congelados el día del primer partido. Menor es mejor. "Todos iguales" = mismo modelo con todos los equipos de igual fuerza, como referencia.'),
+        el('div', { class: 'tabla-envoltura' }, el('table', { class: 'datos' },
+          el('thead', {}, el('tr', {}, ['Torneo', 'K_sim', 'TRPS', 'IC 95%', 'Todos iguales'].map((t, i) => el('th', { scope: 'col', class: i ? null : 'izq' }, t)))),
+          el('tbody', {}, met.trps.map((r) => el('tr', {}, el('td', { class: 'izq' }, r.torneo), el('td', {}, num(r.k_sim, 1)),
+            el('td', {}, num(r.trps, 4)), el('td', {}, ic(r)), el('td', {}, r.trps_nulo == null ? '—' : num(r.trps_nulo, 4))))))));
     }
     for (const f of met.figuras || []) p.append(el('figure', {}, el('img', { src: f.src, alt: f.alt, loading: 'lazy' }), el('figcaption', {}, f.alt)));
   } else {
