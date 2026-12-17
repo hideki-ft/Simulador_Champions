@@ -28,3 +28,4 @@ jobs:
         with:
           node-version: "22"
       - run: node --test "motor/tests/*.test.mjs"
+      - run: node --test "proxy/tests/*.test.mjs"

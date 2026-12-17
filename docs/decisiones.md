@@ -149,3 +149,65 @@ el ridge solo ya se probó en el paso 3 y no entró.
 
 **Alternativa descartada**: fijar κ_a = κ_d = 0 y buscar solo κ_δ (no cambia nada), o fijar κ
 en el óptimo del paso 3 (κ = 0.1), donde el encogimiento es tan débil que δ casi no se mueve.
+## 2026-12-17 — xG sintético: GLM de Poisson con enlace identidad, reajustado con los 4 torneos
+- **Decisión**: xG = b_minutos·minutos + b_puerta·tiros_puerta + b_area·tiros_area + b_penal·penales
+  (b ≥ 0), por equipo y tramo de 15' del tiempo regular. Se valida entrenando con Mundial 2018 +
+  Euro 2020 y probando en Mundial 2022 + Euro 2024; los coeficientes publicados se reajustan con
+  los 4 torneos y los de entrenamiento quedan en `validacion` del mismo JSON.
+- **Por qué**: el enlace identidad es aditivo (el xG hasta t sale de los conteos ACUMULADOS, que
+  es lo que da la API en cada consulta) y en la prueba ajusta mucho mejor que el log (devianza
+  0.410 vs 0.543; nulo 0.691). Reajustar con todo duplica los datos de cada coeficiente sin
+  cambiar el procedimiento validado. Las repeticiones en vivo usan SOLO el ajuste de
+  entrenamiento (sin fuga).
+- **Alternativa descartada**: enlace log con offset de minutos (explota con muchos tiros y obliga a
+  guardar la historia por tramo); quitar tiros_area (pesa ≈ 0, pero MODELO §6.6 lo pide y no
+  estorba).
+
+## 2026-12-17 — Modo en vivo: réplica Python exacta de `motor/enVivo.js` para calibrar
+- **Decisión**: `pipeline/simchamp/modelos/en_vivo.py` replica la DP de `motor/enVivo.js` con los
+  mismos bucles y las mismas claves de parámetros, más una versión vectorizada por lotes. La
+  paridad se comprueba con un fixture compartido (`motor/tests/fixtures/envivo_paridad.json`): la
+  diferencia máxima es 4e-16. La calibración y las repeticiones corren en Python; la web y el juego
+  usan el JS.
+- **Por qué**: regla 8 (Python ajusta, JS simula). La rejilla son 72 configuraciones × 690 estados,
+  y en Python vectorizado tarda minutos. La paridad garantiza que lo calibrado es exactamente lo
+  que corre en el navegador.
+- **Alternativa descartada**: llamar a Node desde Python en cada configuración (lento, y deja dos
+  lenguajes dentro del bucle de calibración).
+
+## 2026-12-17 — Modo en vivo: calibración por rejilla de RPS (β0 = 2.5, sin tabla de marcador) con prior constante
+- **Decisión**: β0, la escala s de la tabla de marcador (m(Δg)^s: s = 1 es MODELO §6.4, s = 0
+  la apaga) y la fórmula de â2 se eligen en una rejilla por el RPS medio de t = 15…90 en
+  entrenamiento (Mundial 2018 + Euro 2020, 115 partidos). Elegido: β0 = 2.5 (borde inferior de
+  MODELO §6.1), s = 0, â2 de MODELO. Rojas fijas en ×0.68 / ×1.30 (MODELO §6.4: solo 9 rojas en
+  entrenamiento). t = 90 es el reloj en 90:00 (falta el descuento). Lo calibrado se publica en
+  `public/data/envivo.json`; `PARAMS_DEFECTO` de `motor/enVivo.js` conserva los valores de MODELO.
+- **Por qué**: la rejilla optimiza directamente la métrica del proyecto sin supuestos extra. Con
+  un prior constante (sin fuerza de equipos), ir ganando es evidencia de ser más fuerte y la
+  tabla de marcador (que frena al que gana) empuja en contra: de ahí s = 0 y β0 mínimo. Es un
+  efecto del prior, no un hallazgo sobre el fútbol: se recalibra con el prior de Dixon-Coles
+  internacional (`docs/PENDIENTES.md`).
+- **Resultado en prueba** (Mundial 2022 + Euro 2024, 115 partidos, una sola corrida): el RPS baja
+  de 0.228 (t = 0) a 0.050 (t = 90). Ninguna ablación (sin xG, con tabla de marcador, sin rojas,
+  Poisson puro, MODELO sin calibrar) tiene un IC95 pareado que excluya 0, así que por la regla 1
+  NO se declara que el xG, el marcador o las rojas mejoren. Se mantienen porque son la
+  especificación de MODELO §6 y en promedio no empeoran (sin xG: +0.0012 de RPS; Poisson puro:
+  +0.0018). Se reevalúan con más partidos.
+- **Alternativa descartada**: estimar los multiplicadores con un GLM de goles minuto a minuto con
+  efectos fijos por equipo-partido. Δg contiene los goles propios pasados y el efecto fijo
+  condiciona en el total del equipo: dio m(+1) = 0.28 y m(−1) = 4.1 (un artefacto). Sin efectos
+  fijos, el efecto queda confundido con la fuerza.
+
+## 2026-12-17 — Proxy en vivo: `GET /partido?id=` con resumen propio, caché compartida y key solo en el Worker
+- **Decisión**: la web consulta `${PROXY_URL}/partido?id=<fixtureId>`; `/envivo/<fixtureId>` (el
+  nombre del PLAN) queda como alias con la misma caché. El Worker arma un JSON propio con lo que
+  usa `estadoDesdeProxy` (contrato en `docs/esquemas.md` §8): marcador a 90', rojas y penales
+  hasta el 90', tiros y xG, y eventos sin jugadores ni logos. Antes de responder, un filtro
+  reemplaza cualquier key en el cuerpo y en los encabezados. La caché tiene 3 capas: memoria del
+  isolate, Cache API y `s-maxage=30`. Las peticiones simultáneas comparten una sola consulta al
+  upstream, y el id se normaliza ("007" = "7"). CORS solo para `https://hideki-ft.github.io`.
+- **Por qué**: el plan gratis de API-Football da 100 consultas por día, así que cada consulta
+  ahorrada cuenta. Armar la respuesta (en vez de reenviarla) garantiza que no salen la key,
+  mensajes del upstream ni imágenes (reglas 4 y 6).
+- **Alternativa descartada**: reenviar la respuesta cruda de API-Football (expone logos, jugadores
+  y textos de error del proveedor, y deja la web atada a su formato).

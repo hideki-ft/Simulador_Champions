@@ -1,0 +1,66 @@
+{
+  "esquema": 1,
+  "version": "1.0.0",
+  "fecha": "2026-12-17",
+  "modelo": "glm_poisson_identidad",
+  "formula": "xg = minutos·b_minutos + tiros_puerta·b_tiros_puerta + tiros_area·b_tiros_area + penales·b_penales",
+  "uso": "conteos ACUMULADOS del equipo en el partido (tiempo regular) y minutos jugados; los tiros incluyen los penales (TODO(verificar) que API-Football también los cuente)",
+  "covariables": [
+    "minutos",
+    "tiros_puerta",
+    "tiros_area",
+    "penales"
+  ],
+  "coeficientes": {
+    "minutos": 0.000606,
+    "tiros_puerta": 0.295253,
+    "tiros_area": 0.001868,
+    "penales": 0.402562
+  },
+  "errores_estandar": {
+    "minutos": 0.000198,
+    "tiros_puerta": 0.014043,
+    "tiros_area": 0.003265,
+    "penales": 0.103262
+  },
+  "entrenamiento": {
+    "torneos": [
+      "Euro 2020",
+      "Euro 2024",
+      "Mundial 2018",
+      "Mundial 2022"
+    ],
+    "n_tramos": 2760,
+    "goles": 584
+  },
+  "validacion": {
+    "entrenamiento": [
+      "Euro 2020",
+      "Mundial 2018"
+    ],
+    "prueba": [
+      "Mundial 2022",
+      "Euro 2024"
+    ],
+    "coeficientes_entrenamiento": {
+      "minutos": 0.000792,
+      "tiros_puerta": 0.309505,
+      "tiros_area": 0.00064,
+      "penales": 0.422254
+    },
+    "n_tramos_prueba": 1380,
+    "goles_prueba": 283,
+    "devianza_media_tramo": {
+      "nulo (tasa × minutos)": 0.6909,
+      "GLM identidad": 0.4103,
+      "GLM log": 0.5431,
+      "xG StatsBomb (referencia)": 0.4793
+    },
+    "corr_goles_partido": 0.562,
+    "corr_xg_statsbomb_partido": 0.764,
+    "goles_sobre_xg": 0.902
+  },
+  "atribucion": "StatsBomb Open Data",
+  "fuente": "https://github.com/statsbomb/open-data",
+  "nota": "Coeficientes propios derivados; los datos de StatsBomb no se redistribuyen."
+}

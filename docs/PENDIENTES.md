@@ -50,3 +50,60 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
 - Además de la key (entrada de arriba), falta la documentación de endpoints: el cliente y el parser
   están escritos contra un formato SUPUESTO (constantes marcadas `TODO(verificar)`) y probados solo
   con respuestas simuladas. Con la primera respuesta real: ajustar constantes y fixtures del test.
+
+## Recalibrar el modo en vivo con el prior de Dixon-Coles internacional
+- La calibración de β0 y de la tabla de marcador (`public/data/envivo.json`) se hizo con un prior
+  CONSTANTE (λ0 = 1.309 para los dos equipos). Con un prior sin fuerza de equipos, ir ganando es
+  evidencia de ser más fuerte y la tabla de marcador empuja en contra: por eso salieron s = 0 y
+  β0 = 2.5 (borde inferior del rango). Cuando exista el modelo internacional (params de selecciones
+  con `fecha_corte` antes de cada torneo, o una tabla walk-forward de λ por partido), repetir:
+  `python -m simchamp.evaluacion.repeticion_envivo --prior params:<json>` (o `--prior tabla:<csv>`)
+  `--figuras --exportar` y revisar si vuelven a entrar el efecto marcador y un β0 mayor.
+
+## Desplegar el proxy de Cloudflare del modo en vivo (Fase 6) — TODO(pendiente-hideki)
+El código está en `proxy/` (tests: `node --test "proxy/tests/*.test.mjs"`), pero NO está desplegado:
+hace falta una cuenta y las keys, que nunca pasan por git ni por el navegador.
+1. Crear una cuenta gratis en Cloudflare e instalar Wrangler (`npm i -g wrangler` o `npx wrangler`).
+2. `cd proxy && wrangler login`.
+3. Cargar las keys como Workers Secrets (las pide por teclado, no quedan en archivos):
+   `wrangler secret put API_FOOTBALL_KEY` (key gratis del panel de API-Football) y
+   `wrangler secret put ODDS_API_KEY` (key gratis de The Odds API).
+4. `wrangler deploy` → anotar la URL `https://simchamp-envivo.<subdominio>.workers.dev` para el front
+   (Fase 7).
+5. Probar: `curl -i -H "Origin: https://hideki-ft.github.io" "<URL>/partido?id=<id_de_partido>"` debe dar
+   200 con `Cache-Control: ... s-maxage=30`; sin `Origin` (o con otro) debe dar 403. En el navegador,
+   DevTools → Red: ni el cuerpo ni los encabezados deben contener la key (el test lo cubre con fetch
+   simulado; esto lo confirma en real).
+6. Para probar en local: `proxy/.dev.vars` (ignorado por git) con `API_FOOTBALL_KEY=...`,
+   `ODDS_API_KEY=...` y `PERMITIR_SIN_ORIGEN=1`; luego `wrangler dev`.
+- TODO(verificar) con la documentación oficial, antes o durante el paso 5: host
+  `v3.football.api-sports.io` y encabezado `x-apisports-key` (en RapidAPI son otros); que
+  `/fixtures?id=` traiga `events` y `statistics` (si no, el proxy hace 2 consultas extra por
+  refresco); los nombres "Shots on Goal", "Shots insidebox", "Total Shots", "Red Cards",
+  "expected_goals"; que `score.fulltime` sea el marcador a 90'; y si "Shots on Goal" incluye los
+  penales (en StatsBomb sí, y el xG sintético se ajustó así). Claves de The Odds API:
+  `soccer_uefa_champs_league` y `soccer_fifa_world_cup`.
+- TODO(verificar): la Cache API de Cloudflare no actúa en subdominios `*.workers.dev` (solo con
+  dominio propio). El Worker igual cachea en memoria por instancia, pero con varias instancias
+  puede haber más consultas al upstream de las calculadas abajo.
+- Cuota del plan gratis de API-Football (100 consultas/día, TODO(verificar)): con `s-maxage=30` son
+  2 consultas por minuto, ~50 minutos de partido por día. Para cubrir un partido entero (~115 min con
+  el descanso) en el plan gratis hay que subir `CACHE_SEGUNDOS` a 70-75 en `wrangler.toml`
+  (decisión de Hideki: frescura vs. cobertura). El proxy devuelve `limite_restante` en cada respuesta.
+- CORS protege la key, pero no la cuota: fuera del navegador cualquiera puede mandar
+  `Origin: https://hideki-ft.github.io`. Si se ve abuso (`limite_restante` cae sin usuarios), hay
+  dos salidas: una regla de Rate Limiting de Cloudflare sobre `/partido` (TODO(verificar) si el
+  plan gratis la incluye) o limitar los ids a los partidos del día.
+
+## Prueba en una jornada real del modo en vivo — TODO(pendiente-hideki)
+Con el proxy desplegado y la key gratis de API-Football, en un partido real (próxima jornada de la
+UCL; enero de 2027 en adelante):
+- Latencia: anotar cada ~5 min la hora real, `fixture.minuto` del proxy y el último evento
+  (gol/roja) que trae; estimar cuántos segundos tarda API-Football en reflejar un gol.
+- Ver si `estadisticas.xg` (`expected_goals`) se llena EN VIVO o solo al final. Si se llena en vivo,
+  comparar contra el xG sintético (`estadoDesdeProxy(datos, pesos, { usarXgApi: true })` en
+  `motor/enVivo.js`); el modelo usa el sintético por defecto.
+- Confirmar que "Shots on Goal" e "Shots insidebox" se actualizan durante el partido y no solo al
+  final (sin ellos el xG sintético queda en el término de minutos y el modelo pesa casi solo el prior).
+- Anotar `limite_restante` al principio y al final para medir el consumo real de la cuota.
+- Registrar lo observado en `docs/experimentos.md` (sección Fase 6).
