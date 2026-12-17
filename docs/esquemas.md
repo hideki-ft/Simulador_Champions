@@ -143,3 +143,21 @@ Motor2.torneoMundial.simular / crear / montecarloDesde      // mismo patrón, co
 
 `motor/worker.js` recibe `{ tipo: 'montecarlo', competicion, instantanea, n, semilla }` y responde
 `{ tipo: 'resultado', ... }`. `motor/cli/simular.mjs` escribe `probabilidades_ucl.json`.
+
+## 6. `public/data/metricas.json` (lo escribe `simchamp.exportar.metricas`)
+
+Agregados fuera de muestra para la página de metodología (nunca predicciones ni crudos).
+
+```jsonc
+{
+  "esquema": 1, "generado": "...", "split": "holdout",
+  "ucl": { "n": 753, "desde": "2021-22", "hasta": "2025-26", "referencia_nombre": "Maher",
+           "modelos": [ { "nombre": "Dixon-Coles final", "rps": 0.19, "rps_ic": [0.18, 0.20],
+                          "log_loss": 0.91, "brier": 0.53, "delta_rps": -0.003, "delta_ic": [-0.006, 0.0],
+                          "dm_p": 0.04 } ] },
+  "ligas": { "...": "igual, subconjunto ligas con cuota; referencia = mercado" },
+  "selecciones": { "descripcion": "...", "n": 128, "referencia_nombre": "...", "modelos": [] },
+  "trps": [ { "torneo": "Mundial 2018", "k_sim": 0, "trps": 0.12 } ],
+  "figuras": [ { "src": "docs/figuras/...png", "alt": "..." } ]
+}
+```
