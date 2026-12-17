@@ -375,8 +375,8 @@ test('rendimiento Mundial 48: 2 000 torneos < 300 ms y 10 000 < 1.5 s (mediana d
 
 // ── Archivos de params del Mundial (los entrega el pipeline; si no están, se salta) ──────────
 
-const RUTAS = ['params_mundial.json', 'params_mundial_2018.json', 'params_mundial_2022.json']
-  .map((n) => new URL(`../../public/data/${n}`, import.meta.url));
+const RUTAS = ['params_mundial.json', 'backtest/params_mundial_2018.json', 'backtest/params_mundial_2022.json',
+  'backtest/params_mundial_2026.json'].map((n) => new URL(`../../public/data/${n}`, import.meta.url));
 for (const ruta of RUTAS) {
   test(`params reales ${ruta.pathname.split('/').pop()}: simula con params.torneo`, { skip: !existsSync(ruta) }, () => {
     const params = JSON.parse(readFileSync(ruta, 'utf8'));
