@@ -127,6 +127,10 @@ table.datos thead th button:focus-visible { outline: 2px solid var(--acento); }
 table.datos thead th[aria-sort="descending"] button::after { content: "▼"; font-size: 0.65rem; color: var(--acento); }
 table.datos thead th[aria-sort="ascending"] button::after { content: "▲"; font-size: 0.65rem; color: var(--acento); }
 table.datos tbody td { border-bottom: 1px solid var(--rejilla); font-variant-numeric: tabular-nums; }
+table.datos td .ic { display: block; font-size: 0.78em; color: var(--texto-2); }
+table.datos caption { caption-side: bottom; text-align: left; padding: 0.4rem 0.55rem; }
+table.datos.metricas th, table.datos.metricas td.izq { white-space: normal; }
+table.datos.metricas td.izq { min-width: 9rem; }
 table.datos tbody tr:hover td { background: var(--superficie-2); }
 table.datos tbody tr.corte td { border-bottom: 2px solid var(--eje); }
 table.datos .fija { position: sticky; left: 0; z-index: 1; background: var(--superficie); }

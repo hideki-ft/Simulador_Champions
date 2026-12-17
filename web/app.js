@@ -458,14 +458,16 @@ async function vistaEnVivo(main) {
 // ── Vista: metodología ───────────────────────────────────────────────────
 
 function tablaMetricas(bloque) {
-  const fmtIc = (x, ic) => `${num(x, 4)} [${num(ic[0], 4)}, ${num(ic[1], 4)}]`;
-  return el('div', { class: 'tabla-envoltura' }, el('table', { class: 'datos' },
-    el('thead', {}, el('tr', {}, ['Modelo', 'RPS [IC 95%]', 'Log-loss [IC 95%]', 'Brier [IC 95%]', `Δ RPS vs ${bloque.referencia_nombre || 'referencia'} [IC 95%]`]
+  // Valor arriba y su IC 95 % debajo, en letra chica: así la tabla entra en el ancho de la prosa.
+  const ic = (a, b, f) => el('span', { class: 'ic' }, `[${f(a, 4)}, ${f(b, 4)}]`);
+  const celda = (x, rango, f = num) => el('td', {}, f(x, 4), rango ? ic(rango[0], rango[1], f) : null);
+  return el('div', { class: 'tabla-envoltura' }, el('table', { class: 'datos metricas' },
+    el('caption', { class: 'sec chico' }, 'Debajo de cada valor, su intervalo de confianza del 95 % (bootstrap).'),
+    el('thead', {}, el('tr', {}, ['Modelo', 'RPS', 'Log-loss', 'Brier', `Δ RPS vs ${bloque.referencia_nombre || 'referencia'}`]
       .map((t, i) => el('th', { scope: 'col', class: i ? null : 'izq' }, t)))),
     el('tbody', {}, bloque.modelos.map((m) => el('tr', {},
-      el('td', { class: 'izq' }, m.nombre), el('td', {}, fmtIc(m.rps, m.rps_ic)),
-      el('td', {}, m.log_loss_ic ? fmtIc(m.log_loss, m.log_loss_ic) : num(m.log_loss, 4)),
-      el('td', {}, m.brier_ic ? fmtIc(m.brier, m.brier_ic) : num(m.brier, 4)), el('td', {}, m.delta_rps == null ? '—' : `${conSigno(m.delta_rps, 4)} [${conSigno(m.delta_ic[0], 4)}, ${conSigno(m.delta_ic[1], 4)}]`))))));
+      el('td', { class: 'izq' }, m.nombre), celda(m.rps, m.rps_ic), celda(m.log_loss, m.log_loss_ic), celda(m.brier, m.brier_ic),
+      m.delta_rps == null ? el('td', {}, '—') : celda(m.delta_rps, m.delta_ic, conSigno))))));
 }
 
 function vistaMetodologia(main) {
