@@ -358,3 +358,16 @@ mejora. Todo activado frente a lo publicado: −0.0016 [−0.0037, +0.0003] → 
 
 **Alternativa descartada**: mantener activados xG, marcador y rojas porque son la especificación de
 MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la prueba (fuga).
+
+## 2026-12-17 — Fase 8: Mundial Fighter en una rama propia, sin fusionar a `main`
+- **Decisión**: todo el trabajo de la Fase 8 queda en la rama `claude/jolly-lamport-oy9xt3` de
+  `hideki-ft/mundial-fighter` (en origin, commit `116d9ce`), sin PR y sin tocar `main`. El juego usa
+  la copia fijada `motor2/` (sincronizada con `scripts/sincronizar_motor.sh`, verificable con
+  `--verificar`). Las decisiones de diseño del juego (sede neutral en la Apuesta, cuotas solo después
+  de jugar, "MUNDIAL REAL", minutos ilustrativos en partidos reales, sin interruptor de racha,
+  orden provisional del cuadro de octavos, exhibición en "ver en pelea", precalentamiento del
+  Worker) están en la sección "Decisiones (Fase 8 …)" del `CLAUDE.md` de mundial-fighter.
+- **Por qué**: `docs/MUNDIAL_FIGHTER.md` pide una rama propia y no romper lo que ya existe; fusionar
+  a `main` publica en GitHub Pages, y eso lo decide el equipo.
+- **Alternativa descartada**: fusionar o abrir el PR desde la sesión (no autorizado; el paso queda
+  en `docs/PENDIENTES.md`).

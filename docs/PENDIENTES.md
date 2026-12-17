@@ -146,3 +146,13 @@ UCL; enero de 2027 en adelante):
   los Mundiales 2018/2022/2026 ya vistos, haría falta otro conjunto de validación.
 - `colores` de las selecciones va en null en params_mundial*.json y calendario_mundial_*.json:
   falta una paleta propia (regla 6 de CLAUDE.md), tarea del front (Fase 7).
+
+## Publicar Mundial Fighter con las 2 competiciones × 2 modos (Fase 8)
+- La Fase 8 está en la rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit
+  `116d9ce`). Para publicarla: abrir un PR de esa rama a `main` en mundial-fighter, revisarlo y
+  fusionarlo; Pages (ya configurado desde `main`) la sirve en `https://hideki-ft.github.io/mundial-fighter/`.
+- Antes de fusionar, correr en local `node pruebas/probar_mf.mjs` (Playwright, ~75 s).
+- Cada vez que cambie Motor2 o los datos: `scripts/sincronizar_motor.sh ../mundial-fighter` desde
+  Simulador Champions y commit en mundial-fighter (el juego nunca edita `motor2/` a mano).
+- Cuando la Champions llegue a las eliminatorias: resincronizar (el calendario traerá los cruces) y
+  revisar el cuadro; hasta el playoff el juego muestra un orden provisional de octavos y lo avisa.

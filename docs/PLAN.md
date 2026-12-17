@@ -187,22 +187,34 @@ móvil, sin errores de consola); capturas en `docs/figuras/web_*.png`.
 Especificación completa en `docs/MUNDIAL_FIGHTER.md` (reemplaza la antigua regla 7 de CLAUDE.md
 para esta fase). Se trabaja en una rama propia de `hideki-ft/mundial-fighter`.
 
-- [ ] `scripts/sincronizar_motor.sh` → `mundial-fighter/motor2/` (versión fijada en `motor2/VERSION`)
-- [ ] Datos: `params_ucl.json`, `calendario_ucl.json`, `params_mundial.json` y colores/códigos propios
-- [ ] Flujo START → competición (Champions / Mundial) → modo (Apuesta / Torneo)
-- [ ] Modo Apuesta con los 36 clubes o las 48 selecciones, duelo con `Motor2.simularDuelo` (neutral);
+- [x] `scripts/sincronizar_motor.sh` → `mundial-fighter/motor2/` (versión fijada en `motor2/VERSION`)
+- [x] Datos: `params_ucl.json`, `calendario_ucl.json`, `params_mundial.json` y colores/códigos propios
+- [x] Flujo START → competición (Champions / Mundial) → modo (Apuesta / Torneo)
+- [x] Modo Apuesta con los 36 clubes o las 48 selecciones, duelo con `Motor2.simularDuelo` (neutral);
   easter egg de Perú solo en Mundial
-- [ ] Modo Torneo Champions: 8 jornadas con tabla animada de 36 y zonas, cuadro con ida y vuelta,
+- [x] Modo Torneo Champions: 8 jornadas con tabla animada de 36 y zonas, cuadro con ida y vuelta,
   inicio "Desde hoy" / "Desde cero"
-- [ ] Modo Torneo Mundial: 12 grupos, mejores terceros, cuadro de 32 → final
-- [ ] Panel de equipo y P(campeón) en vivo (Worker, 2,000 torneos < 300 ms), controles, partido minuto
+- [x] Modo Torneo Mundial: 12 grupos, mejores terceros, cuadro de 32 → final
+- [x] Panel de equipo y P(campeón) en vivo (Worker, 2,000 torneos < 300 ms), controles, partido minuto
   a minuto, celebración, "ver en pelea"
-- [ ] `CLAUDE.md` de mundial-fighter actualizado (reglas 1–2 y los dos modos); extras intactos
-- [ ] Playwright: las 4 combinaciones hasta el final, sin errores de consola, capturas `docs/figuras/mf_*.png`
+- [x] `CLAUDE.md` de mundial-fighter actualizado (reglas 1–2 y los dos modos); extras intactos
+- [x] Playwright: las 4 combinaciones hasta el final, sin errores de consola, capturas `docs/figuras/mf_*.png`
 
 **Aceptación** (`docs/MUNDIAL_FIGHTER.md` §6): las 4 combinaciones completas en Playwright sin errores;
 desempates y cuadro UCL correctos; tabla y panel cambian tras cada ronda; P(campeón) en vivo < 300 ms;
 el Modo Apuesta conserva caramelos, modo demo, cromo y todos los extras; GitHub Pages con los dos modos.
+
+**Estado (2026-12-17): cumplida en la rama, salvo Pages (no verificable desde la sesión).** Rama
+`claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit `116d9ce`, en origin; sin PR y
+sin tocar `main`). `node pruebas/probar_mf.mjs` (Playwright): 35 comprobaciones en verde, sin errores
+de consola, excepciones ni HTTP ≥ 400, en ~73 s; juega hasta el final Apuesta Champions, Apuesta
+Mundial, Torneo Champions (desde hoy, con las 6 jornadas reales) y Torneo Mundial (desde cero y el
+Mundial real, que corona a España). P(campeón) en vivo en el Worker, 2,000 torneos por ronda: UCL
+mediana 61 ms (máx. 160), Mundial mediana 41 ms (máx. 116), ninguna ronda > 300 ms. Extras probados:
+música, Konami, modo demo, Modo FIFA, cromo, caramelos y TOP DEL DÍA, Perú solo en Mundial; los
+demás (pantalla completa, CRT, cursor guante, arenas) siguen en el código y los revisa la auditoría
+(`docs/INFORME_FINAL.md`). Capturas `docs/figuras/mf_*.png` (12). Pages: hay que fusionar la rama en
+`main` de mundial-fighter (`docs/PENDIENTES.md`).
 
 ---
 
