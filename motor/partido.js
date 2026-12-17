@@ -132,13 +132,7 @@ export function jugarPartido(F, lamL, lamV, rng, opciones = {}) {
   const gl = Math.floor(k / n), gv = k % n;
   let prorroga = null, penales = null, ganador = gl > gv ? 0 : gv > gl ? 1 : null;
   if (ganador === null && alargue) {
-    prorroga = jugarProrroga(lamL, lamV, kappa, rng);
-    if (prorroga[0] !== prorroga[1]) ganador = prorroga[0] > prorroga[1] ? 0 : 1;
-    else {
-      const local = ganaLocalPenales(rng, pPenL);
-      ganador = local ? 0 : 1;
-      penales = eventos ? tandaPenales(rng, local) : null;
-    }
+    ({ ganador, prorroga, penales } = definirUnico([gl, gv], lamL, lamV, rng, { kappa, pPenL, cosmetico: eventos }));
   }
   const ev = eventos ? eventosPartido(rng, gl, gv, prorroga?.[0] ?? 0, prorroga?.[1] ?? 0) : null;
   return { gl, gv, prorroga, penales, ganador, eventos: ev };
@@ -157,16 +151,30 @@ export function definirLlave(ida, vuelta, lam2L, lam2V, rng, opciones = {}) {
   const { kappa = 0.9, pPen2L = 0.5, cosmetico = true, real = null } = opciones;
   let A = ida[0] + vuelta[1], B = ida[1] + vuelta[0];
   if (A !== B) return { ganador: A > B ? 0 : 1, global: [A, B], prorroga: null, penales: null };
-  const prorroga = real ? real.prorroga : jugarProrroga(lam2L, lam2V, kappa, rng);
+  const prorroga = real?.prorroga ?? jugarProrroga(lam2L, lam2V, kappa, rng);
   A += prorroga[1]; B += prorroga[0];
   if (A !== B) return { ganador: A > B ? 0 : 1, global: [A, B], prorroga, penales: null };
-  let penales;
-  if (real) penales = real.penales;
-  else {
-    const ganaB = ganaLocalPenales(rng, pPen2L);
-    penales = cosmetico ? tandaPenales(rng, ganaB) : (ganaB ? [1, 0] : [0, 1]);
-  }
+  const penales = real?.penales ?? _penales(rng, pPen2L, cosmetico);
   return { ganador: penales[0] > penales[1] ? 1 : 0, global: [A, B], prorroga, penales };
+}
+
+function _penales(rng, pLocal, cosmetico) {
+  const ganaLocal = ganaLocalPenales(rng, pLocal);
+  return cosmetico ? tandaPenales(rng, ganaLocal) : (ganaLocal ? [1, 0] : [0, 1]);
+}
+
+/**
+ * Partido único ya jugado a 90' (final de la UCL, eliminatorias del Mundial): g = [local, visita].
+ * Si empata: prórroga (λ_ET = κ·λ/3) y penales con P(local) = pPenL. `real` fija lo jugado.
+ * Devuelve { ganador: 0 (local) | 1 (visita), prorroga: [el, ev] | null, penales: [pl, pv] | null }.
+ */
+export function definirUnico(g, lamL, lamV, rng, opciones = {}) {
+  const { kappa = 0.9, pPenL = 0.5, cosmetico = true, real = null } = opciones;
+  if (g[0] !== g[1]) return { ganador: g[0] > g[1] ? 0 : 1, prorroga: null, penales: null };
+  const prorroga = real?.prorroga ?? jugarProrroga(lamL, lamV, kappa, rng);
+  if (prorroga[0] !== prorroga[1]) return { ganador: prorroga[0] > prorroga[1] ? 0 : 1, prorroga, penales: null };
+  const penales = real?.penales ?? _penales(rng, pPenL, cosmetico);
+  return { ganador: penales[0] > penales[1] ? 0 : 1, prorroga, penales };
 }
 
 /** pmf de Poisson 0..max por recurrencia. */
