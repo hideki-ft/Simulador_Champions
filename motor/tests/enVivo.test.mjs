@@ -95,6 +95,10 @@ test('posterior Gamma-Poisson y xG nulo', () => {
   const mucho = predecir({ minuto: 50, gL: 0, gV: 0, xgL: 2.0, xgV: 0.2 }, [1.2, 1.2]);
   assert.ok(mucho.pL > sinDato.pL && mucho.lambdaPost[0] > 1.2 && mucho.lambdaPost[1] < 1.2);
   assert.deepEqual(sinDato.lambdaPost, [1.2, 1.2]);
+  // usarXg: false (lo que publica envivo.json si el xG no pasa la regla de activación) = sin dato
+  const apagado = predecir({ minuto: 50, gL: 0, gV: 0, xgL: 2.0, xgV: 0.2 }, [1.2, 1.2], { usarXg: false });
+  assert.equal(apagado.pL, sinDato.pL);
+  assert.deepEqual(apagado.lambdaPost, [1.2, 1.2]);
 });
 
 test('simetría: invertir local y visita invierte p_L y p_V', () => {

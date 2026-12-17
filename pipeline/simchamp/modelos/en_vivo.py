@@ -33,6 +33,7 @@ PARAMS_DEFECTO: dict = {
     "beta0": 3.25, "gammaW": 1.13, "a1": 2.0, "a2Base": 4.5, "a2Cerrado": 1.0, "a2PorEvento": 0.5,
     "multMarcador": {"-3": 1.0, "-2": 1.10, "-1": 1.20, "0": 1.0, "1": 0.80, "2": 0.96, "3": 1.0},
     "rojaPropia": 0.68, "rojaRival": 1.30, "golesMax": 15, "golesPorPaso": 5, "paso": 1,
+    "usarXg": True,   # §6.3: corregir λ con el xG (False → λ_0 fijo, como "sin xG")
 }
 PERIODOS = ("1T", "DES", "2T", "FIN")
 
@@ -124,8 +125,9 @@ def predecir(estado: dict, lambda0, params: dict | None = None) -> dict:
     rl, rv = estado.get("rojasL", 0), estado.get("rojasV", 0)
     tau, t_eff = tiempos(estado, p)
     h0 = perfil_h(tau, t_eff, p["gammaW"])
-    lam_l = lambda_posterior(lambda0[0], estado.get("xgL"), h0, p["beta0"])
-    lam_v = lambda_posterior(lambda0[1], estado.get("xgV"), h0, p["beta0"])
+    con_xg = p.get("usarXg", True) is not False
+    lam_l = lambda_posterior(lambda0[0], estado.get("xgL") if con_xg else None, h0, p["beta0"])
+    lam_v = lambda_posterior(lambda0[1], estado.get("xgV") if con_xg else None, h0, p["beta0"])
     G, K = int(p["golesMax"]), int(p["golesPorPaso"])
     n = G + 1
     m_roj_l, m_roj_v = multiplicador_rojas(rl, rv, p), multiplicador_rojas(rv, rl, p)
@@ -206,6 +208,8 @@ def predecir_lote(gl, gv, rojas_l, rojas_v, xg_l, xg_v, minuto, periodo, lam_l0,
     gl, gv = np.asarray(gl, dtype=float), np.asarray(gv, dtype=float)
     rl, rv = np.asarray(rojas_l, dtype=float), np.asarray(rojas_v, dtype=float)
     xg_l, xg_v = np.asarray(xg_l, dtype=float), np.asarray(xg_v, dtype=float)
+    if p.get("usarXg", True) is False:   # λ_0 fijo: como si no hubiera dato de xG
+        xg_l, xg_v = np.full(len(xg_l), np.nan), np.full(len(xg_v), np.nan)
     minuto = np.asarray(minuto, dtype=float)
     periodo = np.asarray(periodo, dtype=object)
     lam_l0, lam_v0 = np.asarray(lam_l0, dtype=float), np.asarray(lam_v0, dtype=float)

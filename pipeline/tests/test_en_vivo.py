@@ -32,6 +32,10 @@ CASOS = [
     dict(estado=dict(minuto=72, gL=0, gV=1, descuento1=4.0), lambda0=[1.3, 1.2],
          params={"multMarcador": {"-3": 1.23, "-2": 0.93, "-1": 1.2, "0": 1.0, "1": 0.8, "2": 0.96, "3": 0.855}}),
     dict(estado=dict(minuto=90, periodo="FIN", gL=1, gV=2), lambda0=[1.3, 1.2], params={}),
+    # configuración publicada si ningún componente pasa la regla de activación: λ_0 fijo (sin xG),
+    # sin tabla de marcador y sin rojas, aunque el estado traiga xG y rojas
+    dict(estado=dict(minuto=58, gL=1, gV=0, rojasL=1, xgL=1.4, xgV=0.3), lambda0=[1.4, 1.1],
+         params={**SIN_MULT, "usarXg": False, "rojaPropia": 1.0, "rojaRival": 1.0, "beta0": 4.0}),
 ]
 
 
@@ -82,6 +86,16 @@ def test_propiedades_basicas():
     assert ev.descuento_segundo(dict(gL=2, gV=0)) == 4.5 + 1.0
     with pytest.raises(ValueError):
         ev.tiempos(dict(minuto=3, periodo="XX"))
+
+
+def test_usar_xg_falso_ignora_el_xg():
+    """usarXg = False deja λ_0 fijo: igual que no tener dato de xG (escalar y lote)."""
+    est = dict(minuto=50, gL=0, gV=0, xgL=2.0, xgV=0.2)
+    sin = ev.predecir({k: v for k, v in est.items() if not k.startswith("xg")}, [1.2, 1.2])
+    apagado = ev.predecir(est, [1.2, 1.2], {"usarXg": False})
+    assert apagado["pL"] == pytest.approx(sin["pL"], abs=1e-15) and apagado["lambdaPost"] == [1.2, 1.2]
+    lote = ev.predecir_lote([0], [0], [0], [0], [2.0], [0.2], [50], ["2T"], [1.2], [1.2], {"usarXg": False})
+    assert lote["pL"][0] == pytest.approx(sin["pL"], abs=1e-12)
 
 
 def test_fixture_de_paridad_con_js():
