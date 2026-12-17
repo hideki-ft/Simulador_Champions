@@ -52,20 +52,21 @@ La especificación matemática está en `docs/MODELO.md` (las secciones se citan
 
 ## Fase 3 — Etapa 1: pre-partido
 
-- [ ] `modelos/dixon_coles.py` (MODELO §3) con gradiente analítico y covarianza de Laplace
-- [ ] Test de paridad con penaltyblog (γ = δ = 0, sin ridge)
-- [ ] Ablación en orden (MODELO §3.4), un commit y una fila de `experimentos.md` por paso: decaimiento → ridge → ρ → sede neutral → δ de liga → ΔElo
-- [ ] `modelos/mercado.py`: potencia + Shin, λ implícitos (§4.2), mezcla en log-λ con w calibrado (§4.3)
-- [ ] `exportar/params.py` → `public/data/params_ucl.json` (esquema abajo)
-- [ ] (Opcional, rama aparte) `modelos/lgbm_poisson.py` (MODELO §5), explicado paso a paso para Hideki
+- [x] `modelos/dixon_coles.py` (MODELO §3) con gradiente analítico y covarianza de Laplace
+- [x] Test de paridad con penaltyblog (γ = δ = 0, sin ridge)
+- [x] Ablación en orden (MODELO §3.4), un commit y una fila de `experimentos.md` por paso: decaimiento → ridge → ρ → sede neutral → δ de liga → ΔElo
+- [x] `modelos/mercado.py`: potencia + Shin, λ implícitos (§4.2), mezcla en log-λ con w calibrado (§4.3)
+- [x] `exportar/params.py` → `public/data/params_ucl.json` (esquema abajo)
+- [ ] (Opcional, rama aparte) `modelos/lgbm_poisson.py` (MODELO §5), explicado paso a paso para Hideki. **No se hizo**: el
+  Dixon-Coles no le ganó a Maher y el mercado ya le gana a los dos; queda como opción futura
 
 **Fase 3b — Selecciones** (lo pide la Fase 8; `docs/MUNDIAL_FIGHTER.md` §2):
-- [ ] Ingesta de partidos internacionales con licencia verificada (openfootball/worldcup CC0 y, si
+- [x] Ingesta de partidos internacionales con licencia verificada (openfootball/worldcup CC0 y, si
   hace falta, otra fuente CC0) con marcador a 90'
-- [ ] Elo de selecciones (MODELO §2, réplica de eloratings.net) con tests de propiedades
-- [ ] Dixon-Coles internacional (mismas piezas que clubes; localía solo para el anfitrión)
-- [ ] Validación con los Mundiales 2018 y 2022 (RPS por partido, TRPS) y comparación con el 2026 real
-- [ ] `public/data/params_mundial.json` (mismo esquema que `params_ucl.json`)
+- [x] Elo de selecciones (MODELO §2, réplica de eloratings.net) con tests de propiedades
+- [x] Dixon-Coles internacional (mismas piezas que clubes; localía solo para el anfitrión)
+- [x] Validación con los Mundiales 2018 y 2022 (RPS por partido, TRPS) y comparación con el 2026 real
+- [x] `public/data/params_mundial.json` (mismo esquema que `params_ucl.json`)
 
 Esquema `params_ucl.json`:
 ```json
@@ -81,29 +82,49 @@ Esquema `params_ucl.json`:
 
 **Aceptación**: en el holdout UCL, Dixon-Coles final < línea base A y < línea base B en RPS, con IC que no se solapan (o Diebold-Mariano p < 0.05); calibración sin desvío sistemático; skill frente al mercado reportado.
 
+**Estado (2026-12-17): aceptación NO cumplida.** Holdout UCL 2021-22 → 2025-26 (753 partidos):
+Dixon-Coles final (`dixon_coles__neutral=True`) 0.1931 [0.1832, 0.2035] contra Maher 0.1931
+[0.1831, 0.2036]: ΔRPS −0.0000 [−0.0004, +0.0003], DM p = 0.85, **no le gana a la línea base A**.
+Sí le gana a la línea base B (motor v1, 0.2393): Δ −0.0462 [−0.0627, −0.0299], p = 3e−8.
+Calibración: subestima la victoria local (0.453 pronosticada contra 0.489 observada). Skill frente
+al mercado (ligas, 11,652 partidos): modelo − mercado = +0.0094 [+0.0081, +0.0107] (el mercado es
+mejor; por eso w = 1 donde hay cuotas). En la ablación solo entró la sede neutral. Fase 3b:
+`dc_int__neutral=True__rho=True` le gana en promedio a Maher internacional en los Mundiales 2018,
+2022 y 2026 (0.1840 contra 0.1890; Δ −0.0050 [−0.0112, +0.0017], p = 0.12), sin IC entero < 0, y
+subestima los goles de los Mundiales en 15–18 % (`docs/PENDIENTES.md`). Detalle en
+`docs/experimentos.md` y `docs/INFORME_FINAL.md`.
+
 ---
 
 ## Fase 4 — Motor JS v2 + Etapa 3: torneo
 
-- [ ] `motor/rng.js`: mulberry32 (idéntico a v1)
-- [ ] `motor/dixonColes.js`: matriz, CDF y muestreo (búsqueda binaria). **Test de paridad con Python**: fixtures JSON generados por `pipeline/tests/` → misma matriz a 1e-12
-- [ ] `motor/partido.js`: un partido (90' + prórroga κ + penales) y generación de `eventos` para animar
-- [ ] `motor/torneoUCL.js`: fase de liga con calendario real, tabla con los desempates del Art. 18.01, playoff, cuadro, ida y vuelta, final neutral (MODELO §7.1). Tests unitarios de cada desempate con tablas armadas a mano
-- [ ] `motor/torneoMundial.js`: formatos de 32 (2018, 2022) y 48 equipos (2026), grupos, mejores
+- [x] `motor/rng.js`: mulberry32 (idéntico a v1)
+- [x] `motor/dixonColes.js`: matriz, CDF y muestreo (búsqueda binaria). **Test de paridad con Python**: fixtures JSON generados por `pipeline/tests/` → misma matriz a 1e-12
+- [x] `motor/partido.js`: un partido (90' + prórroga κ + penales) y generación de `eventos` para animar
+- [x] `motor/torneoUCL.js`: fase de liga con calendario real, tabla con los desempates del Art. 18.01, playoff, cuadro, ida y vuelta, final neutral (MODELO §7.1). Tests unitarios de cada desempate con tablas armadas a mano
+- [x] `motor/torneoMundial.js`: formatos de 32 (2018, 2022) y 48 equipos (2026), grupos, mejores
   terceros, cuadro (MODELO §7.2)
-- [ ] Incertidumbre S × M (MODELO §7.5) con muestreo vía `cov.L`
-- [ ] Racha dentro del torneo (MODELO §7.6) con `K_sim` configurable; `K_sim` se elige con TRPS
+- [x] Incertidumbre S × M (MODELO §7.5) con muestreo vía `cov.L`
+- [x] Racha dentro del torneo (MODELO §7.6) con `K_sim` configurable; `K_sim` se elige con TRPS
   (UCL 2024-25 y 2025-26, Mundiales 2018 y 2022) y queda en 0 si no mejora
-- [ ] `motor/index.js` (API pública `Motor2`):
+- [x] `motor/index.js` (API pública `Motor2`):
   - `cargarParametros(url | objeto)`
   - `probPartido(idA, idB, { neutral })` → `{ pL, pE, pV, matriz, lambdas }`
   - `simularTorneo({ n, semilla })` → probabilidades por equipo (MODELO §7.5)
   - `simularDuelo(a, b, opts)` y `calcularCuotas(a, b, opts)`: **mismo formato de retorno que v1**
-- [ ] `motor/worker.js`: Web Worker para el navegador
-- [ ] `motor/cli/simular.mjs` → `public/data/probabilidades_ucl.json` (lo usa Actions)
-- [ ] Backtest de torneo: TRPS para 2024-25 y 2025-26 simulando desde la jornada 1 con los parámetros de ese momento
+- [x] `motor/worker.js`: Web Worker para el navegador
+- [x] `motor/cli/simular.mjs` → `public/data/probabilidades_ucl.json` (lo usa Actions)
+- [x] Backtest de torneo: TRPS para 2024-25 y 2025-26 simulando desde la jornada 1 con los parámetros de ese momento
 
 **Aceptación**: tests en verde; Σ P(top 8) = 8 y las demás sumas consistentes; goles medios simulados dentro de ±5% de los reales; 10,000 torneos en < 1.5 s en una laptop (la estimación es 100–400 ms); TRPS registrado.
+
+**Estado (2026-12-17): cumplida salvo el chequeo de goles.** Tests en verde (`node --test
+"motor/tests/*.test.mjs"`); paridad Python/JS de la matriz < 1e−12 con los params reales;
+Σ P(top 8) = 8, Σ P(octavos) = 16 y Σ P(campeón) = 1 en todas las corridas; 10,000 torneos UCL en
+252–322 ms y 2,000 en 79 ms (Node, este contenedor); TRPS registrado (UCL 2024-25 0.1048, 2025-26
+0.1026; Mundiales 2018 0.0974, 2022 0.1073, 2026 0.0783). **Goles medios ±5 %: no se cumple** en
+UCL 2025-26 (−5.1 %) ni en los Mundiales (−13 % a −16 %); en UCL 2024-25 sí (−3.0 %). K_sim = 0:
+con γ = 0 la racha no cambia ningún λ y el TRPS es idéntico con 0, K/2 y K.
 
 ---
 
