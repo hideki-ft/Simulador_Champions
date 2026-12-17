@@ -224,7 +224,7 @@ const PERIODO_API = { '1H': '1T', HT: 'DES', '2H': '2T', ET: 'FIN', BT: 'FIN', P
                       PEN: 'FIN', FT: 'FIN' };
 
 /**
- * Estado a partir de la respuesta del proxy (`GET /envivo/:fixtureId`, proxy/src/index.js).
+ * Estado a partir de la respuesta del proxy (`GET ${PROXY_URL}/partido?id=…`, proxy/src/index.js; contrato en docs/esquemas.md §6).
  * El xG es el sintético con `pesos`; con { usarXgApi: true } se usa el de la API si viene.
  * Devuelve null si el partido no empezó o no es un estado conocido.
  */

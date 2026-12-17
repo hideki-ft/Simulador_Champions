@@ -46,3 +46,38 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
   con `fecha_corte` antes de cada torneo, o una tabla walk-forward de λ por partido), repetir:
   `python -m simchamp.evaluacion.repeticion_envivo --prior params:<json>` (o `--prior tabla:<csv>`)
   `--figuras --exportar` y revisar si vuelven a entrar el efecto marcador y un β0 mayor.
+
+## Desplegar el proxy de Cloudflare del modo en vivo (Fase 6) — TODO(pendiente-hideki)
+El código está en `proxy/` (tests: `node --test "proxy/tests/*.test.mjs"`), pero NO está desplegado:
+hace falta una cuenta y las keys, que nunca pasan por git ni por el navegador.
+1. Crear una cuenta gratis en Cloudflare e instalar Wrangler (`npm i -g wrangler` o `npx wrangler`).
+2. `cd proxy && wrangler login`.
+3. Cargar las keys como Workers Secrets (las pide por teclado, no quedan en archivos):
+   `wrangler secret put API_FOOTBALL_KEY` (key gratis del panel de API-Football) y
+   `wrangler secret put ODDS_API_KEY` (key gratis de The Odds API).
+4. `wrangler deploy` → anotar la URL `https://simchamp-envivo.<subdominio>.workers.dev` para el front
+   (Fase 7).
+5. Probar: `curl -i -H "Origin: https://hideki-ft.github.io" "<URL>/partido?id=<id_de_partido>"` debe dar
+   200 con `Cache-Control: ... s-maxage=30`; sin `Origin` (o con otro) debe dar 403. En el navegador,
+   DevTools → Red: ni el cuerpo ni los encabezados deben contener la key (el test lo cubre con fetch
+   simulado; esto lo confirma en real).
+6. Para probar en local: `proxy/.dev.vars` (ignorado por git) con `API_FOOTBALL_KEY=...`,
+   `ODDS_API_KEY=...` y `PERMITIR_SIN_ORIGEN=1`; luego `wrangler dev`.
+- TODO(verificar) con la documentación oficial, antes o durante el paso 5: host
+  `v3.football.api-sports.io` y encabezado `x-apisports-key` (en RapidAPI son otros); que
+  `/fixtures?id=` traiga `events` y `statistics` (si no, el proxy hace 2 consultas extra por
+  refresco); los nombres "Shots on Goal", "Shots insidebox", "Total Shots", "Red Cards",
+  "expected_goals"; que `score.fulltime` sea el marcador a 90'; y si "Shots on Goal" incluye los
+  penales (en StatsBomb sí, y el xG sintético se ajustó así). Claves de The Odds API:
+  `soccer_uefa_champs_league` y `soccer_fifa_world_cup`.
+- TODO(verificar): la Cache API de Cloudflare no actúa en subdominios `*.workers.dev` (solo con
+  dominio propio). El Worker igual cachea en memoria por instancia, pero con varias instancias
+  puede haber más consultas al upstream de las calculadas abajo.
+- Cuota del plan gratis de API-Football (100 consultas/día, TODO(verificar)): con `s-maxage=30` son
+  2 consultas por minuto, ~50 minutos de partido por día. Para cubrir un partido entero (~115 min con
+  el descanso) en el plan gratis hay que subir `CACHE_SEGUNDOS` a 70-75 en `wrangler.toml`
+  (decisión de Hideki: frescura vs. cobertura). El proxy devuelve `limite_restante` en cada respuesta.
+- CORS protege la key, pero no la cuota: fuera del navegador cualquiera puede mandar
+  `Origin: https://hideki-ft.github.io`. Si se ve abuso (`limite_restante` cae sin usuarios), hay
+  dos salidas: una regla de Rate Limiting de Cloudflare sobre `/partido` (TODO(verificar) si el
+  plan gratis la incluye) o limitar los ids a los partidos del día.

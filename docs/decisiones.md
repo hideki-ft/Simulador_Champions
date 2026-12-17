@@ -134,3 +134,17 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   efectos fijos por equipo-partido. Δg contiene los goles propios pasados y el efecto fijo
   condiciona en el total del equipo: dio m(+1) = 0.28 y m(−1) = 4.1 (un artefacto). Sin efectos
   fijos, el efecto queda confundido con la fuerza.
+
+## 2026-12-17 — Proxy en vivo: `GET /partido?id=` con resumen propio, caché compartida y key solo en el Worker
+- **Decisión**: la web consulta `${PROXY_URL}/partido?id=<fixtureId>`; `/envivo/<fixtureId>` (el
+  nombre del PLAN) queda como alias con la misma caché. El Worker arma un JSON propio con lo que
+  usa `estadoDesdeProxy` (contrato en `docs/esquemas.md` §6): marcador a 90', rojas y penales
+  hasta el 90', tiros y xG, y eventos sin jugadores ni logos. Antes de responder, un filtro
+  reemplaza cualquier key en el cuerpo y en los encabezados. La caché tiene 3 capas: memoria del
+  isolate, Cache API y `s-maxage=30`. Las peticiones simultáneas comparten una sola consulta al
+  upstream, y el id se normaliza ("007" = "7"). CORS solo para `https://hideki-ft.github.io`.
+- **Por qué**: el plan gratis de API-Football da 100 consultas por día, así que cada consulta
+  ahorrada cuenta. Armar la respuesta (en vez de reenviarla) garantiza que no salen la key,
+  mensajes del upstream ni imágenes (reglas 4 y 6).
+- **Alternativa descartada**: reenviar la respuesta cruda de API-Football (expone logos, jugadores
+  y textos de error del proveedor, y deja la web atada a su formato).

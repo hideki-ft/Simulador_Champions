@@ -143,3 +143,124 @@ Motor2.torneoMundial.simular / crear / montecarloDesde      // mismo patrón, co
 
 `motor/worker.js` recibe `{ tipo: 'montecarlo', competicion, instantanea, n, semilla }` y responde
 `{ tipo: 'resultado', ... }`. `motor/cli/simular.mjs` escribe `probabilidades_ucl.json`.
+
+## 6. Modo en vivo: proxy (`proxy/src/index.js`) y archivos que usa `motor/enVivo.js`
+
+### 6.1 `GET ${PROXY_URL}/partido?id=<fixtureId>`
+
+- `PROXY_URL`: URL del Worker de Cloudflare (`https://simchamp-envivo.<subdominio>.workers.dev`).
+  TODO(pendiente-hideki): todavía no está desplegado (pasos en `docs/PENDIENTES.md`).
+  Alias con el mismo contrato y la misma caché: `GET ${PROXY_URL}/envivo/<fixtureId>`.
+- `id`: fixture id de **API-Football**, de 1 a 10 dígitos (los ceros a la izquierda se ignoran).
+  `calendario_ucl.json` no lo trae (sale de otra fuente): el cruce partido → fixture id queda para
+  la Fase 7 (TODO).
+- Solo responde a `Origin: https://hideki-ft.github.io` (`ORIGENES_PERMITIDOS` en
+  `proxy/wrangler.toml`). Otro origen, o ninguno, recibe 403 sin consultar a API-Football. La key
+  vive solo en el Workers Secret `API_FOOTBALL_KEY`: nunca aparece en la respuesta.
+- Respuesta 200 con los encabezados `Cache-Control: public, max-age=0, s-maxage=30`,
+  `Access-Control-Allow-Origin: <origen>`, `Vary: Origin` y `X-Cache: no | memoria | borde`.
+  Todos los usuarios comparten la caché, así que la web puede refrescar cada 30 s.
+
+```jsonc
+{
+  "fuente": "API-Football", "actualizado": "2027-01-20T21:08:00.000Z",
+  "fixture": { "id": 1208123, "estado": "2H", "minuto": 67, "extra": null, "inicio": "2027-01-20T20:00:00+00:00" },
+  "local":  { "id": 541, "nombre": "Real Madrid" },
+  "visita": { "id": 157, "nombre": "Bayern Munich" },
+  "goles":   { "local": 1, "visita": 1 },
+  "goles90": { "local": 1, "visita": 1 },
+  "rojas":   { "local": 0, "visita": 1 },
+  "penales": { "local": 1, "visita": 0 },
+  "estadisticas": {
+    "local":  { "tiros_puerta": 5, "tiros_area": 7, "tiros": 11, "rojas": null, "xg": 1.42 },
+    "visita": { "tiros_puerta": 2, "tiros_area": 3, "tiros": 6,  "rojas": 1,    "xg": null }
+  },
+  "eventos": [ { "minuto": 23, "extra": null, "equipo": "local", "tipo": "Goal", "detalle": "Penalty" } ],
+  "limite_restante": 93
+}
+```
+
+| campo | qué es | cómo lo usa `estadoDesdeProxy` |
+|---|---|---|
+| `fixture.estado` | estado corto de API-Football (NS, 1H, HT, 2H, ET, BT, P, AET, PEN, FT, SUSP, INT, PST, CANC, ABD…) | 1H → `1T`, HT → `DES`, 2H → `2T`; ET, BT, P, AET, PEN y FT → `FIN` (a 90'). Cualquier otro → `null` (sin predicción) |
+| `fixture.minuto`, `fixture.extra` | minuto del reloj (`elapsed`) y descuento ya jugado (`extra`) | `minuto = minuto + extra`; en `FIN`, 90 |
+| `goles90` | marcador al minuto 90 (regla 9): igual a `goles` hasta el 90'; desde la prórroga, `score.fulltime` | `gL`, `gV` |
+| `goles` | marcador actual (incluye la prórroga) | solo si falta `goles90` |
+| `rojas` | rojas directas y segundas amarillas con minuto ≤ 90 (de los eventos; sin eventos, de "Red Cards") | `rojasL`, `rojasV` |
+| `penales` | penales del tiempo regular, convertidos y errados (sin la tanda) | término `penales` del xG sintético |
+| `estadisticas.<lado>` | `tiros_puerta` ("Shots on Goal"), `tiros_area` ("Shots insidebox"), `tiros` ("Total Shots"), `rojas` ("Red Cards"), `xg` ("expected_goals"); `null` si la API no los trae | `tiros_puerta` y `tiros_area` alimentan el xG sintético; `xg` solo se usa con `{ usarXgApi: true }` |
+| `local`, `visita` | id y nombre de API-Football, sin logos (regla 6) | no se usa (la web los cruza con sus ids) |
+| `eventos[]` | `{ minuto, extra, equipo: "local" \| "visita", tipo, detalle }`, sin jugadores | no se usa (solo se muestra) |
+| `limite_restante` | consultas que le quedan al plan de API-Football (encabezado del upstream) o `null` | no se usa |
+
+Los nombres de las estadísticas y de los estados son TODO(verificar) contra la documentación de
+API-Football v3 (ver `docs/PENDIENTES.md`).
+
+Si hay error, el cuerpo es `{ "error": "<texto propio>" }` con `Cache-Control: no-store`. Nunca se
+reenvía el texto del proveedor.
+
+| código | cuándo |
+|---|---|
+| 400 | `id` ausente o inválido |
+| 403 | origen no permitido |
+| 404 | API-Football no encuentra el partido, o la ruta no existe |
+| 405 | método distinto de GET u OPTIONS (OPTIONS responde 204 para el preflight) |
+| 429 | se alcanzó el límite de API-Football |
+| 500 | falta el Secret `API_FOOTBALL_KEY`, o hubo un error interno |
+| 502 | el proveedor no responde, devuelve algo ilegible o rechaza la credencial |
+
+Uso en la web (Fase 7):
+
+```js
+import { estadoDesdeProxy, predecir } from './motor/enVivo.js';
+const [pesos, envivo] = await Promise.all(['public/data/xg_sintetico.json', 'public/data/envivo.json']
+  .map((u) => fetch(u).then((r) => r.json())));
+const datos = await fetch(`${PROXY_URL}/partido?id=${fixtureId}`).then((r) => r.json());
+const estado = estadoDesdeProxy(datos, pesos);   // null: no empezó, suspendido o estado desconocido
+if (estado) {
+  const r = predecir(estado, [lambdaL0, lambdaV0], envivo.params);   // λ0 pre-partido: Motor2.lambdas
+  // r.pL, r.pE, r.pV (1X2 a 90'), r.matriz (marcador final), r.golesEsperados, r.masProbable
+}
+```
+
+### 6.2 `GET ${PROXY_URL}/cuotas/<champions|mundial>`
+
+Devuelve las cuotas actuales de The Odds API. La key va en la URL, pero solo del lado del Worker
+(Secret `ODDS_API_KEY`). `Cache-Control: s-maxage=21600`, porque los créditos del plan gratis son
+escasos.
+
+```jsonc
+{ "fuente": "The Odds API", "actualizado": "...", "deporte": "soccer_uefa_champs_league",
+  "partidos": [ { "id": "...", "inicio": "2027-01-20T20:00:00Z", "local": "Real Madrid", "visita": "Bayern Munich",
+                  "casas": 12, "h2h": { "local": 2.15, "empate": 3.6, "visita": 3.2 },
+                  "over_under_25": { "over": 1.7, "under": 2.15 } } ],
+  "creditos_restantes": 480 }
+```
+
+Las cuotas son decimales: la mediana entre casas, sin publicar la lista de casas.
+
+### 6.3 `public/data/envivo.json` (lo escribe `python -m simchamp.evaluacion.repeticion_envivo --exportar`)
+
+```jsonc
+{ "esquema": 1, "version": "1.0.0", "fecha": "2026-12-17", "modelo": "envivo_gamma_poisson_dp",
+  "params": { "beta0": 2.5, "gammaW": 1.13, "a1": 2.0, "a2Base": 4.5, "a2Cerrado": 1.0, "a2PorEvento": 0.5,
+              "multMarcador": { "-3": 1.0, "...": 1.0, "3": 1.0 }, "rojaPropia": 0.68, "rojaRival": 1.3,
+              "golesMax": 15, "golesPorPaso": 5, "paso": 1 },
+  "calibracion": { "entrenamiento": ["Mundial 2018", "Euro 2020"], "prior": "...", "criterio": "...",
+                   "elegido": { "beta0": 2.5, "s": 0.0, "a2": "MODELO" } },
+  "validacion": { "prueba": ["Mundial 2022", "Euro 2024"], "partidos": 115, "rps_por_minuto": { "0": 0.2284, "...": 0 } },
+  "atribucion": "StatsBomb Open Data", "fuente": "https://github.com/statsbomb/open-data" }
+```
+
+`params` usa exactamente las claves de `PARAMS_DEFECTO` de `motor/enVivo.js` y se pasa tal cual
+como tercer argumento de `predecir`. Sin este archivo, el motor usa los valores iniciales de
+MODELO §6.
+
+### 6.4 `public/data/xg_sintetico.json` (lo escribe `python -m simchamp.modelos.xg_sintetico`)
+
+`coeficientes` = `{ minutos, tiros_puerta, tiros_area, penales }`. Son los coeficientes del GLM de
+Poisson con enlace identidad: X_t = Σ coeficiente · conteo acumulado hasta t
+(`docs/explicaciones/xg_sintetico.md`). El archivo trae además `formula`, `uso`,
+`errores_estandar`, `entrenamiento`, `validacion` (coeficientes y métricas de la validación fuera
+de muestra), `atribucion: "StatsBomb Open Data"` y `fuente`. `xgSintetico(conteos, pesos)` de
+`enVivo.js` acepta el JSON completo, porque lee `pesos.coeficientes`.
