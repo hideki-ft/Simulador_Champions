@@ -85,6 +85,8 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-17 | dixon_coles__neutral=True | tuning | 10313 | 0.2057 | [0.2032, 0.2082] | 0.9989 | 0.5957 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0000 [+0.0000, +0.0000]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true` |
 | 2026-12-17 | dixon_coles__neutral=True__rho=True | tuning | 619 | 0.1876 | [0.1761, 0.1993] | 0.9220 | 0.5444 | UCL; ΔRPS vs dixon_coles__rho=True -0.0009 [-0.0018, -0.0001]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true --param neutral=true` |
 | 2026-12-17 | dixon_coles__neutral=True__rho=True | tuning | 10313 | 0.2057 | [0.2032, 0.2082] | 0.9989 | 0.5957 | ligas; ΔRPS vs dixon_coles__rho=True +0.0000 [+0.0000, +0.0000]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true --param neutral=true` |
+| 2026-12-17 | dixon_coles__kappa=10__kappa_l=10__liga=True__neutral=True | tuning | 619 | 0.1860 | [0.1750, 0.1973] | 0.9159 | 0.5399 | UCL; ΔRPS vs dixon_coles__neutral=True -0.0016 [-0.0039, +0.0004]; commit 42875af+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param liga=true --param kappa=10 --param kappa_l=10` |
+| 2026-12-17 | dixon_coles__kappa=10__kappa_l=10__liga=True__neutral=True | tuning | 10313 | 0.2052 | [0.2030, 0.2075] | 0.9969 | 0.5947 | ligas; ΔRPS vs dixon_coles__neutral=True -0.0005 [-0.0010, -0.0000]; commit 42875af+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param liga=true --param kappa=10 --param kappa_l=10` |
 
 ---
 
@@ -195,3 +197,15 @@ entero bajo 0.
   (0.1875). La ganancia viene de las finales y de los partidos de Lisboa 2019-20, donde ya no se
   suma localía. Control: neutral + ρ contra ρ da −0.0009 [−0.0018, −0.0001]. Modelo aceptado:
   `dixon_coles__neutral=True`.
+- **Paso 6 — fuerza de liga δ sobre el modelo aceptado (sede neutral)**: NO ENTRA. δ solo se
+  identifica si a y d tienen ridge (ver decisiones), así que se buscó en rejilla conjunta
+  κ = κ_a = κ_d ∈ {0.3, 1, 3, 10, 30, 100} × κ_δ ∈ {0.1, 1, 3, 10, 30, 100} (18 puntos).
+  RPS UCL: con κ_δ = 0.1 → 0.1876/0.1875/0.1873/0.1872 (κ 0.3/1/3/10); κ_δ = 1 →
+  0.1871/0.1870/0.1868/0.1867/0.1869 (κ 0.3/1/3/10/30); κ_δ = 3 → 0.1862/0.1864 (κ 10/30);
+  κ_δ = 10 → 0.1860/0.1860/0.1877 (κ 10/30/100); κ_δ = 30 → 0.1870/0.1870/0.1883
+  (κ 10/30/100); κ_δ = 100 → 0.1910 (κ 10). Mejor: κ = 10, κ_δ = 10 → 0.1860
+  [0.1750, 0.1973], ΔRPS −0.0016 [−0.0039, +0.0004], DM p = 0.146. El IC pareado toca el 0
+  (y es el mejor de 18 puntos, así que el sesgo de selección lo favorece): no se declara
+  mejora. Segundo, κ_δ = 3: −0.0014 [−0.0030, +0.0000], p = 0.080. En ligas el ridge κ = 10
+  da −0.0005 [−0.0010, −0.0000] (δ no actúa dentro de una liga). Modelo aceptado sigue siendo
+  `dixon_coles__neutral=True`; δ se reevalúa al final sobre el modelo con ΔElo.

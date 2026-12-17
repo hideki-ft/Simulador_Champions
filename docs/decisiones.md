@@ -96,3 +96,17 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   ~0.03 de log-verosimilitud del óptimo (medido) y con ftol ≤ 1e-10 agota las iteraciones. Una
   tolerancia más estricta en los parámetros mediría su optimizador, no el modelo.
 - **Alternativa descartada**: exigir parámetros a 1e-4 (falla por el criterio de parada de SLSQP).
+
+## 2026-12-17 — Ablación de δ de liga: rejilla conjunta con el ridge de a y d
+
+**Decisión**: el paso "+δ liga" de MODELO §3.4 se evalúa con una rejilla conjunta
+κ = κ_a = κ_d × κ_δ, no con κ_δ solo sobre el modelo sin ridge.
+
+**Por qué**: sin ridge en a y d, el modelo es invariante a (a_i + k, d_i − k, δ_L − k) para todos
+los equipos de la liga L: δ no se identifica y cualquier κ_δ > 0 lo lleva a 0 sin cambiar una
+sola predicción. δ solo tiene efecto cuando el ridge encoge a los equipos hacia la media de su
+liga (encogimiento jerárquico). Por eso el componente "δ" es en la práctica el par (ridge, δ);
+el ridge solo ya se probó en el paso 3 y no entró.
+
+**Alternativa descartada**: fijar κ_a = κ_d = 0 y buscar solo κ_δ (no cambia nada), o fijar κ
+en el óptimo del paso 3 (κ = 0.1), donde el encogimiento es tan débil que δ casi no se mueve.
