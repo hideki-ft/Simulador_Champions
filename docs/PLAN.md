@@ -121,13 +121,21 @@ Estado (2026-12-17): workflow, orquestador (`simchamp.actualizar`), fuentes y ej
 
 ## Fase 6 — Etapa 2: en vivo
 
-- [ ] `proxy/` Cloudflare Worker: `GET /envivo/:fixtureId` → API-Football (fixture, eventos, estadísticas); `Cache-Control: s-maxage=30`; CORS solo para `hideki-ft.github.io`; key en Workers Secrets
-- [ ] `ingesta/statsbomb.py` + ajuste del xG sintético (MODELO §6.6) → `public/data/xg_sintetico.json`
-- [ ] `motor/enVivo.js` (MODELO §6): estado → 1X2 y marcador final por programación dinámica minuto a minuto
-- [ ] Repetición de partidos StatsBomb: RPS por tramo y calibración en el minuto 60
+- [x] `proxy/` Cloudflare Worker: `GET /envivo/:fixtureId` → API-Football (fixture, eventos, estadísticas); `Cache-Control: s-maxage=30`; CORS solo para `hideki-ft.github.io`; key en Workers Secrets
+- [x] `ingesta/statsbomb.py` + ajuste del xG sintético (MODELO §6.6) → `public/data/xg_sintetico.json`
+- [x] `motor/enVivo.js` (MODELO §6): estado → 1X2 y marcador final por programación dinámica minuto a minuto
+- [x] Repetición de partidos StatsBomb: RPS por tramo y calibración en el minuto 60
 - [ ] Prueba con la key gratis de API-Football en una jornada real: latencia y si `expected_goals` se llena en vivo
 
 **Aceptación**: el RPS por tramo baja en promedio a lo largo del partido; el proxy no expone la key (revisado en DevTools); funciona en una jornada real.
+
+Estado (2026-12-17): el proxy está escrito y probado con respuestas simuladas (13 tests; la ruta
+quedó `GET /partido?id=`, ver `docs/esquemas.md` §8), pero no desplegado: faltan la cuenta de
+Cloudflare y la key de API-Football (TODO(pendiente-hideki), `docs/PENDIENTES.md`). Aceptación:
+**cumplida** la primera parte (RPS de la prueba 0.2099 en t = 0 → 0.0516 en t = 90, sin subir en
+ningún tramo; prior de Dixon-Coles internacional). **No verificadas** "no expone la key en DevTools"
+y "funciona en una jornada real": requieren el despliegue. Por la regla de activación, xG, marcador
+y rojas quedan implementados pero apagados (`docs/decisiones.md`).
 
 ---
 

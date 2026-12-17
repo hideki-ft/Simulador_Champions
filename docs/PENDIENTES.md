@@ -51,14 +51,25 @@ uno tiene su `TODO(pendiente-hideki)` en el código. Solo se agregan entradas al
   están escritos contra un formato SUPUESTO (constantes marcadas `TODO(verificar)`) y probados solo
   con respuestas simuladas. Con la primera respuesta real: ajustar constantes y fixtures del test.
 
-## Recalibrar el modo en vivo con el prior de Dixon-Coles internacional
-- La calibración de β0 y de la tabla de marcador (`public/data/envivo.json`) se hizo con un prior
-  CONSTANTE (λ0 = 1.309 para los dos equipos). Con un prior sin fuerza de equipos, ir ganando es
-  evidencia de ser más fuerte y la tabla de marcador empuja en contra: por eso salieron s = 0 y
-  β0 = 2.5 (borde inferior del rango). Cuando exista el modelo internacional (params de selecciones
-  con `fecha_corte` antes de cada torneo, o una tabla walk-forward de λ por partido), repetir:
-  `python -m simchamp.evaluacion.repeticion_envivo --prior params:<json>` (o `--prior tabla:<csv>`)
-  `--figuras --exportar` y revisar si vuelven a entrar el efecto marcador y un β0 mayor.
+## Sesgo de goles del modelo de selecciones en los Mundiales (−13 % a −18 %)
+- El Dixon-Coles internacional, ajustado con todos los partidos entre selecciones, pronostica menos
+  goles de los que hay en un Mundial: 2.15 contra 2.59 (2018), 2.15 contra 2.62 (2022) y 2.45 contra
+  2.88 (2026) por partido. Por eso el chequeo de goles medios ±5 % de la simulación NO se cumple en
+  los Mundiales (−13 % a −16 %) y el prior del modo en vivo sale 10 % bajo.
+- No se corrige con los Mundiales 2018–2026 porque ya se usaron para validar. Hace falta otro
+  conjunto: por ejemplo, ajustar un término de "partido de fase final" con las fases finales
+  continentales (tuning) y validar en torneos que no se hayan mirado. Lo mismo para δ por
+  confederación, que el tuning con partidos dentro de cada confederación no puede identificar.
+
+## Reevaluar xG, marcador y rojas del modo en vivo con más partidos
+- Hecho (2026-12-17): recalibrado con el prior de Dixon-Coles internacional. Con la regla de
+  activación (Δ pareado de RPS con IC95 < 0 en entrenamiento) ninguno de los tres entra y
+  `public/data/envivo.json` publica Poisson puro (`docs/decisiones.md`, `docs/experimentos.md`).
+- Con 115 partidos de entrenamiento los IC son de ±0.002 de RPS. Si aparecen más partidos con
+  licencia (más torneos en StatsBomb Open Data o partidos de la UCL seguidos con el proxy),
+  repetir `python -m simchamp.evaluacion.repeticion_envivo --prior tabla:<λ por partido> --exportar`.
+- El prior hereda el sesgo de goles de los Mundiales (λ medio −10 %); se corrige en el modelo de
+  selecciones, no aquí (ver la entrada del sesgo de goles).
 
 ## Desplegar el proxy de Cloudflare del modo en vivo (Fase 6) — TODO(pendiente-hideki)
 El código está en `proxy/` (tests: `node --test "proxy/tests/*.test.mjs"`), pero NO está desplegado:

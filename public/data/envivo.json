@@ -4,7 +4,7 @@
   "fecha": "2026-12-17",
   "modelo": "envivo_gamma_poisson_dp",
   "params": {
-    "beta0": 2.5,
+    "beta0": 4.0,
     "gammaW": 1.13,
     "a1": 2.0,
     "a2Base": 4.5,
@@ -19,23 +19,51 @@
       "2": 1.0,
       "3": 1.0
     },
-    "rojaPropia": 0.68,
-    "rojaRival": 1.3,
+    "rojaPropia": 1.0,
+    "rojaRival": 1.0,
     "golesMax": 15,
     "golesPorPaso": 5,
-    "paso": 1
+    "paso": 1,
+    "usarXg": false
   },
   "calibracion": {
     "entrenamiento": [
       "Mundial 2018",
       "Euro 2020"
     ],
-    "prior": "constante λ0 = 1.309 (goles medios por equipo a 90' en entrenamiento, sin localía)",
+    "prior": "tabla:data/interim/prior_envivo.parquet",
     "criterio": "rejilla β0 × s (escala de la tabla de marcador) × â2 por RPS medio t = 15…90 en entrenamiento; rojas de MODELO §6.4",
     "elegido": {
-      "beta0": 2.5,
-      "s": 0.0,
+      "beta0": 4.0,
+      "s": 1.0,
       "a2": "MODELO"
+    },
+    "regla_activacion": "cada componente se agrega a Poisson puro en entrenamiento y queda activo solo si el Δ pareado de RPS (t = 15…90) tiene el IC95 entero < 0",
+    "componentes": {
+      "xG (Gamma-Poisson)": {
+        "delta_rps": 0.00023,
+        "ic95": [
+          -0.00129,
+          0.00172
+        ],
+        "activo": false
+      },
+      "marcador": {
+        "delta_rps": -0.00013,
+        "ic95": [
+          -0.00208,
+          0.00174
+        ],
+        "activo": false
+      },
+      "rojas": {
+        "delta_rps": -0.00092,
+        "ic95": [
+          -0.00276,
+          4e-05
+        ],
+        "activo": false
+      }
     }
   },
   "validacion": {
@@ -45,13 +73,13 @@
     ],
     "partidos": 115,
     "rps_por_minuto": {
-      "0": 0.2284,
-      "15": 0.2195,
-      "30": 0.1884,
-      "45": 0.1592,
-      "60": 0.1235,
-      "75": 0.1121,
-      "90": 0.0504
+      "0": 0.2099,
+      "15": 0.2057,
+      "30": 0.1846,
+      "45": 0.1617,
+      "60": 0.1196,
+      "75": 0.1114,
+      "90": 0.0516
     }
   },
   "atribucion": "StatsBomb Open Data",

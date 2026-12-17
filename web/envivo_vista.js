@@ -31,6 +31,15 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
   // Pesos del xG sintético y parámetros calibrados del modo en vivo (MODELO §6; sin archivo → PARAMS_DEFECTO).
   const [pesos, calib] = await Promise.all([leerJSON('public/data/xg_sintetico.json'), leerJSON('public/data/envivo.json')]);
   const paramsEV = calib?.params ?? {};
+  // Qué componentes publica envivo.json (regla de activación: solo los que mejoraron el RPS con IC < 0).
+  const comps = calib?.calibracion?.componentes;
+  const NOMBRES = { 'xG (Gamma-Poisson)': 'corrección con el xG', marcador: 'efecto del marcador', rojas: 'efecto de las rojas' };
+  const apagados = comps ? Object.entries(comps).filter(([, c]) => !c.activo).map(([n]) => NOMBRES[n] ?? n) : [];
+  const xgActivo = paramsEV.usarXg !== false;
+  const notaModelo = el('p', { class: 'sec chico', 'data-prueba': 'envivo-componentes' }, apagados.length
+    ? `Configuración publicada: ${apagados.length === 3 ? 'Poisson puro con los goles esperados del modelo pre-partido' : 'parcial'}. `
+      + `Implementados pero apagados (no mejoraron el RPS con un IC que no se solape en las repeticiones de StatsBomb): ${apagados.join(', ')}.`
+    : 'Configuración de MODELO §6 (xG, marcador y rojas).');
   const pend = estado.cal.partidos.filter((m) => m.estado !== 'jugado')
     .sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
   if (!pend.length) { main.append(aviso('No quedan partidos pendientes para seguir en vivo.')); return; }
@@ -73,7 +82,7 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
     })()
     : aviso('El proxy en vivo (Cloudflare Worker) todavía no está desplegado; mientras tanto el estado del partido se carga a mano. Ver docs/PENDIENTES.md.');
 
-  main.append(proxy,
+  main.append(notaModelo, proxy,
     el('div', { class: 'controles' }, selPartido, selPeriodo, el('label', { class: 'chico sec' }, 'Minuto ', minuto, ' ', minutoTxt), ejemplo),
     el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem;margin-bottom:1rem' },
       columnaEquipo('L'), columnaEquipo('V')),
@@ -120,7 +129,7 @@ export async function montarEnVivo(main, { estado, motor, equipo, simularEnWorke
         el('div', { class: 'ficha' }, el('div', { class: 'etq' }, 'Goles finales esperados'),
           el('div', { class: 'val' }, `${num(r.golesEsperados[0], 2)} – ${num(r.golesEsperados[1], 2)}`), el('div', { class: 'sub' }, `antes: ${num(pre.lambdas[0], 2)} – ${num(pre.lambdas[1], 2)}`)),
         el('div', { class: 'ficha' }, el('div', { class: 'etq' }, 'Tasa de gol actualizada (λ)'),
-          el('div', { class: 'val' }, `${num(r.lambdaPost[0], 2)} – ${num(r.lambdaPost[1], 2)}`), el('div', { class: 'sub' }, `por 90', con el xG; consumido ${pct(r.H, 0)} del partido`))),
+          el('div', { class: 'val' }, `${num(r.lambdaPost[0], 2)} – ${num(r.lambdaPost[1], 2)}`), el('div', { class: 'sub' }, `por 90', ${xgActivo ? 'con el xG' : 'sin xG (apagado)'}; consumido ${pct(r.H, 0)} del partido`))),
       el('h3', {}, 'Marcador final a 90\''),
       mapaMarcador(m11, { nomL: L.nombre, nomV: V.nombre })));
   }

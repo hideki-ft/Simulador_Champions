@@ -332,3 +332,29 @@ cantidad suficiente.
 
 **Alternativa descartada**: elegir con 2018 + 2022 y validar solo en 2026 (128 partidos para elegir,
 IC de ±0.03 en RPS); incluir los resultados reales dentro de params_mundial_<año>.json.
+
+## 2026-12-17 — Modo en vivo: prior de Dixon-Coles y regla de activación (se publica Poisson puro)
+
+**Decisión**: el modo en vivo se recalibra con λ0 del Dixon-Coles internacional final
+(`data/interim/prior_envivo.parquet`, ajustado con partidos de fecha < cada partido). Después de la
+rejilla β0 × s × â2 (entrenamiento: Mundial 2018 + Euro 2020) se aplica la regla de activación que
+Hideki fijó para todo el proyecto: cada componente (corrección con xG, tabla de marcador, rojas) se
+agrega SOLO a la base "Poisson puro" y queda activo si el Δ pareado de RPS en entrenamiento tiene el
+IC95 entero < 0. Ninguno pasa (xG +0.00023 [−0.00129, +0.00172]; marcador −0.00013 [−0.00208,
++0.00174]; rojas −0.00092 [−0.00276, +0.00004]), así que `public/data/envivo.json` publica Poisson
+puro: `usarXg: false` (nuevo parámetro de `motor/enVivo.js` y de la réplica Python, con paridad) y
+multiplicadores en 1. `PARAMS_DEFECTO` sigue siendo MODELO §6 (todo activado).
+
+**Por qué**: (1) en producción λ0 siempre sale del modelo pre-partido; calibrar con el prior
+constante no correspondía a su uso. (2) "Si un componente no mejora con IC que no se solape, no
+queda activado por defecto". La regla de C (mantenerlos por ser la especificación de MODELO) la
+contradecía. La regla se calcula solo con entrenamiento; la prueba (Mundial 2022 + Euro 2024) ya se
+había corrido una vez con todo activado (fila "todo activado" en `docs/experimentos.md`) y se volvió
+a correr con lo publicado: no se usó para elegir.
+
+**Resultado en prueba**: RPS 0.2099 (t = 0) → 0.0516 (t = 90), sin subir en ningún tramo. Frente a
+lo publicado antes (prior constante): Δ medio t = 15…90 −0.0031 [−0.0146, +0.0089] → no se declara
+mejora. Todo activado frente a lo publicado: −0.0016 [−0.0037, +0.0003] → tampoco.
+
+**Alternativa descartada**: mantener activados xG, marcador y rojas porque son la especificación de
+MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la prueba (fuga).

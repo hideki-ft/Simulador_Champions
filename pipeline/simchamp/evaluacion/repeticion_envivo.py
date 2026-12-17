@@ -57,6 +57,7 @@ TIEMPOS_CALIBRACION = (15, 30, 45, 60, 75, 90)
 REJILLA_BETA0 = (2.5, 2.75, 3.0, 3.25, 3.5, 3.75, 4.0)   # MODELO §6.1: β_0 ∈ [2.5, 4]
 BETA0_DIAGNOSTICO = (1.5, 2.0)                           # fuera de rango: solo para el reporte
 REJILLA_S = (0.0, 0.5, 1.0, 1.5)                           # escala de la tabla de marcador
+FINAL = "publicado (tras la regla de activación)"
 ANFITRIONES = {"mundial_2018": {"rus"}, "mundial_2022": {"qat"}, "euro_2024": {"ger"}}  # Euro 2020: multisede
 COLORES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#8e6bd8", "#9c9c9c"]
 
@@ -231,6 +232,41 @@ def rejilla(est_tr: pd.DataFrame, lam: pd.DataFrame, coef_xg: dict, variantes_a2
     return pd.DataFrame(filas)
 
 
+# ----------------------------------------------------------------------------- regla de activación
+
+COMPONENTES = ("xG (Gamma-Poisson)", "marcador", "rojas")
+APAGADO = {"usarXg": False, "rojaPropia": 1.0, "rojaRival": 1.0}
+
+
+def con_componentes(calibrado: dict, activos) -> dict:
+    """La configuración calibrada con SOLO los componentes de `activos`; el resto apagado.
+
+    Base (ninguno activo) = "Poisson puro": λ_0 pre-partido fijo, perfil H(t) y descuentos, sin
+    xG, sin tabla de marcador y sin rojas."""
+    out = {**calibrado, **APAGADO, "multMarcador": escalar_marcador(0.0)}
+    if "xG (Gamma-Poisson)" in activos:
+        out["usarXg"] = calibrado.get("usarXg", True)
+    if "marcador" in activos:
+        out["multMarcador"] = calibrado["multMarcador"]
+    if "rojas" in activos:
+        out.update(rojaPropia=calibrado["rojaPropia"], rojaRival=calibrado["rojaRival"])
+    return out
+
+
+def regla_activacion(est_tr: pd.DataFrame, lam: pd.DataFrame, coef_xg: dict, calibrado: dict) -> tuple[pd.DataFrame, float]:
+    """Regla 1 (CLAUDE.md) y pedido de Hideki, SOLO en entrenamiento: cada componente se agrega a la
+    base con lo elegido en la rejilla y queda activo si el Δ pareado de RPS (t = 15…90, por partido)
+    tiene el IC95 bootstrap entero < 0. Si no mejora con un IC que no se solapa, no se activa.
+    (Los hiperparámetros salen de la misma rejilla: el IC es optimista; si ni así entra, no entra.)"""
+    base = rps_por_partido(predecir(est_tr, lam, con_componentes(calibrado, ()), "sintetico", coef_xg))
+    filas = []
+    for c in COMPONENTES:
+        r = rps_por_partido(predecir(est_tr, lam, con_componentes(calibrado, (c,)), "sintetico", coef_xg))
+        d, lo, hi = metricas.bootstrap_diferencia(r.to_numpy(), base.loc[r.index].to_numpy())
+        filas.append(dict(componente=c, rps=float(r.mean()), d=d, d_lo=lo, d_hi=hi, entra=bool(hi < 0)))
+    return pd.DataFrame(filas), float(base.mean())
+
+
 # ----------------------------------------------------------------------------- figuras
 
 def _estilo(eje):
@@ -351,26 +387,32 @@ def main(argv=None) -> None:
         print(por_tramo(predecir(est[entr], lam, final, "sintetico", coef_xg)).round(4).to_string(index=False))
         return None
 
-    # 3) prueba: una corrida con lo elegido + ablaciones (cada una cambia UNA cosa respecto de lo elegido)
-    sin_rojas = {"rojaPropia": 1.0, "rojaRival": 1.0}
-    if float(mejor["s"]) == 0.0:   # lo elegido ya no usa la tabla de marcador: la ablación es agregarla
-        marcador = ("con tabla de marcador de MODELO (s = 1)", {**final, "multMarcador": escalar_marcador(1.0)})
-    else:
-        marcador = ("sin efecto marcador (s = 0)", {**final, "multMarcador": escalar_marcador(0.0)})
-    variantes = {
-        "final (xG sintético)": (final, "sintetico"),
-        "sin xG (λ fijo)": (final, "ninguno"),
-        marcador[0]: (marcador[1], "sintetico"),
-        "sin rojas": ({**final, **sin_rojas}, "sintetico"),
-        "Poisson puro (sin xG, marcador ni rojas)": ({**final, **sin_rojas, "multMarcador": escalar_marcador(0)}, "ninguno"),
+    # 2) regla de activación (solo entrenamiento): lo que no mejora con IC < 0 queda apagado
+    calibrado = dict(final)
+    activacion, rps_base_tr = regla_activacion(est[entr], lam, coef_xg, calibrado)
+    activos = tuple(activacion.loc[activacion["entra"], "componente"])
+    final = con_componentes(calibrado, activos)
+    print(f"regla de activación (entrenamiento; base Poisson puro RPS {rps_base_tr:.5f}):")
+    print(activacion.round(5).to_string(index=False))
+    print(f"activos: {', '.join(activos) or 'ninguno (se publica Poisson puro)'}")
+
+    # 3) prueba: una corrida con lo publicado + variantes informativas (cada una cambia UNA cosa)
+    variantes = {FINAL: (final, "sintetico")}
+    for c in COMPONENTES:
+        if c in activos:
+            variantes[f"sin {c}"] = (con_componentes(calibrado, tuple(x for x in activos if x != c)), "sintetico")
+        else:
+            variantes[f"con {c}"] = (con_componentes(calibrado, (*activos, c)), "sintetico")
+    variantes |= {
+        "todo activado (rejilla, sin la regla)": (calibrado, "sintetico"),
         "MODELO sin calibrar (β0 = 3.25, s = 1)": (dict(en_vivo.PARAMS_DEFECTO), "sintetico"),
-        "xG de StatsBomb (referencia)": (final, "statsbomb"),
+        "todo activado con xG de StatsBomb (referencia)": (calibrado, "statsbomb"),
     }
     preds_te = {k: predecir(est[prueba], lam, pr, xg, coef_xg) for k, (pr, xg) in variantes.items()}
     pred_tr = predecir(est[entr], lam, final, "sintetico", coef_xg)
-    t_te, t_tr = por_tramo(preds_te["final (xG sintético)"]), por_tramo(pred_tr)
+    t_te, t_tr = por_tramo(preds_te[FINAL]), por_tramo(pred_tr)
     print(tabla_tramos_md(t_te, t_tr))
-    rpm_final = rps_por_partido(preds_te["final (xG sintético)"])
+    rpm_final = rps_por_partido(preds_te[FINAL])
     ablacion = []
     for k, d in preds_te.items():
         rpm = rps_por_partido(d)
@@ -382,27 +424,28 @@ def main(argv=None) -> None:
     ablacion = pd.DataFrame(ablacion)
     print(ablacion.round(4).to_string(index=False))
     cal60 = metricas.calibracion(*(lambda d: (d[["p_l", "p_e", "p_v"]].to_numpy(), d["resultado"].to_numpy()))(
-        preds_te["final (xG sintético)"].query("t == 60")), n_bins=5)
+        preds_te[FINAL].query("t == 60")), n_bins=5)
     print("calibración t = 60 (prueba):")
     print(cal60.round(3).to_string(index=False))
-    d60 = preds_te["final (xG sintético)"].query("t == 60")
+    d60 = preds_te[FINAL].query("t == 60")
     medias60 = {n: (float(d60[c].mean()), float((d60["resultado"] == k).mean()))
                 for k, (n, c) in enumerate((("local", "p_l"), ("empate", "p_e"), ("visita", "p_v")))}
 
     if a.figuras:
-        figura_rps({"prueba · final (xG sintético)": t_te, "entrenamiento · final": t_tr,
-                    "prueba · sin xG": por_tramo(preds_te["sin xG (λ fijo)"]),
-                    "prueba · Poisson puro": por_tramo(preds_te["Poisson puro (sin xG, marcador ni rojas)"]),
-                    "prueba · xG de StatsBomb": por_tramo(preds_te["xG de StatsBomb (referencia)"])},
+        figura_rps({"prueba · publicado": t_te, "entrenamiento · publicado": t_tr,
+                    "prueba · todo activado (rejilla)": por_tramo(preds_te["todo activado (rejilla, sin la regla)"]),
+                    "prueba · todo activado, xG de StatsBomb": por_tramo(
+                        preds_te["todo activado con xG de StatsBomb (referencia)"])},
                    FIGURAS / "envivo_rps_tramos.png",
                    "RPS por minuto del pronóstico · repeticiones StatsBomb (prueba: Mundial 2022 + Euro 2024)")
-        figura_calibracion({"prueba (Mundial 2022 + Euro 2024)": preds_te["final (xG sintético)"].query("t == 60"),
+        figura_calibracion({"prueba (Mundial 2022 + Euro 2024)": preds_te[FINAL].query("t == 60"),
                             "entrenamiento (Mundial 2018 + Euro 2020)": pred_tr.query("t == 60")},
                            FIGURAS / "envivo_calibracion_60.png",
                            "Calibración en el minuto 60 (quintiles) · datos: StatsBomb Open Data")
         print("→ docs/figuras/envivo_rps_tramos.png, docs/figuras/envivo_calibracion_60.png")
 
-    resultado = dict(final=final, rejilla=rej, mejor=mejor, t_te=t_te, t_tr=t_tr,
+    resultado = dict(final=final, calibrado=calibrado, activacion=activacion, rps_base_tr=rps_base_tr,
+                     activos=activos, rejilla=rej, mejor=mejor, t_te=t_te, t_tr=t_tr,
                      ablacion=ablacion, cal60=cal60, medias60=medias60, desc_prior=desc_prior, variantes_a2=variantes_a2,
                      n_te=int(prueba.sum() // len(TIEMPOS)), n_tr=int(entr.sum() // len(TIEMPOS)))
     if a.exportar:
@@ -421,7 +464,13 @@ def exportar(r: dict, ruta: Path = SALIDA_PARAMS) -> None:
                           "criterio": "rejilla β0 × s (escala de la tabla de marcador) × â2 por RPS medio "
                                       "t = 15…90 en entrenamiento; rojas de MODELO §6.4",
                           "elegido": {"beta0": float(r["mejor"]["beta0"]), "s": float(r["mejor"]["s"]),
-                                      "a2": str(r["mejor"]["a2"])}},
+                                      "a2": str(r["mejor"]["a2"])},
+                          "regla_activacion": "cada componente se agrega a Poisson puro en entrenamiento y queda "
+                                              "activo solo si el Δ pareado de RPS (t = 15…90) tiene el IC95 entero < 0",
+                          "componentes": {x["componente"]: {"delta_rps": round(float(x["d"]), 5),
+                                                            "ic95": [round(float(x["d_lo"]), 5), round(float(x["d_hi"]), 5)],
+                                                            "activo": bool(x["entra"])}
+                                          for _, x in r["activacion"].iterrows()}},
           "validacion": {"prueba": ["Mundial 2022", "Euro 2024"], "partidos": r["n_te"],
                          "rps_por_minuto": {str(int(f["t"])): round(float(f["rps"]), 4) for _, f in r["t_te"].iterrows()}},
           "atribucion": "StatsBomb Open Data", "fuente": "https://github.com/statsbomb/open-data"}
@@ -432,20 +481,28 @@ def exportar(r: dict, ruta: Path = SALIDA_PARAMS) -> None:
 def registrar(r: dict) -> None:
     """Agrega la sección 'Fase 6' al final de docs/experimentos.md (una sola vez)."""
     texto = EXPERIMENTOS.read_text(encoding="utf-8")
-    if "## Fase 6 — En vivo" in texto:
-        print("docs/experimentos.md ya tiene la sección de la Fase 6; no se agrega de nuevo")
+    if titulo_seccion(r) in texto:
+        print("docs/experimentos.md ya tiene esta sección de la Fase 6; no se agrega de nuevo")
         return
     EXPERIMENTOS.write_text(texto.rstrip("\n") + "\n\n" + seccion_md(r) + "\n", encoding="utf-8")
     print(f"→ {EXPERIMENTOS}")
 
 
+def titulo_seccion(r: dict) -> str:
+    """Una sección por prior: la constante (Fase 6) y la de Dixon-Coles internacional (tabla o params)."""
+    if r["desc_prior"].startswith("constante"):
+        return "## Fase 6 — En vivo: repeticiones StatsBomb"
+    return "## Fase 6 — En vivo con prior de Dixon-Coles internacional: repeticiones StatsBomb"
+
+
 def seccion_md(r: dict) -> str:
     f, ab, rej, mejor = r["final"], r["ablacion"], r["rejilla"], r["mejor"]
+    opcion_prior = "" if r["desc_prior"].startswith("constante") else f" --prior {r['desc_prior']}"
     tabla = rej[rej["a2"] == mejor["a2"]].pivot(index="beta0", columns="s", values="rps")
     otra = rej[(rej["a2"] != mejor["a2"]) & (rej["beta0"] == mejor["beta0"]) & (rej["s"] == mejor["s"])]
     lineas = [
-        "---", "", f"## Fase 6 — En vivo: repeticiones StatsBomb ({date.today().isoformat()})", "",
-        "Generado con `python -m simchamp.evaluacion.repeticion_envivo --figuras --exportar --registrar`. "
+        "---", "", f"{titulo_seccion(r)} ({date.today().isoformat()})", "",
+        f"Generado con `python -m simchamp.evaluacion.repeticion_envivo{opcion_prior} --figuras --exportar --registrar`. "
         f"Entrenamiento: Mundial 2018 + Euro 2020 ({r['n_tr']} partidos); prueba: Mundial 2022 + Euro 2024 "
         f"({r['n_te']} partidos), corrida una sola vez con la configuración elegida en entrenamiento. Resultado "
         "a 90'. Datos: StatsBomb Open Data.", "",
@@ -462,10 +519,21 @@ def seccion_md(r: dict) -> str:
     if len(otra):
         lineas += ["", f"Con la otra fórmula de â2 ({otra['a2'].iloc[0]}) y el mismo β0 y s: RPS "
                    f"{otra['rps'].iloc[0]:.5f} (elegida: {mejor['rps']:.5f})."]
-    lineas += ["", f"Elegido: β0 = {f['beta0']:g}, s = {mejor['s']:g}, â2 = {mejor['a2']}.", "",
-               "#### RPS por minuto (prueba, configuración final)", "", tabla_tramos_md(r["t_te"], r["t_tr"]), "",
-               "#### Ablaciones (prueba; informativas, no se usaron para elegir)", "",
-               "Δ = RPS de la variante − RPS de la final, pareado por partido (Δ > 0: la variante es peor). "
+    lineas += ["", f"Elegido en la rejilla: β0 = {mejor['beta0']:g}, s = {mejor['s']:g}, â2 = {mejor['a2']}.", "",
+               "#### Regla de activación (entrenamiento)", "",
+               "Cada componente se agrega SOLO a la base (Poisson puro: λ0 pre-partido fijo, perfil H(t) y "
+               "descuentos, sin xG, sin tabla de marcador y sin rojas) con lo elegido en la rejilla. Queda activo "
+               "si el Δ pareado de RPS (t = 15…90, por partido) tiene el IC95 bootstrap entero < 0 (regla 1 de "
+               f"CLAUDE.md). Base: RPS {r['rps_base_tr']:.5f}.", "",
+               "| componente | RPS entrenamiento | Δ vs base [IC95] | ¿activo? |", "|---|---|---|---|"]
+    for _, x in r["activacion"].iterrows():
+        lineas.append(f"| {x['componente']} | {x['rps']:.5f} | {x['d']:+.5f} [{x['d_lo']:+.5f}, {x['d_hi']:+.5f}] | "
+                      f"{'sí' if x['entra'] else 'no'} |")
+    lineas += ["", f"Publicado en `public/data/envivo.json`: {', '.join(r['activos']) or 'ninguno de los tres (Poisson puro)'}"
+               f" · â2 = {mejor['a2']}" + (f" · β0 = {f['beta0']:g}" if f.get("usarXg", True) else "") + ".", "",
+               "#### RPS por minuto (prueba, configuración publicada)", "", tabla_tramos_md(r["t_te"], r["t_tr"]), "",
+               "#### Variantes (prueba; informativas, no se usaron para elegir)", "",
+               "Δ = RPS de la variante − RPS de lo publicado, pareado por partido (Δ > 0: la variante es peor). "
                "Regla 1: si el IC incluye 0 no se declara diferencia.", "",
                "| variante | RPS t=0 | RPS t=60 | RPS medio t=15…90 | Δ vs final [IC95] |",
                "|---|---|---|---|---|"]

@@ -447,7 +447,7 @@ function tablaComparada(base, nuevo, n, fijados, ms) {
 async function vistaEnVivo(main) {
   document.title = 'En vivo · Simulador Champions v2';
   main.append(el('h1', {}, 'En vivo'),
-    el('p', { class: 'sec' }, 'Probabilidades durante el partido: Poisson no homogéneo con efecto del marcador y de las rojas, actualizado con los tiros (MODELO §6).'));
+    el('p', { class: 'sec' }, 'Probabilidades durante el partido: Poisson no homogéneo que parte de los goles esperados del modelo pre-partido y descuenta el tiempo ya jugado, con el descuento esperado de cada tiempo (MODELO §6).'));
   let EV = null;
   try { EV = await import('../motor/enVivo.js'); } catch { EV = null; }
   if (!EV) { main.append(aviso('El modelo en vivo (motor/enVivo.js) todavía no está publicado.')); return; }
@@ -479,7 +479,8 @@ function vistaMetodologia(main) {
       el('li', {}, 'Validación walk-forward: cada pronóstico usa solo datos anteriores al partido; métrica principal RPS sobre el resultado a 90\' (MODELO §8). Temporadas 2016-17 a 2020-21 para elegir hiperparámetros y 2021-22 a 2025-26 como prueba final, tocada una sola vez por fase.'),
       el('li', {}, 'Torneo: calendario real de la fase de liga, desempates del Art. 18.01, playoff, cuadro, ida y vuelta, prórroga y penales; 10,000 torneos con incertidumbre en los parámetros (MODELO §7).'),
       el('li', {}, 'Mercado: en las ligas las cuotas de cierre pronostican mejor que el modelo (tabla de abajo), así que, cuando hay cuotas de un partido, se usan. Para la Champions todavía no hay cuotas cargadas.'),
-      el('li', {}, 'Racha dentro del torneo (K_sim): solo actúa a través de la diferencia de Elo; como el modelo final no la usa, queda en 0.')),
+      el('li', {}, 'Racha dentro del torneo (K_sim): solo actúa a través de la diferencia de Elo; como el modelo final no la usa, queda en 0.'),
+      el('li', {}, 'En vivo: Poisson no homogéneo que parte de los goles esperados del modelo pre-partido (MODELO §6). La corrección con xG sintético y los efectos del marcador y de las rojas están implementados, pero en las repeticiones de partidos de StatsBomb ninguno mejoró el RPS con un IC que no se solape, así que quedan apagados.')),
     el('h2', {}, 'Resultados fuera de muestra'));
   if (met?.ucl) {
     p.append(el('p', { class: 'sec chico' }, `Partidos UCL ${met.ucl.desde}–${met.ucl.hasta}, n = ${num(met.ucl.n)}. RPS: menor es mejor.`), tablaMetricas(met.ucl));

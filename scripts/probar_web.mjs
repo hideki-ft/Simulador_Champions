@@ -109,6 +109,8 @@ async function main() {
     await page.click('[data-prueba="envivo-escenario"]');
     await page.waitForSelector('[data-prueba="envivo-resultado"]', { timeout: 30000 });
     comprobar(true, 'modo en vivo calcula con un estado de partido');
+    const nota = (await page.locator('[data-prueba="envivo-componentes"]').textContent()) ?? '';
+    comprobar(/apagados|MODELO §6/.test(nota), `modo en vivo dice qué componentes están activos (${nota.slice(0, 60)}…)`);
   } else {
     comprobar(false, 'modo en vivo disponible');
   }

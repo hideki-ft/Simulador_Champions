@@ -326,7 +326,7 @@ Elegido: β0 = 2.5, s = 0, â2 = MODELO.
 
 Promedio en t = 60, p media vs frecuencia observada: local 0.417 vs 0.400; empate 0.260 vs 0.296; visita 0.324 vs 0.304.
 
-Figuras: `docs/figuras/envivo_rps_tramos.png`, `docs/figuras/envivo_calibracion_60.png`, `docs/figuras/envivo_xg_sintetico.png`.
+Figuras (de esta corrida, renombradas al recalibrar con el prior de Dixon-Coles): `docs/figuras/envivo_rps_tramos_prior_constante.png`, `docs/figuras/envivo_calibracion_60_prior_constante.png`, `docs/figuras/envivo_xg_sintetico.png`.
 
 #### Lectura (5 líneas)
 
@@ -540,3 +540,121 @@ salvo el anfitrión en su país (según martj42), en el orden local/visita de St
 λ medio 1.207 / 1.068 contra goles reales 1.343 / 1.196 a los 90' (−10 %): el mismo desvío de goles
 de los Mundiales anotado arriba (por torneo: Mundial 2018 1.16/0.99 contra 1.39/1.20; Mundial 2022
 1.17/0.98 contra 1.55/1.08; Euro 2020 1.27/1.17 contra 1.14/1.51; Euro 2024 1.26/1.17 contra 1.24/1.02).
+
+---
+
+## Fase 6 — En vivo con prior de Dixon-Coles internacional: repeticiones StatsBomb (2026-12-17)
+
+Generado con `python -m simchamp.evaluacion.repeticion_envivo --prior tabla:data/interim/prior_envivo.parquet --figuras --exportar --registrar`. Entrenamiento: Mundial 2018 + Euro 2020 (115 partidos); prueba: Mundial 2022 + Euro 2024 (115 partidos), corrida una sola vez con la configuración elegida en entrenamiento. Resultado a 90'. Datos: StatsBomb Open Data.
+
+- Prior λ0: tabla:data/interim/prior_envivo.parquet. xG sintético con coeficientes ajustados solo en entrenamiento.
+- t = 45 es el descanso; t = 90 es el reloj en 90:00 (falta el descuento).
+- Rojas: ×0.68 propia y ×1.30 rival (MODELO; 9 rojas en entrenamiento no alcanzan para calibrar).
+
+#### Calibración en entrenamiento
+
+RPS medio (t = 15…90) por β0 (filas) y escala s de la tabla de marcador (columnas; s = 1 es MODELO §6.4, s = 0 sin efecto), con â2 = MODELO (4.5 + 1.0·[|Δg| ≤ 1] + 0.5·eventos). β0 = 1.5 y 2.0 están fuera del rango de MODELO: solo diagnóstico.
+
+| β0 | s = 0 | s = 0.5 | s = 1 | s = 1.5 |
+|---|---|---|---|---|
+| 1.5 | 0.12752 | 0.12722 | 0.12715 | 0.12734 |
+| 2 | 0.12704 | 0.12675 | 0.12668 | 0.12689 |
+| 2.5 | 0.12677 | 0.12649 | 0.12644 | 0.12665 |
+| 2.75 | 0.12669 | 0.12640 | 0.12636 | 0.12657 |
+| 3 | 0.12662 | 0.12634 | 0.12629 | 0.12651 |
+| 3.25 | 0.12656 | 0.12628 | 0.12624 | 0.12646 |
+| 3.5 | 0.12651 | 0.12624 | 0.12620 | 0.12642 |
+| 3.75 | 0.12648 | 0.12620 | 0.12616 | 0.12639 |
+| 4 | 0.12644 | 0.12617 | 0.12614 | 0.12636 |
+
+Con la otra fórmula de â2 (MCO entrenamiento) y el mismo β0 y s: RPS 0.12624 (elegida: 0.12614).
+
+Elegido en la rejilla: β0 = 4, s = 1, â2 = MODELO.
+
+#### Regla de activación (entrenamiento)
+
+Cada componente se agrega SOLO a la base (Poisson puro: λ0 pre-partido fijo, perfil H(t) y descuentos, sin xG, sin tabla de marcador y sin rojas) con lo elegido en la rejilla. Queda activo si el Δ pareado de RPS (t = 15…90, por partido) tiene el IC95 bootstrap entero < 0 (regla 1 de CLAUDE.md). Base: RPS 0.12709.
+
+| componente | RPS entrenamiento | Δ vs base [IC95] | ¿activo? |
+|---|---|---|---|
+| xG (Gamma-Poisson) | 0.12732 | +0.00023 [-0.00129, +0.00172] | no |
+| marcador | 0.12696 | -0.00013 [-0.00208, +0.00174] | no |
+| rojas | 0.12617 | -0.00092 [-0.00276, +0.00004] | no |
+
+Publicado en `public/data/envivo.json`: ninguno de los tres (Poisson puro) · â2 = MODELO.
+
+#### RPS por minuto (prueba, configuración publicada)
+
+| t | n | RPS prueba [IC95] | log-loss | Brier | RPS entrenamiento |
+|---|---|---|---|---|---|
+| 0 | 115 | 0.2099 [0.1812, 0.2396] | 1.0548 | 0.6254 | 0.1890 |
+| 15 | 115 | 0.2057 [0.1749, 0.2386] | 1.0555 | 0.6103 | 0.1837 |
+| 30 | 115 | 0.1846 [0.1556, 0.2168] | 0.9775 | 0.5688 | 0.1745 |
+| 45 | 115 | 0.1617 [0.1287, 0.1968] | 0.8953 | 0.5119 | 0.1545 |
+| 60 | 115 | 0.1196 [0.0910, 0.1481] | 0.7212 | 0.4139 | 0.1223 |
+| 75 | 115 | 0.1114 [0.0836, 0.1405] | 0.6960 | 0.4041 | 0.0763 |
+| 90 | 115 | 0.0516 [0.0284, 0.0780] | 0.3815 | 0.1993 | 0.0513 |
+
+#### Variantes (prueba; informativas, no se usaron para elegir)
+
+Δ = RPS de la variante − RPS de lo publicado, pareado por partido (Δ > 0: la variante es peor). Regla 1: si el IC incluye 0 no se declara diferencia.
+
+| variante | RPS t=0 | RPS t=60 | RPS medio t=15…90 | Δ vs final [IC95] |
+|---|---|---|---|---|
+| publicado (tras la regla de activación) | 0.2099 | 0.1196 | 0.1391 | +0.0000 [+0.0000, +0.0000] |
+| con xG (Gamma-Poisson) | 0.2099 | 0.1202 | 0.1385 | -0.0006 [-0.0019, +0.0008] |
+| con marcador | 0.2093 | 0.1202 | 0.1389 | -0.0002 [-0.0021, +0.0016] |
+| con rojas | 0.2099 | 0.1192 | 0.1384 | -0.0007 [-0.0021, +0.0000] |
+| todo activado (rejilla, sin la regla) | 0.2093 | 0.1202 | 0.1375 | -0.0016 [-0.0037, +0.0003] |
+| MODELO sin calibrar (β0 = 3.25, s = 1) | 0.2093 | 0.1203 | 0.1374 | -0.0017 [-0.0038, +0.0003] |
+| todo activado con xG de StatsBomb (referencia) | 0.2093 | 0.1193 | 0.1377 | -0.0014 [-0.0039, +0.0009] |
+
+#### Calibración en el minuto 60 (prueba, quintiles)
+
+| resultado | quintil | n | p media | frecuencia |
+|---|---|---|---|---|
+| local | 1 | 23 | 0.021 | 0.043 |
+| local | 2 | 23 | 0.154 | 0.087 |
+| local | 3 | 23 | 0.314 | 0.174 |
+| local | 4 | 23 | 0.697 | 0.783 |
+| local | 5 | 23 | 0.941 | 0.913 |
+| empate | 1 | 23 | 0.017 | 0.087 |
+| empate | 2 | 23 | 0.127 | 0.174 |
+| empate | 3 | 23 | 0.227 | 0.217 |
+| empate | 4 | 23 | 0.438 | 0.348 |
+| empate | 5 | 23 | 0.514 | 0.652 |
+| visita | 1 | 23 | 0.007 | 0.000 |
+| visita | 2 | 23 | 0.061 | 0.043 |
+| visita | 3 | 23 | 0.192 | 0.304 |
+| visita | 4 | 23 | 0.421 | 0.304 |
+| visita | 5 | 23 | 0.869 | 0.870 |
+
+Promedio en t = 60, p media vs frecuencia observada: local 0.425 vs 0.400; empate 0.265 vs 0.296; visita 0.310 vs 0.304.
+
+Figuras: `docs/figuras/envivo_rps_tramos.png`, `docs/figuras/envivo_calibracion_60.png`, `docs/figuras/envivo_xg_sintetico.png`.
+
+#### Transparencia y lectura (5 líneas)
+
+Historia de esta prueba: (1) con el prior de Dixon-Coles se calibró la rejilla en entrenamiento
+(β0 = 4.0, s = 1) y se corrió la prueba con todo activado: RPS t = 0 0.2093, t = 60 0.1202, medio
+t = 15…90 0.1375 (es la fila "todo activado" de arriba). (2) Después se aplicó la regla que Hideki
+fijó de antemano para todo el proyecto ("un componente que no mejora con IC que no se solapa no
+queda activado por defecto"), calculada SOLO en entrenamiento: ninguno entra. (3) Se volvió a correr
+la prueba con lo publicado. La prueba no se usó para elegir nada: la regla y sus números son de
+entrenamiento. Comando del Δ contra lo publicado antes:
+`scripts/delta_envivo.py` (mismo cálculo que las variantes de arriba, con las dos configuraciones).
+
+1. Se publica Poisson puro con λ0 de Dixon-Coles internacional: xG, tabla de marcador y rojas
+   quedan implementados en `motor/enVivo.js` pero apagados en `public/data/envivo.json`
+   (`usarXg: false`, multiplicadores en 1). Ninguno mejoró en entrenamiento con IC95 < 0
+   (rojas, el más cercano: −0.00092 [−0.00276, +0.00004]).
+2. Aceptación de la Fase 6 en la prueba: el RPS baja de 0.2099 (t = 0) a 0.0516 (t = 90) y no
+   sube en ningún tramo.
+3. Frente a lo publicado antes (prior constante, β0 = 2.5, xG y rojas activos): Δ medio t = 15…90
+   −0.0031 [−0.0146, +0.0089]; t = 0 −0.0185 [−0.0469, +0.0103]. Mejor en promedio, sin IC < 0:
+   no se declara mejora. El cambio de prior no es un componente: en producción λ0 siempre sale del
+   modelo pre-partido, así que la calibración con prior constante no correspondía a su uso real.
+4. Con todo activado (rejilla sin la regla) la prueba da −0.0016 [−0.0037, +0.0003] frente a lo
+   publicado: mismo signo que en entrenamiento y sin significancia. Se reevalúa con más partidos.
+5. El prior hereda el sesgo de goles de los Mundiales (λ medio −10 %); con tan pocos partidos no
+   se corrige aquí (queda en `docs/PENDIENTES.md` junto con la prueba en una jornada real con el proxy).
