@@ -81,3 +81,16 @@ hace falta una cuenta y las keys, que nunca pasan por git ni por el navegador.
   `Origin: https://hideki-ft.github.io`. Si se ve abuso (`limite_restante` cae sin usuarios), hay
   dos salidas: una regla de Rate Limiting de Cloudflare sobre `/partido` (TODO(verificar) si el
   plan gratis la incluye) o limitar los ids a los partidos del día.
+
+## Prueba en una jornada real del modo en vivo — TODO(pendiente-hideki)
+Con el proxy desplegado y la key gratis de API-Football, en un partido real (próxima jornada de la
+UCL; enero de 2027 en adelante):
+- Latencia: anotar cada ~5 min la hora real, `fixture.minuto` del proxy y el último evento
+  (gol/roja) que trae; estimar cuántos segundos tarda API-Football en reflejar un gol.
+- Ver si `estadisticas.xg` (`expected_goals`) se llena EN VIVO o solo al final. Si se llena en vivo,
+  comparar contra el xG sintético (`estadoDesdeProxy(datos, pesos, { usarXgApi: true })` en
+  `motor/enVivo.js`); el modelo usa el sintético por defecto.
+- Confirmar que "Shots on Goal" e "Shots insidebox" se actualizan durante el partido y no solo al
+  final (sin ellos el xG sintético queda en el término de minutos y el modelo pesa casi solo el prior).
+- Anotar `limite_restante` al principio y al final para medir el consumo real de la cuota.
+- Registrar lo observado en `docs/experimentos.md` (sección Fase 6).
