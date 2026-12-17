@@ -163,22 +163,34 @@ TODO: se completa al cerrar la Fase 8.
 
 ## 7. Pendientes manuales y cómo correr todo
 
-`docs/PENDIENTES.md` tiene el detalle. Lo que necesita a Hideki:
+`docs/PENDIENTES.md` tiene el detalle y los pasos. Lo que necesita a Hideki:
 
-1. Fusionar `claude/jolly-lamport-oy9xt3` en `main` (los dos repos) y activar GitHub Pages.
-2. Secrets de GitHub: `FOOTBALL_DATA_ORG_KEY` (ingesta de la temporada en curso), `ODDS_API_KEY` y
-   `ODDSPAPI_KEY` (cuotas actuales para la Champions).
-3. Cloudflare: cuenta, `wrangler deploy` del proxy en vivo y el secret `API_FOOTBALL_KEY`; luego
-   probarlo en una jornada real (latencia, si llega el xG en vivo, que la key no se vea en DevTools).
-4. Mapear los ids de API-Football de los partidos de la Champions para el modo en vivo.
-5. Después del sorteo de octavos (febrero de 2027), cargar el cuadro real en el calendario.
-6. `TODO(verificar)`: reglamentos UEFA (Art. 18 y 19) y FIFA (cuadro del Mundial 2026, anexo de 495
-   combinaciones de terceros, desempates), trigramas FIFA, categorías de K del Elo de selecciones y
-   cotejo con eloratings.net, formato de OddsPapi.
-7. Problemas de modelo abiertos: sesgo de goles en Mundiales y δ por confederación; reevaluar xG,
-   marcador y rojas del modo en vivo con más partidos.
+1. Fusionar `claude/jolly-lamport-oy9xt3` en `main` (en los dos repos), activar GitHub Pages desde
+   `main` / raíz y dar permiso de escritura al workflow (Settings → Actions → General → "Read and
+   write"): el `schedule` de `actualizar.yml` solo corre en la rama por defecto.
+2. Secrets de GitHub: `FOOTBALL_DATA_ORG_KEY` (obligatorio: sin él la ingesta de la Champions en
+   curso falla con 403), `ODDS_API_KEY` y `ODDSPAPI_KEY` (opcionales: cuotas; sin ellos el modelo
+   corre sin mezcla con el mercado). Las dos APIs de cuotas llevan la key en la URL, así que no
+   pueden correr en la nube de Claude: se prueban en local o en Actions.
+3. Modo en vivo: cuenta de Cloudflare, `wrangler deploy` del proxy (`proxy/`) con los Workers
+   Secrets `API_FOOTBALL_KEY` y `ODDS_API_KEY`, poner la URL en `web/config.js` (`PROXY_URL`) y
+   probarlo en una jornada real (la próxima es el 19 de enero de 2027): latencia, si el xG llega en
+   vivo y que la key no aparezca en DevTools. El id del partido de API-Football se escribe a mano.
+4. Datos a mano: coeficientes UEFA 2026 (`data/ref/coef_uefa_2026.csv`, criterio 10 de desempate;
+   mientras falte se sortea) y el logo de StatsBomb para la atribución (`public/img/statsbomb.png`).
+5. `TODO(verificar)`: términos de uso de football-data.org, The Odds API, OddsPapi y API-Football;
+   formato de OddsPapi; reglamentos UEFA (Art. 18 y 19 de 2026-27) y FIFA (cuadro del Mundial 2026,
+   anexo de terceros, desempates); trigramas FIFA; categorías de K del Elo de selecciones y cotejo
+   con eloratings.net.
+6. Problemas de modelo abiertos (no se corrigen con datos ya usados para validar): sesgo de goles
+   en los Mundiales y δ por confederación; reevaluar xG, marcador y rojas del modo en vivo con más
+   partidos.
+7. Opcional, tras el sorteo de octavos: cargar `calendario.cuadro` (los 8 cabezas de serie en orden
+   de cuadro, `docs/esquemas.md`). Sin eso el motor respeta los cruces que ya traiga el calendario y
+   sortea las mitades de forma compatible.
 
-Tres comandos (desde la raíz; Python ≥ 3.11 y Node ≥ 22):
+Tres comandos (desde la raíz; Python ≥ 3.11 y Node ≥ 22; el segundo necesita
+`FOOTBALL_DATA_ORG_KEY` en `.env`, copiando `.env.example`):
 
 ```bash
 cd pipeline && python3 -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"
@@ -192,13 +204,19 @@ python -m simchamp.actualizar --n-torneos 10000 --semilla 2026
 cd .. && python3 -m http.server 8000
 ```
 
+1. Instala el pipeline. 2. Corre todo lo que hace `actualizar.yml` cada 6 horas: ingesta → Elo →
+calendario → Dixon-Coles (+ mercado) → simulación con Node → `public/data/*.json`. 3. Sirve la web
+en <http://localhost:8000>.
+
 ## 8. Dónde ver las dos webs
 
 - Simulador: <https://hideki-ft.github.io/Simulador_Champions/> una vez fusionado en `main` y con
   Pages activado (Settings → Pages → Deploy from a branch → `main` / raíz). Mientras tanto:
   `python3 -m http.server 8000` en la raíz y abrir <http://localhost:8000>.
-- Mundial Fighter: <https://hideki-ft.github.io/mundial-fighter/> (Pages ya configurado desde `main`);
-  la versión con las dos competiciones y los dos modos se publica al fusionar la rama de la Fase 8.
+- Mundial Fighter: <https://hideki-ft.github.io/mundial-fighter/> (el README de `main` ya enlaza ahí;
+  desde la sesión no se puede comprobar que Pages esté activo: ni la API de Pages ni `github.io` están
+  permitidos). La versión con las dos competiciones y los dos modos se publica al fusionar la rama
+  de la Fase 8 en `main`.
 
 ## 9. Auditoría del verificador independiente
 
