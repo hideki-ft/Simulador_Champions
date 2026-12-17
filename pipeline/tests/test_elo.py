@@ -117,3 +117,40 @@ def test_ligas_de_anio_calendario_no_disparan_regresiones_extra():
     reg = hist[hist.competicion == "REGRESION"]
     assert reg["fecha"].nunique() == 1
     assert reg["fecha"].iloc[0] == pd.Timestamp("2017-08-11")
+
+
+def test_plantilla_sin_equipos_de_playoff_no_mira_hacia_adelante():
+    """Caso de la auditoría (FIN 2021): D desciende en 2020, en 2021 sube E y D vuelve a aparecer
+    solo en el playoff de promoción de noviembre. El Elo inicial de E (abril de 2021) debe ser el
+    mismo con la historia completa que con los datos anteriores al playoff."""
+    f = []
+    equipos20 = ["A", "B", "C", "D"]
+    dias = pd.date_range("2020-04-01", periods=24, freq="7D")
+    k = 0
+    for _ in range(4):  # 4 vueltas todos contra todos en 2020 (12 partidos por equipo, como una liga real)
+        for i, l in enumerate(equipos20):
+            for v in equipos20[i + 1:]:
+                f.append((dias[k], "2020", "FIN", l, v, 2 if l == "A" else 0, 1, False)); k += 1
+    equipos21 = ["A", "B", "C", "E"]
+    dias = pd.date_range("2021-04-03", periods=24, freq="7D")
+    k = 0
+    for _ in range(4):
+        for i, l in enumerate(equipos21):
+            for v in equipos21[i + 1:]:
+                f.append((dias[k], "2021", "FIN", l, v, 1, 1, False)); k += 1
+    f += [("2021-11-03", "2021", "FIN", "D", "C", 1, 0, False),   # playoff de promoción
+          ("2021-11-07", "2021", "FIN", "C", "D", 0, 2, False)]
+    df = _partidos(f)
+    p = ParamsElo(min_partidos_intl=0)
+    completo, _ = calcular(df, p=p)
+    truncado, _ = calcular(df[df["fecha"] < pd.Timestamp("2021-11-01")], p=p)
+    pre_e = completo[completo.equipo == "E"]["elo_pre"].iloc[0]
+    assert pre_e == pytest.approx(truncado[truncado.equipo == "E"]["elo_pre"].iloc[0])
+    # y es el Elo que tenía el descendido D ese día, no el inicial de 1500
+    debut_e = completo[completo.equipo == "E"]["fecha"].iloc[0]
+    assert pre_e == pytest.approx(elo_en(completo, debut_e)["D"])
+    assert pre_e != pytest.approx(p.r_inicial)
+    # Truncamiento general: el Elo al 1-nov-2021 no cambia por agregar partidos posteriores.
+    a, b = elo_en(completo, "2021-11-01"), elo_en(truncado, "2021-11-01")
+    assert a.keys() == b.keys() and all(a[e] == pytest.approx(b[e]) for e in a)
+

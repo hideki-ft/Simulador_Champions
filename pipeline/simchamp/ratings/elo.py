@@ -122,15 +122,27 @@ def calcular(partidos: pd.DataFrame, liga_equipo: dict[str, str] | None = None,
     return hist, est
 
 
+# Un equipo es de la plantilla de (liga, temporada) si jugó al menos esta fracción de los partidos
+# del que más jugó. Separa a los de la liga regular (≥ 84 % del máximo en los datos) de los de
+# segunda división que solo aparecen en el playoff de promoción de fin de temporada (2 a 4
+# partidos, ≤ 21 % del máximo). Relativo y no absoluto para que sirva con la temporada en curso.
+FRACCION_PLANTILLA = 0.25
+
+
 def _plantillas(df: pd.DataFrame) -> dict[tuple[str, str], set[str]]:
-    """Equipos de cada (liga, temporada) según los partidos domésticos.
+    """Equipos de cada (liga, temporada) según los partidos domésticos de la liga regular.
 
     Es información pública al inicio de la temporada (el fixture), no un resultado: no fuga.
+    Los que solo juegan el playoff de promoción quedan fuera: ese playoff se juega al FINAL de la
+    temporada, así que contarlos haría que un descendido que vuelve a jugar ese playoff no cuente
+    como descendido para el Elo inicial del recién llegado (fuga hacia adelante; auditoría
+    2026-12-17). Test: test_plantilla_sin_equipos_de_playoff_no_mira_hacia_adelante.
     """
     dom = df[~df["competicion"].isin(UEFA)]
     out: dict[tuple[str, str], set[str]] = {}
     for (liga, temp), g in dom.groupby(["competicion", "temporada"]):
-        out[(liga, temp)] = set(g["local_id"]) | set(g["visita_id"])
+        n = pd.concat([g["local_id"], g["visita_id"]]).value_counts()
+        out[(liga, temp)] = set(n.index[n >= FRACCION_PLANTILLA * n.max()])
     return out
 
 

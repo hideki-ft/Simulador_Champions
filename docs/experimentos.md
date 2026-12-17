@@ -658,3 +658,15 @@ entrenamiento. Comando del Δ contra lo publicado antes:
    publicado: mismo signo que en entrenamiento y sin significancia. Se reevalúa con más partidos.
 5. El prior hereda el sesgo de goles de los Mundiales (λ medio −10 %); con tan pocos partidos no
    se corrige aquí (queda en `docs/PENDIENTES.md` junto con la prueba en una jornada real con el proxy).
+
+## Auditoría independiente — correcciones (2026-12-17)
+
+Un subagente verificador que no vio el código mientras se escribía auditó (a) fuga de información,
+(b) uso del holdout, (c) reproducibilidad, (d) keys y crudos en git, (e) fórmulas vs MODELO.md y
+(f) Mundial Fighter. Sin hallazgos críticos. Lo que cambió números, en orden:
+
+1. **Elo: plantillas sin equipos de playoff** (hallazgo (a)1, `docs/decisiones.md`). Cambia el Elo
+   de 222 equipos (casi todos ±0.1–0.2). Los params de UCL (actual y backtest) solo cambian en el
+   campo `elo`; `probabilidades_ucl.json` re-simulado sale idéntico. Reproducibilidad del ajuste:
+   con BLAS fijo en 2 hilos, `python -m simchamp.exportar.params --corte 2026-12-17` reproduce bit a
+   bit c, h, a, d y cov.L publicados (antes, en una máquina de 4 núcleos, difería hasta 2.8e-5).

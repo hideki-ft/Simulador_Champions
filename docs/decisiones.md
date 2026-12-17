@@ -371,3 +371,29 @@ MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la p
   a `main` publica en GitHub Pages, y eso lo decide el equipo.
 - **Alternativa descartada**: fusionar o abrir el PR desde la sesión (no autorizado; el paso queda
   en `docs/PENDIENTES.md`).
+
+## 2026-12-17 — Auditoría: plantillas del Elo sin equipos de playoff y BLAS con 2 hilos fijos
+- **Decisión 1**: la "plantilla" de cada (liga, temporada), que el Elo usa para dar a un ascendido
+  la media de los descendidos (MODELO §2), se arma solo con los equipos que juegan al menos el 25 %
+  de los partidos del que más juega (`FRACCION_PLANTILLA` en `ratings/elo.py`). Antes entraba todo
+  equipo que apareciera en la competición, incluidos los que solo juegan el playoff de promoción al
+  final de la temporada: al arrancar la temporada se usaba un dato del futuro (fuga leve, hallazgo
+  (a)1 del verificador). Test: `test_plantilla_sin_equipos_de_playoff_no_mira_hacia_adelante`.
+- **Por qué el 25 %**: en las 15 ligas los equipos de la liga regular juegan ≥ 84 % de los partidos
+  del máximo y los de playoff ≤ 21 % (2 a 4 partidos). Un umbral relativo funciona también con la
+  temporada en curso (RUS 2026-27 lleva 2 partidos por equipo y entran todos).
+- **Efecto**: 222 de 385 equipos cambian su Elo al corte; casi todo ±0.1–0.2, los rusos −8 (venían
+  de un ascendido mal anclado), LASK +3.3. Chequeo de truncamiento sobre datos reales en 8 fechas:
+  el Elo calculado con la historia completa y con la historia cortada en la fecha coinciden en todos
+  los equipos, salvo 2 en GRE el 2021-09-13 (Ionikos y AEK), porque el fixture completo de la
+  temporada se conoce al inicio: no es fuga. Con γ = 0, K_sim = 0 y penales 50/50 el Elo no entra en
+  la simulación: `probabilidades_ucl.json` re-simulado con el Elo nuevo sale idéntico (solo cambia
+  la marca de tiempo, por eso no se reescribe).
+- **Decisión 2**: `simchamp/__init__.py` fija `OPENBLAS_NUM_THREADS = OMP_NUM_THREADS = 2` (con
+  `setdefault`, se puede sobreescribir). OpenBLAS reparte las sumas entre hilos y el orden cambia el
+  redondeo; L-BFGS-B (gtol 1e-7) se detiene en puntos que difieren hasta 2.8e-5 en a, d entre 2 y 4
+  hilos (medido: con 1, 2, 3 y 4 hilos salen cuatro ajustes distintos, y cada uno es idéntico bit a
+  bit al repetirlo). Los params publicados se generaron con 2 hilos: con el valor fijo se reproducen
+  bit a bit (c, h, a, d y cov.L idénticos; solo cambia el campo `elo`). Hallazgo (c)1 del verificador.
+- **Alternativa descartada**: 1 hilo (también determinista, pero no reproduce lo ya publicado) y
+  `threadpoolctl` (dependencia nueva para lo mismo).
