@@ -104,6 +104,9 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-17 | dixon_coles__neutral=True | tuning | 10295 | 0.2058 | [0.2034, 0.2084] | 0.9992 | 0.5959 | ligas_con_cuota; ΔRPS vs mercado +0.0088 [+0.0074, +0.0102]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true` |
 | 2026-12-17 | dixon_coles__neutral=True+mkt__w=1.00 | tuning | 10295 | 0.1972 | [0.1946, 0.1999] | 0.9724 | 0.5780 | ligas_con_cuota; ΔRPS vs mercado +0.0002 [+0.0001, +0.0003]; commit f89c017+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split tuning --rejilla` |
 | 2026-12-17 | dixon_coles__neutral=True+pool__w=1.00 | tuning | 10295 | 0.1971 | [0.1944, 0.1997] | 0.9702 | 0.5769 | ligas_con_cuota; ΔRPS vs mercado -0.0000 [-0.0000, +0.0000]; commit f89c017+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split tuning --rejilla` |
+| 2026-12-17 | dixon_coles__neutral=True | holdout | 753 | 0.1931 | [0.1832, 0.2035] | 0.9120 | 0.5352 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0000 [-0.0004, +0.0003]; commit b117e82; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split holdout --param neutral=true --confirmar-holdout --nota cierre Fase 3 (modelo final elegido en tuning)` |
+| 2026-12-17 | dixon_coles__neutral=True+mkt__w=1.00 | holdout | 753 | 0.1931 | [0.1832, 0.2035] | 0.9120 | 0.5352 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0000 [-0.0004, +0.0003]; commit b117e82+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split holdout --w 1.0 --confirmar-holdout --nota cierre Fase 3 (w elegido en tuning)` |
+| 2026-12-17 | dixon_coles__neutral=True+pool__w=1.00 | holdout | 753 | 0.1931 | [0.1832, 0.2035] | 0.9120 | 0.5352 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0000 [-0.0004, +0.0003]; commit b117e82+cambios; `python -m simchamp.modelos.mercado --base dixon_coles__neutral=True --split holdout --w 1.0 --confirmar-holdout --nota cierre Fase 3 (w elegido en tuning)` |
 
 ---
 
@@ -247,3 +250,33 @@ entero bajo 0.
   mercado no tenga). Skill frente al mercado: modelo − mercado = +0.0088 [+0.0074, +0.0102]
   (el modelo es peor). En UCL no hay cuotas históricas: w solo actúa en los partidos con
   cuotas actuales (`lambdas_mercado` de params_ucl.json), hoy ninguno (falta la key, PENDIENTES).
+
+### Cierre Fase 3 — holdout UCL 2021-22 → 2025-26 (una sola corrida, 2026-12-17)
+
+Modelo final `dixon_coles__neutral=True` (elegido solo en tuning) y mezcla con w = 1.00 fijo:
+
+| subconjunto | modelo | n | RPS [IC95] | log-loss | Brier | ΔRPS [IC95 pareado], p DM |
+|---|---|---|---|---|---|---|
+| UCL | A: Maher | 753 | 0.1931 [0.1831, 0.2036] | 0.9121 | 0.5352 | — |
+| UCL | DC final | 753 | 0.1931 [0.1832, 0.2035] | 0.9120 | 0.5352 | vs A −0.0000 [−0.0004, +0.0003], p 0.85 |
+| UCL | B: motor v1 | 753 | 0.2393 [0.2245, 0.2553] | 1.0669 | 0.6321 | DC vs B −0.0462 [−0.0627, −0.0299] |
+| UCL | B calibrado (media_xg 0.4) | 753 | 0.2276 [0.2177, 0.2381] | 1.0612 | 0.6319 | DC vs B cal. −0.0346 [−0.0470, −0.0222], p 4e−8 |
+| ligas con cuota | DC final | 11652 | 0.2063 [0.2040, 0.2086] | 1.0080 | 0.6025 | vs mercado +0.0094 [+0.0081, +0.0107] |
+| ligas con cuota | mercado | 11652 | 0.1968 [0.1944, 0.1992] | 0.9767 | 0.5818 | — |
+| ligas con cuota | DC + mercado log-λ w 1.00 | 11652 | 0.1970 [0.1947, 0.1994] | 0.9786 | 0.5828 | vs A −0.0093 [−0.0106, −0.0079] |
+
+Criterio de aceptación de la Fase 3 (PLAN): **NO se cumple**. El DC final le gana a B con IC que no
+se solapan, pero frente a A (Maher) la diferencia es nula (ΔRPS −0.0000 [−0.0004, +0.0003],
+p = 0.85): la sede neutral, lo único que entró, solo cambia las 5 finales del holdout.
+Calibración (figura `docs/figuras/fase3_calibracion_ucl_holdout.png`): el modelo subestima la
+victoria local en UCL, 0.489 observada contra 0.453 pronosticada (obs − pred +0.036
+[+0.005, +0.067], bootstrap), y sobrestima el empate (0.185 contra 0.212, −0.027 [−0.055, +0.001]);
+la visita está bien (0.327 contra 0.335). Skill frente al mercado en ligas: negativo
+(+0.0094 de RPS, el mercado es mejor); por eso w = 1.
+
+Resumen en 5 líneas:
+1. Ablación en tuning: solo entró la sede neutral (−0.0009 [−0.0018, −0.0001] sobre Maher en UCL).
+2. Decaimiento, ridge, ρ, δ de liga y ΔElo no tuvieron IC pareado entero < 0 en UCL (δ + ridge rozó: −0.0016 [−0.0039, +0.0004]).
+3. En ligas sí ayudan ΔElo (−0.0009) y δ + ridge + ΔElo (−0.0026), pero la regla se aplica en UCL.
+4. Holdout UCL: DC final 0.1931 = Maher 0.1931; ambos muy por debajo de v1 (0.2393) y v1 calibrado (0.2276).
+5. El mercado domina en ligas (0.1968 contra 0.2063): w = 1; la victoria local en UCL queda subestimada ~3.6 pp.
