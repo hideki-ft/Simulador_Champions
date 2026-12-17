@@ -86,7 +86,9 @@ deliberada, para que el Elo use la misma convención que el modelo de goles.)
 - **Como "Elo puro"** (goles esperados que dependen solo de la diferencia de Elo): es peor que el
   Dixon-Coles en los Mundiales 2018-2026 (RPS 0.1932 contra 0.1840).
 - **Se exporta igual** en `params_ucl.json` y `params_mundial.json` (campo `elo` de cada equipo, al
-  corte): lo usan el simulador (penales, MODELO §7) y la web.
+  corte): la web lo muestra, y el simulador lo tiene disponible para dos cosas que hoy están
+  apagadas: la racha dentro del torneo (K_sim, `docs/explicaciones/racha.md`; con γ = 0 no mueve λ)
+  y los penales con `modo: "elo"`. Los params publicados usan `modo: "50_50"` (MODELO §7.4).
 - **Tests de propiedades** (`tests/test_elo_selecciones.py`): suma cero por partido; el HFA no actúa
   en sede neutral; G y K según la tabla; penales y prórroga cuentan como empate; el rating previo a un
   partido no cambia si se alteran resultados posteriores.
