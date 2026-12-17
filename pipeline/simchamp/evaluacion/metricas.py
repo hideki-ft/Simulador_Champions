@@ -109,8 +109,10 @@ def calibracion(p, o, n_bins: int = 10) -> pd.DataFrame:
 
 
 def resumen(p, o, **kw) -> dict:
-    """n, RPS medio con IC95, log-loss y Brier medios."""
+    """n y, para RPS, log-loss y Brier, la media con su IC95 bootstrap (remuestreo por partido)."""
     r = rps(p, o)
     media, lo, hi = bootstrap_ic(r, **kw)
-    return dict(n=len(r), rps=media, rps_lo=lo, rps_hi=hi,
-                log_loss=float(log_loss(p, o).mean()), brier=float(brier(p, o).mean()))
+    ll, ll_lo, ll_hi = bootstrap_ic(log_loss(p, o), **kw)
+    br, br_lo, br_hi = bootstrap_ic(brier(p, o), **kw)
+    return dict(n=len(r), rps=media, rps_lo=lo, rps_hi=hi, log_loss=ll, log_loss_lo=ll_lo,
+                log_loss_hi=ll_hi, brier=br, brier_lo=br_lo, brier_hi=br_hi)

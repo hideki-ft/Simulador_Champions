@@ -71,9 +71,10 @@ def comparar(preds: dict[str, pd.DataFrame], sub: str, referencia: str,
         p, o = d[["p_l", "p_e", "p_v"]].to_numpy(), d["resultado"].to_numpy()
         r = metricas.rps(p, o)
         media, lo, hi = metricas.bootstrap_ic(r)
+        ll, ll_lo, ll_hi = metricas.bootstrap_ic(metricas.log_loss(p, o))
+        br, br_lo, br_hi = metricas.bootstrap_ic(metricas.brier(p, o))
         fila = dict(subconjunto=sub, modelo=etq, n=len(r), rps=media, rps_lo=lo, rps_hi=hi,
-                    log_loss=float(metricas.log_loss(p, o).mean()),
-                    brier=float(metricas.brier(p, o).mean()),
+                    log_loss=ll, log_loss_lo=ll_lo, log_loss_hi=ll_hi, brier=br, brier_lo=br_lo, brier_hi=br_hi,
                     goles_pred=float((d["lambda_l"] + d["lambda_v"]).mean()),
                     goles_real=float((d["gl90"] + d["gv90"]).mean()))
         if rps_ref is not None and etq != referencia:

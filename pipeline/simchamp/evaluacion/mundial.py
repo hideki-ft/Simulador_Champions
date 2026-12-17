@@ -199,7 +199,9 @@ def metricas_selecciones(modelos=MODELOS_METRICAS) -> dict:
         res = metricas.resumen(r[["p_l", "p_e", "p_v"]].to_numpy(), r["resultado"].to_numpy())
         fila = dict(nombre=nombre, n=int(res["n"]), rps=round(res["rps"], 4),
                     rps_ic=[round(res["rps_lo"], 4), round(res["rps_hi"], 4)],
-                    log_loss=round(res["log_loss"], 4), brier=round(res["brier"], 4),
+                    log_loss=round(res["log_loss"], 4),
+                    log_loss_ic=[round(res["log_loss_lo"], 4), round(res["log_loss_hi"], 4)],
+                    brier=round(res["brier"], 4), brier_ic=[round(res["brier_lo"], 4), round(res["brier_hi"], 4)],
                     delta_rps=None, delta_ic=None, dm_p=None)
         if etq != ref_etq:
             xr = metricas.rps(r[["p_l_ref", "p_e_ref", "p_v_ref"]].to_numpy(), r["resultado"].to_numpy())

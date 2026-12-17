@@ -460,11 +460,12 @@ async function vistaEnVivo(main) {
 function tablaMetricas(bloque) {
   const fmtIc = (x, ic) => `${num(x, 4)} [${num(ic[0], 4)}, ${num(ic[1], 4)}]`;
   return el('div', { class: 'tabla-envoltura' }, el('table', { class: 'datos' },
-    el('thead', {}, el('tr', {}, ['Modelo', 'RPS [IC 95%]', 'Log-loss', 'Brier', `Δ RPS vs ${bloque.referencia_nombre || 'referencia'} [IC 95%]`]
+    el('thead', {}, el('tr', {}, ['Modelo', 'RPS [IC 95%]', 'Log-loss [IC 95%]', 'Brier [IC 95%]', `Δ RPS vs ${bloque.referencia_nombre || 'referencia'} [IC 95%]`]
       .map((t, i) => el('th', { scope: 'col', class: i ? null : 'izq' }, t)))),
     el('tbody', {}, bloque.modelos.map((m) => el('tr', {},
-      el('td', { class: 'izq' }, m.nombre), el('td', {}, fmtIc(m.rps, m.rps_ic)), el('td', {}, num(m.log_loss, 4)),
-      el('td', {}, num(m.brier, 4)), el('td', {}, m.delta_rps == null ? '—' : `${conSigno(m.delta_rps, 4)} [${conSigno(m.delta_ic[0], 4)}, ${conSigno(m.delta_ic[1], 4)}]`))))));
+      el('td', { class: 'izq' }, m.nombre), el('td', {}, fmtIc(m.rps, m.rps_ic)),
+      el('td', {}, m.log_loss_ic ? fmtIc(m.log_loss, m.log_loss_ic) : num(m.log_loss, 4)),
+      el('td', {}, m.brier_ic ? fmtIc(m.brier, m.brier_ic) : num(m.brier, 4)), el('td', {}, m.delta_rps == null ? '—' : `${conSigno(m.delta_rps, 4)} [${conSigno(m.delta_ic[0], 4)}, ${conSigno(m.delta_ic[1], 4)}]`))))));
 }
 
 function vistaMetodologia(main) {

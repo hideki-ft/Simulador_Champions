@@ -43,7 +43,10 @@ def bloque(preds: dict[str, pd.DataFrame], sub: str, referencia: str | None,
     for _, f in t.iterrows():
         m = dict(nombre=f["modelo"], rps=round(float(f["rps"]), 6),
                  rps_ic=[round(float(f["rps_lo"]), 6), round(float(f["rps_hi"]), 6)],
-                 log_loss=round(float(f["log_loss"]), 6), brier=round(float(f["brier"]), 6),
+                 log_loss=round(float(f["log_loss"]), 6),
+                 log_loss_ic=[round(float(f["log_loss_lo"]), 6), round(float(f["log_loss_hi"]), 6)],
+                 brier=round(float(f["brier"]), 6),
+                 brier_ic=[round(float(f["brier_lo"]), 6), round(float(f["brier_hi"]), 6)],
                  delta_rps=None, delta_ic=None, dm_p=None)
         if "d_rps" in f and pd.notna(f.get("d_rps")):
             m.update(delta_rps=round(float(f["d_rps"]), 6),
