@@ -176,7 +176,7 @@ export class Modelo {
 /**
  * Matriz fijada para un partido (override de "¿qué pasa si…?" o del modo en vivo): 121
  * probabilidades del marcador a 90' (fila = goles del local). Se valida y se normaliza a 1.
- * Devuelve la CDF (Float64Array) o lanza un error.
+ * Devuelve { F: CDF (Float64Array), matriz: normalizada } o lanza un error.
  */
 export function cdfOverride(m, D2 = 121, idPartido = '') {
   if (!Array.isArray(m) && !(m instanceof Float64Array)) throw new Error(`Motor2: matriz inválida en '${idPartido}'`);
