@@ -675,6 +675,10 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    campo `elo`; `probabilidades_ucl.json` re-simulado sale idéntico. Reproducibilidad del ajuste:
    con BLAS fijo en 2 hilos, `python -m simchamp.exportar.params --corte 2026-12-17` reproduce bit a
    bit c, h, a, d y cov.L publicados (antes, en una máquina de 4 núcleos, difería hasta 2.8e-5).
+   Re-corrida de la ablación de ΔElo en tuning con el Elo corregido (`python -m
+   simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true --param
+   elo=true`, commit 01efd61): UCL 0.1873 [0.1757, 0.1990], ΔRPS −0.0002 [−0.0011, +0.0007], p 0.72;
+   ligas −0.0009 [−0.0011, −0.0007]. Los mismos números que la fila original: ΔElo sigue sin entrar.
 2. **TRPS de UCL 2024-25 con la vuelta por sorteo** (hallazgo (b)4). `scripts/backtest_trps.mjs`
    recibe `--orden-vuelta` y `scripts/regenerar_metricas.sh` pasa `sorteo` en 2024-25: TRPS 0.1048
    [0.0734, 0.1453] → 0.1043 [0.0731, 0.1445]; nulo 0.1368; Δ (nulo − modelo) +0.0325 [−0.0008,
