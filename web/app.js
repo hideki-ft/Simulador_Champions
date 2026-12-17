@@ -475,10 +475,11 @@ function vistaMetodologia(main) {
     el('p', {}, 'El motor v1 era un Poisson log-lineal con cinco estadísticas estimadas a mano y coeficientes fijos, sin validar. El v2 estima la fuerza de cada equipo con datos y solo incorpora un componente si mejora el RPS fuera de muestra con un intervalo de confianza que no se solapa.'),
     el('h2', {}, 'Qué cambió frente al motor v1'),
     el('ul', {},
-      el('li', {}, 'Goles: Dixon-Coles (Poisson con corrección de marcadores bajos) con ataque y defensa por equipo, decaimiento temporal y penalización ridge, ajustado por máxima verosimilitud con datos de ligas y copas europeas (MODELO §3).'),
+      el('li', {}, 'Goles: Poisson con ataque y defensa por equipo (modelo de Maher) y ventaja de local que se anula en sede neutral, ajustado por máxima verosimilitud con los últimos 5 años de partidos de ligas y copas europeas (MODELO §3). Se probaron uno por uno la corrección de marcadores bajos de Dixon-Coles (ρ), el decaimiento temporal, la penalización ridge, la fuerza de liga y la diferencia de Elo: ninguno bajó el RPS en la Champions con un IC entero por debajo de cero, así que quedaron apagados.'),
       el('li', {}, 'Validación walk-forward: cada pronóstico usa solo datos anteriores al partido; métrica principal RPS sobre el resultado a 90\' (MODELO §8). Temporadas 2016-17 a 2020-21 para elegir hiperparámetros y 2021-22 a 2025-26 como prueba final, tocada una sola vez por fase.'),
       el('li', {}, 'Torneo: calendario real de la fase de liga, desempates del Art. 18.01, playoff, cuadro, ida y vuelta, prórroga y penales; 10,000 torneos con incertidumbre en los parámetros (MODELO §7).'),
-      el('li', {}, 'Mercado y racha: se activan solo si ganan en RPS/TRPS con IC sin solape; si no, quedan documentados y apagados.')),
+      el('li', {}, 'Mercado: en las ligas las cuotas de cierre pronostican mejor que el modelo (tabla de abajo), así que, cuando hay cuotas de un partido, se usan. Para la Champions todavía no hay cuotas cargadas.'),
+      el('li', {}, 'Racha dentro del torneo (K_sim): solo actúa a través de la diferencia de Elo; como el modelo final no la usa, queda en 0.')),
     el('h2', {}, 'Resultados fuera de muestra'));
   if (met?.ucl) {
     p.append(el('p', { class: 'sec chico' }, `Partidos UCL ${met.ucl.desde}–${met.ucl.hasta}, n = ${num(met.ucl.n)}. RPS: menor es mejor.`), tablaMetricas(met.ucl));

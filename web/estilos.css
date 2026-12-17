@@ -109,10 +109,11 @@ a.equipo:hover .nom { color: var(--texto); text-decoration: underline; text-deco
 
 /* ── Tabla de probabilidades ────────────────────────────────────────── */
 .tabla-envoltura { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+.tabla-envoltura + h3, .tabla-envoltura + figure { margin-top: 1.75rem; }
 table.datos { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 0.9rem; }
 table.datos th, table.datos td { padding: 0.42rem 0.55rem; text-align: right; white-space: nowrap; }
 table.datos th:first-child, table.datos td:first-child { text-align: right; width: 2.5rem; }
-table.datos .izq { text-align: left; }
+table.datos th.izq, table.datos td.izq { text-align: left; }
 table.datos thead th {
   position: sticky; top: 0; z-index: 2; background: var(--superficie);
   color: var(--texto-2); font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid var(--eje);

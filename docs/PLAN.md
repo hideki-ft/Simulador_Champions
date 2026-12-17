@@ -133,9 +133,13 @@ Estado (2026-12-17): workflow, orquestador (`simchamp.actualizar`), fuentes y ej
 
 ## Fase 7 — Front e integración
 
-- [ ] `index.html` del Simulador Champions (vanilla, estética del equipo): tabla de probabilidades, detalle de partido, modo en vivo y "¿qué pasa si…?" (fijar un resultado y re-simular en el Worker)
-- [ ] Página de metodología: qué cambió frente a v1 y la tabla de RPS
-- [ ] Mundial Fighter: **decisión aparte del equipo**. Motor2 ya es compatible con su API
+- [x] `index.html` del Simulador Champions (vanilla, estética del equipo): tabla de probabilidades, detalle de partido, modo en vivo y "¿qué pasa si…?" (fijar un resultado y re-simular en el Worker)
+- [x] Página de metodología: qué cambió frente a v1 y la tabla de RPS
+- [x] Mundial Fighter: **decisión aparte del equipo**. Motor2 ya es compatible con su API (se hace en la Fase 8)
+
+Estado (2026-12-17): `node scripts/probar_web.mjs` en verde con datos reales (tabla, partidos, detalle,
+"¿qué pasa si…?" con re-simulación en el Worker en ~0.3-0.4 s, en vivo, metodología, fuentes y vista
+móvil, sin errores de consola); capturas en `docs/figuras/web_*.png`.
 
 ---
 
