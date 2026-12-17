@@ -79,6 +79,12 @@ Si los IC se solapan, no se declara mejora.
 | 2026-12-17 | dixon_coles__kappa_a=0.3__kappa_d=0.1 | tuning | 10313 | 0.2055 | [0.2031, 0.2079] | 0.9979 | 0.5953 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0002 [-0.0005, -0.0000]; commit 4a5a4a2+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param kappa_a=0.3 --param kappa_d=0.1` |
 | 2026-12-17 | dixon_coles__kappa_a=0.03__kappa_d=0.1 | tuning | 10313 | 0.2056 | [0.2031, 0.2081] | 0.9982 | 0.5955 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0001 [-0.0004, +0.0001]; commit 4a5a4a2+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param kappa_a=0.03 --param kappa_d=0.1` |
 | 2026-12-17 | dixon_coles__kappa_a=0.1__kappa_d=0.03 | tuning | 10313 | 0.2056 | [0.2031, 0.2080] | 0.9982 | 0.5955 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0001 [-0.0004, +0.0001]; commit 4a5a4a2+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param kappa_a=0.1 --param kappa_d=0.03` |
+| 2026-12-17 | dixon_coles__rho=True | tuning | 619 | 0.1885 | [0.1769, 0.2003] | 0.9243 | 0.5460 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0001 [-0.0001, +0.0003]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true` |
+| 2026-12-17 | dixon_coles__neutral=True | tuning | 619 | 0.1875 | [0.1760, 0.1992] | 0.9218 | 0.5440 | UCL; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0009 [-0.0018, -0.0001]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true` |
+| 2026-12-17 | dixon_coles__rho=True | tuning | 10313 | 0.2057 | [0.2032, 0.2082] | 0.9989 | 0.5957 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 -0.0000 [-0.0001, +0.0000]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true` |
+| 2026-12-17 | dixon_coles__neutral=True | tuning | 10313 | 0.2057 | [0.2032, 0.2082] | 0.9989 | 0.5957 | ligas; ΔRPS vs maher__min_partidos=5__ventana_dias=1825 +0.0000 [+0.0000, +0.0000]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param neutral=true` |
+| 2026-12-17 | dixon_coles__neutral=True__rho=True | tuning | 619 | 0.1876 | [0.1761, 0.1993] | 0.9220 | 0.5444 | UCL; ΔRPS vs dixon_coles__rho=True -0.0009 [-0.0018, -0.0001]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true --param neutral=true` |
+| 2026-12-17 | dixon_coles__neutral=True__rho=True | tuning | 10313 | 0.2057 | [0.2032, 0.2082] | 0.9989 | 0.5957 | ligas; ΔRPS vs dixon_coles__rho=True +0.0000 [+0.0000, +0.0000]; commit f42c363+cambios; `python -m simchamp.evaluacion.walk_forward --modelo dixon_coles --split tuning --param rho=true --param neutral=true` |
 
 ---
 
@@ -183,3 +189,9 @@ entero bajo 0.
   entra. El mejor es κ = 0.1 (0.1876; ΔRPS −0.0008 [−0.0023, +0.0004], DM p = 0.26); κ ≥ 3 empeora
   claro (κ = 10: +0.0152 [+0.0079, +0.0222]). Sin fuerza de liga, el ridge encoge a todos hacia la
   media GLOBAL de 21 ligas, mal centro para cruces entre ligas; por eso solo sirve muy suave.
+- **Paso 4 — τ/ρ sobre Maher**: NO entra. ΔRPS +0.0001 [−0.0001, +0.0003] (ρ̂ ≈ −0.04: solo mueve
+  un poco el empate de los marcadores bajos; en el RPS no se nota).
+- **Paso 5 — sede neutral sobre Maher**: ENTRA. ΔRPS −0.0009 [−0.0018, −0.0001], DM p = 0.031
+  (0.1875). La ganancia viene de las finales y de los partidos de Lisboa 2019-20, donde ya no se
+  suma localía. Control: neutral + ρ contra ρ da −0.0009 [−0.0018, −0.0001]. Modelo aceptado:
+  `dixon_coles__neutral=True`.
