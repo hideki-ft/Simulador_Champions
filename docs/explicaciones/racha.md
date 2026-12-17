@@ -81,7 +81,9 @@ Elo congelados al 16 de diciembre de 2026: Sporting 1674.4, Barcelona 1854.8.
 4. Efecto en la jornada 8 de esa misma simulación, **Barcelona – Como** (Como: 1684.1):
    antes ΔE = (1854.8 − 1684.1)/100 = 1.707. Con K_sim = K, ΔE = 1.476 (u = −0.231). El λ de
    Barcelona se multiplica por exp(−0.231·γ) y el de Como por exp(+0.231·γ).
-   <!-- completar con el γ del modelo final: exp(−0.231·γ) = … -->
+   Con el modelo final, γ = 0 (la diferencia de Elo no pasó la ablación), así que
+   exp(−0.231·0) = 1: los λ de Barcelona y Como no cambian. Si γ fuera, por ejemplo, 0.10, el λ de
+   Barcelona bajaría un 2.3% (exp(−0.0231) = 0.977) y el de Como subiría un 2.3%.
 
 En las otras simulaciones, donde Barcelona gana en Lisboa, pasa lo contrario. En promedio,
 la racha casi no mueve las probabilidades de cada partido; lo que cambia es la **dispersión**:
@@ -108,4 +110,19 @@ El protocolo se fijó antes de mirar resultados (`docs/decisiones.md`, 2026-12-1
 
 ## 5. Resultado
 
-<!-- completar con la tabla de TRPS por K_sim y la decisión -->
+Corrida del 17 de diciembre de 2026 (`docs/experimentos.md`, sección "Mundiales y protocolo de
+K_sim"):
+
+| Torneo | K_sim = 0 | K_sim = K/2 = 30 | K_sim = K = 60 |
+|---|---|---|---|
+| Mundial 2018 | 0.0974 | 0.0974 | 0.0974 |
+| Mundial 2022 | 0.1073 | 0.1073 | 0.1073 |
+
+Los tres valores son idénticos, número por número, y no por casualidad: el modelo final de
+selecciones (y también el de clubes) tiene γ = 0, porque la diferencia de Elo no mejoró el RPS con
+un IC entero por debajo de cero en la ablación. Con γ = 0 el Elo se mueve dentro de la simulación,
+pero ningún λ depende de él, así que los partidos se juegan igual. El Δ pareado es exactamente 0,
+su IC no queda por debajo de 0 y la regla dice que **K_sim queda en 0**.
+
+La racha queda implementada en Motor2 (`kSim` en `torneoUCL` y `torneoMundial`) y apagada. Si en
+el futuro un modelo con γ > 0 pasa la ablación, el mismo protocolo decide si se enciende.
