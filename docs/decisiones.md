@@ -87,3 +87,12 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   analítico; los bloques sin ridge se identifican con Σ = 0 (Σ̂ = Z (ZᵀHZ)⁻¹ Zᵀ).
 - **Por qué**: son las elecciones mínimas que dejan el modelo bien definido sin agregar supuestos.
 - **Alternativa descartada**: cotas fijas para ρ (p. ej. ±0.3): no garantizan τ > 0 con λ grandes.
+
+## 2026-12-17 — Tolerancia de la paridad con penaltyblog
+- **Decisión**: el test compara (1) la función objetivo: la pérdida de `DixonColesGoalModel` y nuestra
+  −ℓ difieren en una constante (Σ φ log x!y!) a 1e-8 en varios θ; y (2) el óptimo: nuestro θ̂ tiene una
+  pérdida de penaltyblog ≤ la de su propio óptimo, parámetros a 0.02 y 1X2 a 0.005.
+- **Por qué**: penaltyblog usa SLSQP con la restricción Σ attack = n; con ftol = 1e-8 se detiene a
+  ~0.03 de log-verosimilitud del óptimo (medido) y con ftol ≤ 1e-10 agota las iteraciones. Una
+  tolerancia más estricta en los parámetros mediría su optimizador, no el modelo.
+- **Alternativa descartada**: exigir parámetros a 1e-4 (falla por el criterio de parada de SLSQP).
