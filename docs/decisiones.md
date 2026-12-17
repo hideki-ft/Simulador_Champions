@@ -135,3 +135,18 @@ Mundiales.
 **Alternativa descartada**: solo openfootball (no tiene eliminatorias ni amistosos, imposible
 estimar fuerzas); eloratings.net como fuente de partidos (no tiene licencia de reutilización:
 solo se cita para validar, MODELO §9).
+
+## 2026-12-17 — Elo de selecciones: historia completa, 1500 inicial y marcador a 90'
+
+**Decisión**: el Elo de selecciones (`ratings/elo_selecciones.py`) recorre los 50 093 partidos de
+martj42 desde 1872, con todas las selecciones en 1500 en su primer partido, y usa el marcador a
+90' para S y para G, como dice MODELO §2 (una serie a penales o ganada en la prórroga es empate).
+Los partidos con 90' no fiable (penales sin goleadores) entran igual: terminaron empatados a los
+90', así que S = ½ y G = 1 son exactos salvo en una vuelta de eliminatoria a doble partido.
+
+**Por qué**: con K de 20 a 60, una selección necesita decenas de partidos para separarse de 1500;
+arrancar en 1872 deja un siglo de margen antes de cualquier torneo que evaluamos. El marcador a
+90' es una regla explícita de MODELO §2 y es la misma convención del modelo de goles (regla 9).
+
+**Alternativa descartada**: replicar exactamente eloratings.net contando la prórroga (contradice
+MODELO §2) o arrancar en 1990 (los grandes llegarían subvaluados a 2018).
