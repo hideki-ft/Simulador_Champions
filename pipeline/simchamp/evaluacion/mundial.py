@@ -18,6 +18,7 @@ Uso:
     python -m simchamp.evaluacion.mundial --reporte --conjunto tuning --referencia <etq> --modelos <etq> ...
     python -m simchamp.evaluacion.mundial --conjunto mundial2026 --stats-v1 <selecciones_mundial2026.json>
     python -m simchamp.evaluacion.mundial --metricas      # public/data/backtest/metricas_selecciones.json
+    python -m simchamp.evaluacion.mundial --prior-envivo  # data/interim/prior_envivo.parquet (MODELO §6)
 """
 
 from __future__ import annotations
@@ -221,6 +222,46 @@ def metricas_selecciones(modelos=MODELOS_METRICAS) -> dict:
     }
 
 
+# ---------------------------------------------------------------- prior pre-partido del modo en vivo
+
+FINAL_INT = dict(neutral=True, rho=True)  # dc_int__neutral=True__rho=True (Fase 3b)
+
+
+def prior_envivo(sb: pd.DataFrame, params: dict = FINAL_INT, partidos: pd.DataFrame | None = None,
+                 ctx: Contexto | None = None) -> pd.DataFrame:
+    """λ pre-partido del modelo final de selecciones para los partidos de StatsBomb (prior de MODELO §6).
+
+    Cada partido se pronostica con un ajuste hecho solo con partidos de fecha < día del partido
+    (congelado la víspera). Localía: la sede y el anfitrión salen de martj42 (neutral = False solo si
+    el local juega en su país); si el anfitrión figura como visita en StatsBomb, se calcula con él de
+    local y se devuelve en el orden de StatsBomb. sb: match_id, fecha, codigo_local, codigo_visita.
+    """
+    partidos = cargar_partidos() if partidos is None else partidos
+    ctx = contexto() if ctx is None else ctx
+    todos = pd.read_parquet(INTERIM / "internacional.parquet")
+    idx: dict = {}
+    for f, l, v, n in zip(todos["fecha"], todos["local_id"], todos["visita_id"], todos["neutral"]):
+        idx.setdefault(frozenset((l, v)), []).append((f, l, bool(n)))
+    m = modelo(params)
+    filas = []
+    for dia, g in sb.sort_values("fecha").groupby("fecha", sort=True):
+        t = pd.Timestamp(dia)
+        p, elo = m.ajustar_params(partidos[partidos["fecha"] < t], t, ctx)
+        for _, x in g.iterrows():
+            l, v = x["codigo_local"], x["codigo_visita"]
+            cand = [(abs((f - t).days), loc, neu) for f, loc, neu in idx.get(frozenset((l, v)), [])]
+            cand = [c for c in cand if c[0] <= 1]
+            if not cand:
+                raise ValueError(f"{x['match_id']} {l}-{v} {t.date()}: no está en internacional.parquet")
+            _, loc, neu = min(cand)
+            girar = (not neu) and loc == v  # el anfitrión es la visita de StatsBomb
+            a, b = (v, l) if girar else (l, v)
+            la, lb = DC.lambdas(p, pd.Series([a]), pd.Series([b]), np.array([float(neu)]), elo, ctx.liga_equipo)
+            la, lb = float(la[0]), float(lb[0])
+            filas.append(dict(match_id=int(x["match_id"]), lambda_l=lb if girar else la, lambda_v=la if girar else lb))
+    return pd.DataFrame(filas)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--conjunto", choices=list(CONJUNTOS), default="mundial2026")
@@ -229,6 +270,8 @@ def main(argv=None) -> None:
     ap.add_argument("--congelado", action="store_true", help="un solo ajuste al kickoff del torneo")
     ap.add_argument("--stats-v1", type=Path, help="selecciones_mundial2026.json de Mundial Fighter (línea base B)")
     ap.add_argument("--metricas", action="store_true", help="escribe public/data/backtest/metricas_selecciones.json")
+    ap.add_argument("--prior-envivo", action="store_true",
+                    help="data/interim/prior_envivo.parquet (λ pre-partido de los partidos de StatsBomb)")
     ap.add_argument("--referencia")
     ap.add_argument("--modelos", nargs="+")
     a = ap.parse_args(argv)
@@ -239,6 +282,13 @@ def main(argv=None) -> None:
         df.to_parquet(ruta(ETQ_V1_MF, a.conjunto), index=False)
         r = resumen(df)
         print(f"→ {ruta(ETQ_V1_MF, a.conjunto).name}: n={r['n']} RPS={r['rps']:.4f} [{r['rps_lo']:.4f}, {r['rps_hi']:.4f}]")
+        return
+    if a.prior_envivo:
+        sb = pd.read_parquet(INTERIM / "statsbomb_partidos.parquet")
+        pr = prior_envivo(sb)
+        pr.to_parquet(INTERIM / "prior_envivo.parquet", index=False)
+        print(f"→ data/interim/prior_envivo.parquet ({len(pr)} partidos; λ medio {pr['lambda_l'].mean():.3f} / "
+              f"{pr['lambda_v'].mean():.3f}; goles reales {sb['gl90'].mean():.3f} / {sb['gv90'].mean():.3f})")
         return
     if a.metricas:
         import json

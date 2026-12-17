@@ -378,3 +378,18 @@ del Mundial: pueden tener información posterior, así que no es una comparació
 queda peor que Maher internacional en los mismos 104 partidos, 0.1649 contra 0.1560). Sin fila de
 mercado: no hay cuotas históricas de Mundiales en las fuentes con licencia. Ningún IC pareado queda
 entero bajo 0: el Dixon-Coles final no le gana con claridad a Maher internacional en los Mundiales.
+
+### Prior pre-partido del modo en vivo (MODELO §6) — 2026-12-17
+
+`data/interim/prior_envivo.parquet` (match_id, lambda_l, lambda_v) para los 230 partidos de StatsBomb
+(Mundiales 2018 y 2022, Euro 2020 y 2024): λ del modelo final de selecciones
+(`dc_int__neutral=True__rho=True`) ajustado con partidos de fecha < día de cada partido; sede neutral
+salvo el anfitrión en su país (según martj42), en el orden local/visita de StatsBomb.
+
+    cd pipeline
+    python -m simchamp.evaluacion.mundial --prior-envivo
+    python -m simchamp.evaluacion.repeticion_envivo --prior tabla:data/interim/prior_envivo.parquet   # (repetición: la corre el modo en vivo)
+
+λ medio 1.207 / 1.068 contra goles reales 1.343 / 1.196 a los 90' (−10 %): el mismo desvío de goles
+de los Mundiales anotado arriba (por torneo: Mundial 2018 1.16/0.99 contra 1.39/1.20; Mundial 2022
+1.17/0.98 contra 1.55/1.08; Euro 2020 1.27/1.17 contra 1.14/1.51; Euro 2024 1.26/1.17 contra 1.24/1.02).

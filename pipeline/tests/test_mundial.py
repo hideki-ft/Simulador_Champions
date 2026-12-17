@@ -95,3 +95,13 @@ def test_bloque_metricas_selecciones():
         assert {"nombre", "rps", "rps_ic", "log_loss", "brier", "delta_rps", "delta_ic", "dm_p"} <= set(m)
         assert m["rps_ic"][0] <= m["rps"] <= m["rps_ic"][1]
     assert all(m["delta_rps"] is not None for m in d["modelos"][1:])
+
+
+def test_prior_envivo():
+    f = WM.INTERIM / "prior_envivo.parquet"
+    if not f.exists():
+        pytest.skip("sin generar")
+    pr = pd.read_parquet(f)
+    assert list(pr.columns) == ["match_id", "lambda_l", "lambda_v"]
+    assert pr["match_id"].is_unique and len(pr) == 230
+    assert (pr[["lambda_l", "lambda_v"]] > 0).all().all()
