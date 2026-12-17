@@ -355,3 +355,26 @@ backtest de torneo). ΔRPS contra Maher internacional en los mismos partidos:
   2.59 reales en 2018, 2.15 contra 2.62 en 2022 y 2.45 contra 2.88 en 2026 (−15 a −18 %). En el
   tuning (finales continentales) el nivel está bien (2.32 contra 2.37). El chequeo de goles medios
   ±5 % del backtest de torneo va a fallar con estos params: avisado en PENDIENTES.
+
+### Bloque de selecciones para la página de metodología (2026-12-17)
+
+`public/data/backtest/metricas_selecciones.json` (formato del bloque `selecciones` de esquemas
+§6), Mundiales 2018 + 2022 + 2026 juntos (232 partidos de validación, un origen por día):
+
+    cd pipeline
+    python -m simchamp.evaluacion.mundial --conjunto mundial2026 --stats-v1 /home/user/mundial-fighter/selecciones_mundial2026.json
+    python -m simchamp.evaluacion.mundial --metricas
+
+| modelo | n | RPS [IC95] | log-loss | Brier | ΔRPS vs Maher internacional [IC95] | p DM |
+|---|---|---|---|---|---|---|
+| Maher internacional | 232 | 0.1890 [0.1704, 0.2091] | 0.9552 | 0.5668 | — | — |
+| Dixon-Coles final (sede neutral + ρ) | 232 | 0.1840 [0.1674, 0.2026] | 0.9383 | 0.5544 | −0.0050 [−0.0112, +0.0017] | 0.12 |
+| Elo puro | 232 | 0.1932 [0.1761, 0.2114] | 0.9706 | 0.5732 | +0.0042 [−0.0057, +0.0140] | 0.40 |
+| motor v1, stats de Mundial Fighter (solo 2026) | 104 | 0.1649 [0.1492, 0.1808] | 0.9051 | 0.5308 | +0.0089 [−0.0061, +0.0229] | 0.23 |
+
+El motor v1 usa mediaXg = 1.2 (la que recomienda el
+archivo) y las 5 stats fijas de `selecciones_mundial2026.json`, que se subió el 2026-11-18, después
+del Mundial: pueden tener información posterior, así que no es una comparación limpia (y aun así
+queda peor que Maher internacional en los mismos 104 partidos, 0.1649 contra 0.1560). Sin fila de
+mercado: no hay cuotas históricas de Mundiales en las fuentes con licencia. Ningún IC pareado queda
+entero bajo 0: el Dixon-Coles final no le gana con claridad a Maher internacional en los Mundiales.

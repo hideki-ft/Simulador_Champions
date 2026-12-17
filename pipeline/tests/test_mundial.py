@@ -82,3 +82,16 @@ def test_contrato_params_mundial(anio, n_sel, n_grupos):
             assert x["local"] in d["torneo"]["anfitriones"] and x["pais_sede"] == x["local"].upper()
     orden, L = d["cov"]["orden"], d["cov"]["L"]
     assert [len(f) for f in L] == list(range(1, len(orden) + 1))
+
+
+def test_bloque_metricas_selecciones():
+    f = WM.SALIDA_METRICAS
+    if not f.exists():
+        pytest.skip("sin exportar")
+    d = json.loads(f.read_text(encoding="utf-8"), parse_constant=_sin_nan)
+    assert set(d) == {"descripcion", "n", "referencia_nombre", "modelos"}
+    assert d["n"] == 232 and d["modelos"][0]["nombre"] == d["referencia_nombre"]
+    for m in d["modelos"]:
+        assert {"nombre", "rps", "rps_ic", "log_loss", "brier", "delta_rps", "delta_ic", "dm_p"} <= set(m)
+        assert m["rps_ic"][0] <= m["rps"] <= m["rps_ic"][1]
+    assert all(m["delta_rps"] is not None for m in d["modelos"][1:])
