@@ -5,7 +5,7 @@ import { crearRNG } from '../rng.js';
 import { matriz, cdfDesdeMatriz, golesEsperados } from '../dixonColes.js';
 import {
   poisson, jugarProrroga, probPenalesLocal, tandaPenales, minutoGol, minutoGolProrroga,
-  eventosPartido, deltaElo, jugarPartido, probGanaLocalUnico, definirLlave, GAMMA_W,
+  eventosPartido, deltaElo, factorG, jugarPartido, probGanaLocalUnico, definirLlave, GAMMA_W,
 } from '../partido.js';
 
 test('Poisson por inversión: media y varianza ≈ λ', () => {
@@ -72,6 +72,22 @@ test('Elo de la racha: fórmula de MODELO §2 (HFA solo fuera de sede neutral, G
   const conHfa = deltaElo(1500, 1500, 1, 1, false, 20, 400, 70);
   assert.ok(conHfa < 0); // empatar en casa con HFA quita puntos al local
   assert.ok(deltaElo(1600, 1500, 0, 2, false, 0) === 0); // K_sim = 0 → sin cambio
+});
+
+test('Elo de la racha: G de selecciones (eloratings) distinto del de clubes (MODELO §2)', () => {
+  // Valores de elo_selecciones.factor_g (Python) para N = 0..6: 1, 1, 1.5, 14/8, 15/8, 2, 17/8
+  const esperado = [1, 1, 1.5, 1.75, 1.875, 2, 2.125];
+  esperado.forEach((g, N) => {
+    assert.equal(factorG(N, true), g);
+    assert.equal(factorG(-N, true), g);
+    assert.ok(Math.abs(factorG(N) - Math.sqrt(Math.max(1, N))) < 1e-15);
+  });
+  // Ganar 2-0 en sede neutral con Elos iguales: clubes 10·√2, selecciones 10·1.5
+  assert.ok(Math.abs(deltaElo(1500, 1500, 2, 0, true, 20) - 10 * Math.SQRT2) < 1e-12);
+  assert.ok(Math.abs(deltaElo(1500, 1500, 2, 0, true, 20, 400, 100, true) - 15) < 1e-12);
+  // Suma cero entre los dos equipos se mantiene: el visitante recibe −ΔR_L (lo aplica el torneo)
+  assert.ok(Math.abs(deltaElo(1700, 1500, 0, 4, false, 60, 400, 100, true)
+    - 60 * (15 / 8) * (0 - 1 / (1 + Math.pow(10, -(200 + 100) / 400)))) < 1e-12);
 });
 
 test('partido único: siempre hay ganador y la frecuencia coincide con la probabilidad exacta', () => {

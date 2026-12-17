@@ -24,7 +24,7 @@ se movería, pero ningún λ depende de él.
 | R_i | escalar por equipo (en conjunto, un **vector** con un Elo por equipo) | Elo propio congelado en la fecha de corte (`public/data/elo.json`) |
 | s = 400 | escalar fijo | escala del Elo (MODELO §2) |
 | HFA = 70 | escalar fijo | ventaja de local en puntos Elo; 0 en sede neutral |
-| G | escalar por partido | G = sqrt(max(1, \|goles_i − goles_j\|)), con el marcador **simulado** a 90' |
+| G | escalar por partido | clubes (UCL): G = sqrt(max(1, N)); selecciones (Mundial, réplica de eloratings): G = 1 si N ≤ 1, 1.5 si N = 2, (11 + N)/8 si N ≥ 3; N = \|goles_i − goles_j\| con el marcador **simulado** a 90' |
 | K_sim | escalar, **se calibra** | uno de {0, K/2, K} con K = 25 (K de partidos UEFA del Elo de clubes) |
 | γ | escalar, **estimado** por el modelo Dixon-Coles | peso de ΔE en log λ (MODELO §3.1) |
 
