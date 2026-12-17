@@ -109,11 +109,13 @@ Esquema `params_ucl.json`:
 
 ## Fase 5 — Automatización (Etapa 0 en la nube)
 
-- [ ] `.github/workflows/actualizar.yml`: cron en minutos "raros" (`17 5,11,17,23 * * *`) y `workflow_dispatch`. Pasos: ingesta → Elo → ajuste DC → mercado → exportar → `node motor/cli/simular.mjs` → commit de `public/data/*.json`
-- [ ] Secrets: `FOOTBALL_DATA_ORG_KEY`, `ODDSPAPI_KEY`, `ODDS_API_KEY`. El caché crudo va en `actions/cache`, nunca en commits
-- [ ] `docs/fuentes.md` + sección "Fuentes y atribuciones" en la web
+- [x] `.github/workflows/actualizar.yml`: cron en minutos "raros" (`17 5,11,17,23 * * *`) y `workflow_dispatch`. Pasos: ingesta → Elo → ajuste DC → mercado → exportar → `node motor/cli/simular.mjs` → commit de `public/data/*.json`
+- [x] Secrets: `FOOTBALL_DATA_ORG_KEY`, `ODDSPAPI_KEY`, `ODDS_API_KEY`. El caché crudo va en `actions/cache`, nunca en commits
+- [x] `docs/fuentes.md` + sección "Fuentes y atribuciones" en la web
 
 **Aceptación**: una corrida completa en Actions actualiza los JSON y GitHub Pages los sirve; ningún dato crudo ni key en el repo.
+
+Estado (2026-12-17): workflow, orquestador (`simchamp.actualizar`), fuentes y ejecutor local listos. Los Secrets se cargan a mano (docs/PENDIENTES.md). La corrida en Actions y Pages requieren fusionar en `main`: no se puede verificar desde la sesión; se verifica con el ejecutor local (`scripts/correr_workflow_local.py`).
 
 ---
 
