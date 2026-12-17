@@ -251,3 +251,66 @@ arrancar en 1872 deja un siglo de margen antes de cualquier torneo que evaluamos
 
 **Alternativa descartada**: replicar exactamente eloratings.net contando la prórroga (contradice
 MODELO §2) o arrancar en 1990 (los grandes llegarían subvaluados a 2018).
+## 2026-12-17 — Cuadro de eliminación directa UCL (formato suizo)
+- **Decisión**: el cuadro se programa con lo deducido de los cuadros reales 2024-25 y 2025-26
+  (test `motor/tests/cuadroReal.test.mjs`): playoff {9,10} v {23,24}, {11,12} v {21,22},
+  {13,14} v {19,20}, {15,16} v {17,18} con rival sorteado dentro del par; octavos por pares de
+  posiciones; mitades sorteadas (8 configuraciones); vuelta en casa del mejor clasificado con
+  herencia de posición. En cuartos y semis el orden de la vuelta es por clasificación (2025-26,
+  por defecto) u `ordenVuelta: 'sorteo'` (2024-25 se sorteó). TODO(verificar) Art. 19 2026/27.
+- **Por qué**: las dos temporadas reales caben en exactamente una configuración del cuadro y la
+  regla de vuelta de 2025-26 no tiene ninguna excepción; la de 2024-25 sí, por eso queda la opción.
+- **Alternativa descartada**: sortear todo cruce de cero en cada ronda (no reproduce los cuadros reales).
+
+## 2026-12-17 — Lo conocido del calendario manda sobre lo sorteado (sin fuga)
+- **Decisión**: con `desde = 'hoy'` los resultados, los cruces y `calendario.cuadro` del calendario
+  se respetan: cada sorteo elige uniforme entre las opciones compatibles con lo conocido y, si nada es
+  compatible, sigue y deja un `aviso`. Con `desde = 'AAAA-MM-DD'` solo cuenta lo de fecha anterior;
+  con `'cero'`, nada. `simular()` arranca cada torneo del estado inicial (lo jugado se repite sin
+  azar) para que los sorteos aún desconocidos cambien entre simulaciones.
+- **Por qué**: regla 2 de CLAUDE.md (un cruce posterior al corte es información del futuro) y P(campeón)
+  "desde hoy" debe reproducir exactamente lo ya jugado (P = 1 para el campeón real de 2024-25 y 2025-26).
+- **Alternativa descartada**: avanzar una vez lo fijo y clonar ese estado (congelaba los sorteos
+  futuros en una sola realización para todos los torneos).
+
+## 2026-12-17 — Tabla intermedia de la liga UCL (jornadas 1–7)
+- **Decisión**: con la fase de liga incompleta solo se aplican los criterios 1–5 del Art. 18.01,
+  luego el coeficiente (si todos lo tienen) y luego el nombre, sin sorteo. TODO(verificar) Art. 18.02.
+- **Por qué**: es la tabla que se muestra en la web y en Mundial Fighter durante la fase de liga; no
+  decide clasificación, así que no debe cambiar al recargar la página.
+- **Alternativa descartada**: aplicar los criterios 6–8 de rivales con jornadas a medias (dependen de
+  partidos que faltan jugar).
+
+## 2026-12-17 — Partido simulado: minutos, tanda cosmética y cuotas exactas
+- **Decisión**: (1) minuto de cada gol t = 90·U^(1/1.13) (H(t) = (t/90)^1.13, MODELO §6) y en la
+  prórroga el mismo perfil continuado en 91–120; (2) la tanda de penales se dibuja con 5 tiros
+  (p = 0,75 cada uno) y muerte súbita, condicionada al ganador que ya decidió el modelo (50/50 o Elo);
+  (3) `calcularCuotas` usa la probabilidad exacta p_A + p_E·[P_ET(A) + P_ET(E)·p_pen] y devuelve
+  `nSims` tal cual, con el mismo margen, recorte y piso que v1; un empate numérico (|Δ| < 1e-12) da
+  favorito 'A'.
+- **Por qué**: los minutos y la tanda son para animar (no cambian ninguna probabilidad); la cuota
+  exacta no tiene ruido Montecarlo y cuesta menos que 2000 duelos.
+- **Alternativa descartada**: minutos uniformes por bloques de 15' como v1 (no siguen MODELO §6).
+
+## 2026-12-17 — Incertidumbre S × M y racha en el motor
+- **Decisión**: n torneos = S sorteos θ^(s) = θ̂ + L·z × M torneos (S = min(200, n), M = ⌈n/S⌉;
+  sin `cov`, S = 1). La instancia paso a paso usa un solo sorteo θ. Si a un equipo le falta el Elo y
+  γ = 0, se usa 1500 (solo para mostrar y para la racha); con γ ≠ 0 es un error. La forma EWMA
+  (α = 0,3) del panel de equipo es solo para mostrar (MODELO §7.6).
+- **Por qué**: MODELO §7.5 (S = 200, M = 50 para 10 000); un θ por instancia es lo que corresponde
+  a "una" realización del torneo.
+- **Alternativa descartada**: un θ nuevo por partido (no es incertidumbre de parámetros, es ruido).
+
+## 2026-12-17 — Mundial: cuadros, terceros, desempates y localía
+- **Decisión**: formato 32 con octavos 1A-2B, 1C-2D, 1E-2F, 1G-2H, 1B-2A, 1D-2C, 1F-2E, 1H-2G
+  (reproduce 2018 y 2022 en los tests). Formato 48 con los partidos 73–104 del calendario FIFA 2026
+  (plazas y sedes) y, para los terceros, el primer emparejamiento válido en orden fijo (si el
+  calendario ya trae los dieciseisavos, se toman de ahí). Desempates 'fifa2018' (puntos, DG, GF y
+  luego directos) y 'fifa2026' (puntos y luego directos reaplicados, DG, GF). Fair play y ranking
+  FIFA sin datos → sorteo, que prefiere a quien ya figura en la primera ronda eliminatoria del
+  calendario. Localía solo para el anfitrión en su país; con un anfitrión, todo el torneo es en su
+  país. El tercer puesto no se simula. TODO(verificar): cuadro, sedes, anexo de terceros y
+  desempates contra los reglamentos FIFA.
+- **Por qué**: MODELO §7.2 y esquemas §2; la asignación aproximada de terceros es válida en las 495
+  combinaciones y solo mueve a qué 1.º enfrenta cada tercero.
+- **Alternativa descartada**: sortear la plaza de cada tercero (el anexo FIFA es determinista).
