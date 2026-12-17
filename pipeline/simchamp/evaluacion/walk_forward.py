@@ -48,6 +48,7 @@ COLS_OBJETIVO = ["id_partido", "fecha", "competicion", "temporada", "fase", "jor
                  "local_id", "visita_id", "neutral", "cuota_l", "cuota_e", "cuota_v",
                  "cuota_over25", "cuota_under25", "casa_cuota"]
 COLS_PRED = ["p_l", "p_e", "p_v", "lambda_l", "lambda_v"]
+COLS_EXTRA = ["rho"]  # opcionales: se guardan si el predictor las devuelve (p. ej. ρ̂ para el mercado)
 UEFA = ("UCL", "UEL", "UECL", "UCL_Q", "UEL_Q", "UECL_Q")
 
 
@@ -58,6 +59,7 @@ class Contexto:
     elo_hist: pd.DataFrame | None = None
     liga_equipo: dict[str, str] = field(default_factory=dict)
     _cache_elo: dict = field(default_factory=dict, repr=False)
+    _elo_pre: pd.Series | None = field(default=None, repr=False)
 
     def elo(self, origen) -> dict[str, float]:
         """Elo de cada equipo al origen: último elo_post con fecha < origen (sin fuga)."""
@@ -69,6 +71,32 @@ class Contexto:
                 h = self.elo_hist[self.elo_hist["fecha"] < t]
                 self._cache_elo[t] = h.groupby("equipo")["elo_post"].last().to_dict()
         return self._cache_elo[t]
+
+    def elo_previo(self, partidos: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        """Elo de local y visita JUSTO ANTES de cada partido (elo_pre de esa fila del historial).
+
+        Es lo que se sabía antes del pitazo (incluye la regresión de temporada), así que usarlo para
+        entrenar no filtra nada: el partido k solo ve partidos anteriores a k. Clave (fecha, equipo,
+        competición); un equipo sin fila (no debería pasar en partidos jugados) queda en NaN.
+        """
+        if self.elo_hist is None:
+            raise ValueError("el contexto no tiene historial de Elo")
+        if self._elo_pre is None:
+            h = self.elo_hist[self.elo_hist["competicion"] != "REGRESION"]
+            h = h.drop_duplicates(["fecha", "equipo", "competicion"])
+            self._elo_pre = pd.Series(h["elo_pre"].to_numpy(),
+                                      index=pd.MultiIndex.from_arrays([h["fecha"], h["equipo"], h["competicion"]]))
+
+        def buscar(col: str) -> np.ndarray:
+            idx = pd.MultiIndex.from_arrays([partidos["fecha"], partidos[col], partidos["competicion"]])
+            return self._elo_pre.reindex(idx).to_numpy(dtype=float)
+
+        return buscar("local_id"), buscar("visita_id")
+
+
+def cargar_elo_hist(nombre: str = "elo_diario") -> pd.DataFrame:
+    """Historial de Elo de data/interim/<nombre>.parquet (variantes de K: elo_diario_k30, ...)."""
+    return pd.read_parquet(INTERIM / f"{nombre}.parquet")
 
 
 Predictor = Callable[[pd.DataFrame], pd.DataFrame]
@@ -118,7 +146,7 @@ def correr(modelo: Modelo, partidos: pd.DataFrame, temporadas: list[str], ctx: C
         fila = obj[["id_partido", "fecha", "competicion", "temporada", "fase", "pierna",
                     "local_id", "visita_id", "neutral", "gl90", "gv90"]].copy()
         fila.insert(1, "origen", t)
-        for c in COLS_PRED:
+        for c in COLS_PRED + [c for c in COLS_EXTRA if c in pred.columns]:
             fila[c] = np.asarray(pred[c], dtype=float)
         salida.append(fila)
         if verbose and (i % 10 == 0 or i == len(lista) - 1):

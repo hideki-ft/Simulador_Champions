@@ -73,3 +73,17 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
   criterio marginal rechazaría casi cualquier mejora real de un componente.
 - **Alternativa descartada**: exigir IC marginales disjuntos para cada componente (se reporta, pero
   no se usa para activar componentes).
+
+## 2026-12-17 — Dixon-Coles: detalles de implementación no fijados en MODELO §3
+- **Decisión**: (1) θ = (c, h, γ, ρ, a, d, δ); cada componente apagado queda fijo en 0 y fuera del
+  optimizador, así que con todo apagado el objetivo es el de Maher (mismo ε = 1e-6, misma ventana de
+  1825 días y mínimo de 5 partidos) y lo reproduce (test). (2) Cotas de ρ: se recalculan con las λ de
+  todos los partidos de entrenamiento para que τ > 0 en las 4 celdas (intervalo × 0.99), y en la
+  predicción ρ̂ se recorta por partido a ese intervalo (solo importa con λ ≈ 1/|ρ̂| ≈ 10). (3) Equipo sin
+  Elo al origen (debutante de una liga sin datos domésticos): 1400, el rating de recién llegado de liga
+  chica de MODELO §2. (4) δ de liga solo se identifica junto con la media de a y d de la liga
+  ((a_i + k, d_i − k, δ_L − k) da la misma verosimilitud): el reparto lo decide el ridge, por eso δ va
+  después del ridge en la ablación. (5) Covarianza: Hessiano por diferencias centrales del gradiente
+  analítico; los bloques sin ridge se identifican con Σ = 0 (Σ̂ = Z (ZᵀHZ)⁻¹ Zᵀ).
+- **Por qué**: son las elecciones mínimas que dejan el modelo bien definido sin agregar supuestos.
+- **Alternativa descartada**: cotas fijas para ρ (p. ej. ±0.3): no garantizan τ > 0 con λ grandes.
