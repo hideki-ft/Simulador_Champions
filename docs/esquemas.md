@@ -156,3 +156,62 @@ Motor2.torneoMundial.simular / crear / montecarloDesde      // mismo patrón, co
 
 `motor/worker.js` recibe `{ tipo: 'montecarlo', competicion, instantanea, n, semilla }` y responde
 `{ tipo: 'resultado', ... }`. `motor/cli/simular.mjs` escribe `probabilidades_ucl.json`.
+
+### 5.1 (+) Agregados de la Fase 4 (pedidos de la web y de Mundial Fighter)
+
+**a) Override de matriz por partido.** Un partido pendiente del calendario (UCL: `calendario.partidos[]`;
+Mundial: `torneo.partidos[]`) puede traer `"matriz"`: 121 probabilidades del marcador a 90', fila =
+goles del local (misma convención que `Motor2.matriz`). Se valida (no negativas, finitas, suma > 0)
+y se normaliza; el simulador muestrea el 90' de ahí en vez de usar los params, y la racha K_sim
+actualiza el Elo con ese resultado como con cualquier otro. La prórroga, si hace falta, usa los λ de
+los params. Usos: "¿qué pasa si…?" (condicionar a 1/X/2 = poner a cero las demás celdas; fijar un
+marcador = matriz delta) y el modo en vivo (distribución del marcador final que da `enVivo.js`).
+En `partidos` de la salida, un partido con override reporta su 1X2 y sus goles esperados.
+
+**b) Worker** (`new Worker('motor/worker.js', { type: 'module' })`; en Node, `procesarMensaje(msg)`):
+
+```js
+{ tipo: 'simular', id, competicion: 'UCL' | 'Mundial', params, calendario, opciones: { n, semilla, s, m, kSim, desde } }
+{ tipo: 'montecarlo', id, competicion, instantanea, n = 2000, semilla, opciones }  // competicion: por defecto instantanea.tipo
+// → { tipo: 'resultado', id, ...salida de simular()/montecarloDesde() (equipos, partidos, chequeos,
+//     avisos, pCampeon, n_torneos, …), ms }
+// → { tipo: 'error', id, mensaje }      (el id del pedido vuelve siempre; la web puede lanzar varios)
+```
+
+En el Mundial `calendario` es el objeto `torneo` (§2); si falta se usa `params.torneo`.
+
+**c) `montecarloDesde(instantanea, n = 2000, semilla = 2026, opciones)`** devuelve por equipo las
+mismas probabilidades de etapa que `simular()` (UCL: el formato de §4; Mundial: el de abajo), más
+`pCampeon`, `partidos`, `chequeos` y `avisos`.
+
+**Salida del Mundial** (`torneoMundial.simular` / `montecarloDesde`), análoga a §4:
+
+```jsonc
+{ "esquema": 1, "competicion": "MUNDIAL", "formato": 48, "n_torneos": 10000, "...": "igual que §4",
+  "equipos": [ { "id": "arg", "grupo": "J", "p_mejor_tercero": 0.05, "p_dieciseisavos": 0.97,
+                 "p_octavos": 0.80, "p_cuartos": 0.55, "p_semis": 0.35, "p_final": 0.21, "p_campeon": 0.12,
+                 "pts_esperados": 6.6, "dist_posicion": [0.62, 0.25, 0.10, 0.03] } ],
+  "partidos": [ { "id": "...", "fase": "grupos", "grupo": "A", "jornada": 1, "p_l": 0.5, "...": "§4" } ] }
+```
+
+`p_mejor_tercero` y `p_dieciseisavos` son `null` en el formato de 32. Chequeos: Σ p_dieciseisavos
+= 32, Σ p_mejor_tercero = 8, Σ p_octavos = 16, Σ p_campeon = 1, Σ dist_posicion[k] = n.º de grupos.
+Fases aceptadas en `torneo.partidos[].fase`: `grupos`, `dieciseisavos`, `octavos`, `cuartos`, `semis`,
+`tercer_puesto` (se ignora) y `final`. Desempates: `torneo.desempates` u `opciones.desempates`
+(`'fifa2018'` por defecto en 32, `'fifa2026'` en 48).
+
+**Otros agregados.**
+- `opciones.desde`: `'hoy'` (por defecto), `'cero'` o `'AAAA-MM-DD'`. Con fecha solo cuentan los
+  resultados, los cruces y `calendario.cuadro` anteriores a esa fecha (sin fuga, CLAUDE.md regla 2).
+- UCL: `calendario.cuadro` opcional, `{ "fecha": "2027-02-26", "octavos": [8 ids] }` = los 8 cabezas
+  de serie de octavos en orden de cuadro, una vez sorteado (si falta, las mitades se sortean de modo
+  compatible con los cruces de cuartos y semis que ya estén en el calendario).
+- UCL: `opciones.ordenVuelta`: `'clasificacion'` (por defecto, 2025-26) o `'sorteo'` (2024-25).
+- `torneoUCL.restaurar(instantanea)` / `torneoMundial.restaurar(instantanea)`: retoma una instancia
+  paso a paso con la misma secuencia de azar.
+- `avisos`: lista de textos cuando el calendario no es consistente con la simulación (p. ej. un
+  cruce conocido que el cuadro simulado no reproduce); vacía en el caso normal.
+- Instancia del Mundial: `.rondas` = `grupos_1..3`, (`dieciseisavos`), `octavos`, `cuartos`, `semis`,
+  `final`; `.estado()` → `{ grupos: { A: [filas] }, terceros (48), cuadro: { fase: [llaves] }, elo,
+  equipos (panel), historial, campeon }`; las llaves usan las claves de la UCL (`ida` = marcador a 90'
+  del partido único, `unica: true`) más `localia` (id del anfitrión que juega en casa o `null`).
