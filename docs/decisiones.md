@@ -85,3 +85,17 @@ por qué y alternativa descartada. Solo se agregan entradas al final (el archivo
 - **Descartado:** `act` (necesita Docker); correr el orquestador a mano (no probaría el YAML).
 - **Nota de dependencias:** `penaltyblog` (solo `dev`, para la paridad de la Fase 3) arrastra un
   paquete marcador de PyPI llamado `socks==0` sin código (solo metadatos). No se usa en producción.
+
+## 2026-12-17 — xG sintético: GLM de Poisson con enlace identidad, reajustado con los 4 torneos
+- **Decisión**: xG = b_minutos·minutos + b_puerta·tiros_puerta + b_area·tiros_area + b_penal·penales
+  (b ≥ 0), por equipo y tramo de 15' del tiempo regular. Se valida entrenando con Mundial 2018 +
+  Euro 2020 y probando en Mundial 2022 + Euro 2024; los coeficientes publicados se reajustan con
+  los 4 torneos y los de entrenamiento quedan en `validacion` del mismo JSON.
+- **Por qué**: el enlace identidad es aditivo (el xG hasta t sale de los conteos ACUMULADOS, que
+  es lo que da la API en cada consulta) y en la prueba ajusta mucho mejor que el log (devianza
+  0.410 vs 0.543; nulo 0.691). Reajustar con todo duplica los datos de cada coeficiente sin
+  cambiar el procedimiento validado. Las repeticiones en vivo usan SOLO el ajuste de
+  entrenamiento (sin fuga).
+- **Alternativa descartada**: enlace log con offset de minutos (explota con muchos tiros y obliga a
+  guardar la historia por tramo); quitar tiros_area (pesa ≈ 0, pero MODELO §6.6 lo pide y no
+  estorba).
