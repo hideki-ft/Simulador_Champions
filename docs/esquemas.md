@@ -143,3 +143,10 @@ Motor2.torneoMundial.simular / crear / montecarloDesde      // mismo patrón, co
 
 `motor/worker.js` recibe `{ tipo: 'montecarlo', competicion, instantanea, n, semilla }` y responde
 `{ tipo: 'resultado', ... }`. `motor/cli/simular.mjs` escribe `probabilidades_ucl.json`.
+
+## 6. `public/data/backtest/` (backtest de torneo; reporte, no tuning)
+
+`params_<comp>_<temporada>.json` (p. ej. `params_ucl_2024-25.json`, `params_mundial_2018.json`):
+mismo esquema que §1/§2, modelo final con los hiperparámetros elegidos en tuning, ajustado solo
+con partidos de fecha < primer partido del torneo (`fecha_corte` = ese día); los calendarios de
+los Mundiales con resultados reales a 90' van al lado como `calendario_mundial_<año>.json` (§3).
