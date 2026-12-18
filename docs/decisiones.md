@@ -397,3 +397,40 @@ MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la p
   bit a bit (c, h, a, d y cov.L idénticos; solo cambia el campo `elo`). Hallazgo (c)1 del verificador.
 - **Alternativa descartada**: 1 hilo (también determinista, pero no reproduce lo ya publicado) y
   `threadpoolctl` (dependencia nueva para lo mismo).
+
+## 2026-12-17 — Auditoría: κ de la prórroga queda en 0.90 y la fragilidad gamma sigue apagada
+- **Decisión**: `prorroga_kappa` = 0.90 en `params_ucl.json` y `params_mundial.json`, como el valor
+  inicial de MODELO §7.4. La fragilidad gamma de MODELO §7.5 no se activa.
+- **Por qué**: el estimador de máxima verosimilitud con las 16 prórrogas de clubes anteriores al
+  holdout da κ̂ = 1.42 [0.86, 2.22] (IC que incluye 0.90), y con κ = 1.42 el TRPS de UCL 2024-25 y
+  2025-26 no mejora (0.1050 y 0.1028 contra 0.1043 y 0.1026). La varianza de puntos observada en la
+  liga UCL queda dentro del IC 95 % de la simulada en las dos temporadas (percentiles 93 y 62): no hay
+  subdispersión demostrada. Detalle en `docs/experimentos.md`, auditoría, ítems 5 y 6.
+- **Alternativa descartada**: publicar κ̂ = 1.42 (no mejora el TRPS y su IC es muy ancho); estimar κ
+  con las selecciones (los datos de martj42 omiten las prórrogas sin goles: sesgo por el resultado).
+
+## 2026-12-17 — Auditoría: puntos documentados sin cambiar números
+- **(a)2 Mezcla con el mercado**: w = 1.00 se eligió en tuning con cuotas de **cierre**, pero en
+  producción el modelo se congela antes (lunes) y las cuotas que llegan son anteriores al cierre, menos
+  afinadas. Hoy no cambia nada: sin key de cuotas, `params_ucl.json` lleva 0 λ de mercado. Antes de
+  activar las keys hay que recalibrar w con cuotas previas al cierre (columnas B365H/PSH de
+  football-data.co.uk en vez de B365CH/PSCH); queda en `docs/PENDIENTES.md`.
+- **(b)1 Prueba del modo en vivo**: Mundial 2022 + Euro 2024 se evaluó tres veces (Fase 6 con prior
+  constante; recalibración con el prior de Dixon-Coles con todo activado; lo publicado tras aplicar la
+  regla de activación). Ninguna elección salió de la prueba (la regla y sus números son de
+  entrenamiento), pero cada mirada gasta la prueba: las tres quedan en `docs/holdout_log.md`, y de aquí
+  en adelante cada evaluación en la prueba se registra ahí antes de correrla.
+- **(b)2 Euro 2024**: está en el tuning del Dixon-Coles de selecciones (continentales 2014 → 2025) y en
+  la prueba del modo en vivo. Las decisiones del tuning no cambian sin ella (sede neutral −0.0052
+  [−0.0085, −0.0018]; ρ −0.000227 [−0.000411, −0.000039], ambos con IC < 0), así que la prueba no
+  quedó contaminada por esa elección; se deja constancia.
+- **(b)3 K_sim**: MODELO §7.6 pide calibrarlo con TRPS en UCL 2024-25 y 2025-26 (holdout) y en los
+  Mundiales 2018 y 2022; el protocolo pre-registrado eligió solo con los Mundiales 2018 y 2022, que en
+  `evaluacion/mundial.py` figuran como validación. Es la única excepción y no cambió nada: con γ = 0 el
+  TRPS es idéntico con 0, K/2 y K, así que K_sim = 0. Se corrigió el docstring de `mundial.py` y se
+  agregó una nota en MODELO §7.6.
+- **(e)5 Parámetros "[calibrar]" del Elo** (K UEFA, HFA, regresión entre temporadas): se probaron tres
+  pares de K en la ablación de ΔElo; como ΔElo no entró (γ = 0), el Elo no cambia ningún pronóstico y
+  HFA y la regresión quedaron en los valores iniciales de MODELO §2. Solo se usa para mostrar.
+- **(e)6 β0 del modo en vivo**: `envivo.json` publica β0 = 4.0, pero con `usarXg: false` la
+  actualización Gamma-Poisson no corre y β0 no tiene efecto. Se recalibra si el xG se activa.

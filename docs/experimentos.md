@@ -705,3 +705,40 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    (11 + N)/8), el mismo de `elo_selecciones.factor_g` (test de paridad en `partido.test.mjs`). Con
    K_sim = 0 publicado no cambia nada: TRPS de los Mundiales 2018 y 2022 idéntico con 0, K/2 y K
    (0.0974 y 0.1073). Mundial Fighter resincronizado (`3ab4589`) y su Playwright en verde.
+5. **κ de la prórroga** (hallazgo (e)2; MODELO §7.4, `python -m simchamp.evaluacion.prorroga`).
+   Estimador de máxima verosimilitud κ̂ = Σ goles de prórroga / Σ (λ_L + λ_V)/3, con los λ del modelo
+   final congelados antes de cada partido e IC 95 % exacto de Garwood. Sin holdout: prórrogas de UCL
+   y UEL de 2011-12 a 2020-21 (openfootball marca "a.e.t.", así que entran también las prórrogas
+   sin goles).
+
+   | partidos | n | goles en prórroga | Σ(λ_L+λ_V)/3 | κ̂ [IC 95 %] | κ = 0.90 |
+   |---|---|---|---|---|---|
+   | UCL y UEL 2011-12 → 2020-21 | 16 | 19 | 13.35 | 1.42 [0.86, 2.22] | dentro |
+   | solo UCL (primera corrida) | 14 | 18 | 11.69 | 1.54 [0.91, 2.43] | fuera por 0.01 |
+   | selecciones, continentales 2014 → 2025 (sesgado) | 26 | 35 | 18.88 | 1.85 [1.29, 2.58] | — |
+
+   La primera corrida usó solo la UCL; después se agregaron las 2 prórrogas de UEL anteriores al
+   holdout (κ es de prórrogas de clubes en general). Las dos corridas se reportan. La fila de
+   selecciones no sirve: martj42 no marca la prórroga y la ingesta la detecta por goles con minuto
+   > 90, así que faltan las prórrogas sin goles (selección por el resultado, sesgo hacia arriba).
+   Sensibilidad (reporte, temporadas de holdout): con κ = 1.42 el TRPS no mejora (UCL 2024-25 0.1050
+   contra 0.1043; 2025-26 0.1028 contra 0.1026) y P(campeón) de 2026-27 cambia como mucho 0.8 pp.
+   **κ queda en 0.90**: el IC del estimador lo incluye y cambiarlo no mejora el TRPS (regla del
+   proyecto). Con 16 partidos la incertidumbre es grande; queda en `docs/PENDIENTES.md`.
+6. **Subdispersión** (hallazgo (e)4; MODELO §7.5, `node scripts/chequeo_dispersion.mjs`). Varianza de
+   los puntos de la fase de liga entre los 36 equipos, observada contra 10,000 torneos simulados
+   desde cero con los params congelados (reporte sobre temporadas de holdout; no se elige nada):
+
+   | temporada | observada | simulada: media [IC 95 %] | percentil de la observada | p = P(V_sim ≥ V_obs) |
+   |---|---|---|---|---|
+   | UCL 2024-25 | 30.36 | 24.30 [16.63, 32.31] | 93.4 | 0.066 |
+   | UCL 2025-26 | 25.32 | 24.16 [16.77, 32.42] | 62.2 | 0.378 |
+
+   En las dos temporadas la tabla real está algo más estirada que la simulada (mismo signo que la
+   victoria local subestimada), pero dentro del IC 95 % (Fisher combinado p ≈ 0.12): no hay
+   subdispersión demostrada y la fragilidad gamma sigue apagada, como pide MODELO §7.5.
+7. **Documentación sin cambio de números**: (a)2 w de la mezcla calibrado con cuotas de cierre, (b)1
+   registro de la prueba del modo en vivo, (b)2 Euro 2024 en el tuning de selecciones y en la prueba
+   del modo en vivo, (b)3 protocolo de K_sim con los Mundiales 2018 y 2022, (e)5 parámetros
+   "[calibrar]" del Elo y (e)6 β0 sin efecto con xG apagado: ver `docs/decisiones.md` (entrada
+   "Auditoría: puntos documentados sin cambiar números") y `docs/holdout_log.md`.

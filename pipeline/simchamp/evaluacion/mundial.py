@@ -8,7 +8,9 @@ Mismas piezas que en clubes (dixon_coles.py), con dos cambios de datos:
 Protocolo sin fuga (regla 2 de CLAUDE.md):
   - TUNING (se eligen hiperparámetros): fases finales continentales 2014 → 2025 (Euro, Copa
     América, Copa Africana, Copa Asiática, Copa Oro, Copa de Oceanía; categoría CONT).
-  - VALIDACIÓN (nunca para elegir): Mundiales 2018, 2022 y 2026, por separado.
+  - VALIDACIÓN (nunca para elegir hiperparámetros del modelo de partido): Mundiales 2018, 2022 y
+    2026, por separado. Única excepción, pre-registrada en docs/decisiones.md: K_sim de la racha
+    (MODELO §7.6) se elige con el TRPS de los Mundiales 2018 y 2022; con γ = 0 no cambió nada.
   Un origen por día con partidos objetivo: se ajusta con los partidos de fecha < ese día (entre
   miembros FIFA y con 90' fiable) y se pronostican los de ese día.
 

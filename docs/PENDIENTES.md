@@ -156,3 +156,20 @@ UCL; enero de 2027 en adelante):
   Simulador Champions y commit en mundial-fighter (el juego nunca edita `motor2/` a mano).
 - Cuando la Champions llegue a las eliminatorias: resincronizar (el calendario traerá los cruces) y
   revisar el cuadro; hasta el playoff el juego muestra un orden provisional de octavos y lo avisa.
+
+## Auditoría (2026-12-17) — revisar con más datos
+
+- **κ de la prórroga** (MODELO §7.4): con 16 prórrogas de clubes anteriores al holdout
+  κ̂ = 1.42 [0.86, 2.22]; se mantiene 0.90 (ver `docs/decisiones.md`). Reestimar cuando haya más
+  prórrogas fuera del holdout (`python -m simchamp.evaluacion.prorroga`), por ejemplo agregando la UEL
+  y la UECL de openfootball de temporadas anteriores, que hoy no están en `partidos.parquet`.
+- **Prórrogas de selecciones**: `ingesta/internacional.py` solo detecta la prórroga de martj42 por
+  goles con minuto > 90, así que faltan las prórrogas sin goles. Para estimar κ de selecciones habría
+  que marcarlas con `shootouts.csv` y el reglamento de cada torneo (en la Copa América de 2015 a 2024
+  solo la final tuvo prórroga) — TODO(verificar) torneo por torneo.
+- **w de la mezcla con el mercado** antes de activar las keys de cuotas: recalibrar en tuning con
+  cuotas previas al cierre (B365H/PSH de football-data.co.uk), que es lo que habrá al congelar el
+  modelo; w = 1.00 salió con cuotas de cierre.
+- **Subdispersión** (MODELO §7.5): repetir `node scripts/chequeo_dispersion.mjs` al cerrar 2026-27;
+  si la varianza de puntos observada sale por encima del IC 95 % simulado, calibrar la fragilidad gamma
+  en tuning.

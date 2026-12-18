@@ -244,6 +244,10 @@ también. No es momentum psicológico: es aprendizaje sobre la fuerza real.
   Si K_sim > 0 no mejora el TRPS, queda en 0 por defecto y se documenta.
 - Solo tiene efecto si γ > 0 (si el modelo final no usa ΔElo, la racha no cambia λ).
 - Reemplaza al `racha` manual del motor v1.
+- Nota de implementación (auditoría 2026-12-17): el protocolo pre-registrado eligió K_sim solo con
+  los Mundiales 2018 y 2022 (las temporadas UCL 2024-25 y 2025-26 son holdout y solo se reportan).
+  Con γ = 0 el TRPS sale idéntico con 0, K/2 y K → K_sim = 0. En el Mundial el G de la racha es
+  el de selecciones de §2. Ver `docs/decisiones.md`.
 
 ---
 
