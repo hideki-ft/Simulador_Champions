@@ -1,0 +1,7 @@
+{
+  "name": "simchamp-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker del modo en vivo: API-Football y The Odds API sin exponer las keys"
+}

@@ -1,0 +1,104 @@
+{
+ "descripcion": "Validación fuera de muestra en los Mundiales 2018, 2022 y 2026 (232 partidos, marcador a 90'). Ninguno de estos partidos se usó para elegir hiperparámetros: el tuning fue con las fases finales continentales 2014-2025. Cada partido se pronostica con un ajuste hecho solo con partidos anteriores a ese día. ΔRPS: diferencia pareada contra Maher internacional en los mismos partidos, con IC95 bootstrap y p de Diebold-Mariano. El motor v1 usa las 5 estadísticas fijas del dataset de Mundial Fighter (selecciones_mundial2026.json), que se publicó después del Mundial 2026: pueden incluir información posterior a los partidos, así que su fila se evalúa solo en el Mundial 2026 y no es una comparación limpia. No hay fila de mercado: nuestras fuentes con licencia no tienen cuotas históricas de los Mundiales.",
+ "n": 232,
+ "referencia_nombre": "Maher internacional",
+ "modelos": [
+  {
+   "nombre": "Maher internacional",
+   "n": 232,
+   "rps": 0.189,
+   "rps_ic": [
+    0.1704,
+    0.2091
+   ],
+   "log_loss": 0.9552,
+   "log_loss_ic": [
+    0.8852,
+    1.0297
+   ],
+   "brier": 0.5668,
+   "brier_ic": [
+    0.5197,
+    0.6178
+   ],
+   "delta_rps": null,
+   "delta_ic": null,
+   "dm_p": null
+  },
+  {
+   "nombre": "Dixon-Coles final (sede neutral + ρ)",
+   "n": 232,
+   "rps": 0.184,
+   "rps_ic": [
+    0.1674,
+    0.2026
+   ],
+   "log_loss": 0.9383,
+   "log_loss_ic": [
+    0.8763,
+    1.007
+   ],
+   "brier": 0.5544,
+   "brier_ic": [
+    0.5125,
+    0.5986
+   ],
+   "delta_rps": -0.005,
+   "delta_ic": [
+    -0.0112,
+    0.0017
+   ],
+   "dm_p": 0.1218
+  },
+  {
+   "nombre": "Elo puro",
+   "n": 232,
+   "rps": 0.1932,
+   "rps_ic": [
+    0.1761,
+    0.2114
+   ],
+   "log_loss": 0.9706,
+   "log_loss_ic": [
+    0.9103,
+    1.037
+   ],
+   "brier": 0.5732,
+   "brier_ic": [
+    0.5321,
+    0.6172
+   ],
+   "delta_rps": 0.0042,
+   "delta_ic": [
+    -0.0057,
+    0.014
+   ],
+   "dm_p": 0.4047
+  },
+  {
+   "nombre": "motor v1 (stats posiblemente posteriores; solo Mundial 2026)",
+   "n": 104,
+   "rps": 0.1649,
+   "rps_ic": [
+    0.1492,
+    0.1808
+   ],
+   "log_loss": 0.9051,
+   "log_loss_ic": [
+    0.827,
+    0.9855
+   ],
+   "brier": 0.5308,
+   "brier_ic": [
+    0.4741,
+    0.5908
+   ],
+   "delta_rps": 0.0089,
+   "delta_ic": [
+    -0.0061,
+    0.0229
+   ],
+   "dm_p": 0.2329
+  }
+ ]
+}

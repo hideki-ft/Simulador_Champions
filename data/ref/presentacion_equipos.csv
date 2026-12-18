@@ -1,0 +1,37 @@
+id,nombre_corto,codigo,color1,color2
+aek-athen,AEK Atenas,AEK,#f7d117,#111111
+arsenal,Arsenal,ARS,#db0007,#ffffff
+aston-villa,Aston Villa,AVL,#670e36,#95bfe5
+atletico-madrid,Atlético de Madrid,ATM,#cb3524,#272e61
+barcelona,Barcelona,BAR,#a50044,#004d98
+bayern-munchen,Bayern Múnich,BAY,#dc052d,#ffffff
+bodo-glimt,Bodø/Glimt,BOD,#ffd700,#111111
+borussia-dortmund,Borussia Dortmund,BVB,#fde100,#111111
+club-brugge,Club Brujas,BRU,#0067b1,#111111
+como,Como,COM,#1c3f94,#ffffff
+fenerbahce,Fenerbahçe,FEN,#ffed00,#00205b
+feyenoord,Feyenoord,FEY,#e2001a,#ffffff
+galatasaray,Galatasaray,GAL,#a90432,#fdb912
+inter,Inter,INT,#0068a8,#111111
+lask,LASK,LAS,#111111,#ffffff
+lens,Lens,LEN,#ffd400,#e10612
+lille,Lille,LIL,#e01e13,#20325f
+liverpool,Liverpool,LIV,#c8102e,#ffffff
+manchester-city,Manchester City,MCI,#6cabdd,#1c2c5b
+manchester-united,Manchester United,MUN,#da291c,#111111
+napoli,Napoli,NAP,#12a0d7,#ffffff
+paris-saint-germain,París Saint-Germain,PSG,#004170,#da291c
+porto,Porto,FCP,#00428c,#ffffff
+psv,PSV,PSV,#ed1c24,#ffffff
+rb-leipzig,RB Leipzig,RBL,#ffffff,#dd0741
+real-betis,Real Betis,BET,#00954c,#ffffff
+real-madrid,Real Madrid,RMA,#ffffff,#febe10
+roma,Roma,ROM,#8e1f2f,#f0bc42
+sabah,Sabah,SAB,#1e3a8a,#ffffff
+shakhtar-donetsk,Shakhtar Donetsk,SHA,#f26522,#111111
+slavia-praha,Slavia Praga,SLA,#e30613,#ffffff
+slovan-bratislava,Slovan Bratislava,SLO,#6cace4,#ffffff
+sporting-cp,Sporting CP,SCP,#008057,#ffffff
+stuttgart,Stuttgart,VFB,#ffffff,#e32219
+viking,Viking,VIK,#002f6c,#ffffff
+villarreal,Villarreal,VIL,#ffe667,#005187

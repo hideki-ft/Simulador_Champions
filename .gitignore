@@ -1,0 +1,19 @@
+# Datos crudos e intermedios: no se publican (CLAUDE.md regla 5)
+data/raw
+data/interim
+
+# Secretos (CLAUDE.md regla 4): cualquier .env (.env.local, .env.produccion…) salvo la plantilla
+.env*
+!.env.example
+.dev.vars*
+
+# Entornos y dependencias
+.venv/
+node_modules/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.wrangler/
+
+# Worktrees de subagentes de Claude Code
+.claude/worktrees/

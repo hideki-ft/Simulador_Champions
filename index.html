@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulador Champions v2</title>
+  <meta name="description" content="Probabilidades de la Champions 2026-27 con un modelo Dixon-Coles validado fuera de muestra y simulación Montecarlo del torneo.">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2314142b'/%3E%3Ctext x='8' y='12' font-size='10' text-anchor='middle' fill='%23ffd400' font-family='monospace'%3ESC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="web/estilos.css">
+  <script type="module" src="web/app.js"></script>
+</head>
+<body>
+  <header id="cabecera">
+    <a class="marca" href="#/">SIMULADOR<span>CHAMPIONS</span><small>v2</small></a>
+    <nav id="nav" aria-label="Secciones">
+      <a href="#/" data-ruta="tabla">Probabilidades</a>
+      <a href="#/partidos" data-ruta="partidos">Partidos</a>
+      <a href="#/que-pasa-si" data-ruta="que-pasa-si">¿Qué pasa si…?</a>
+      <a href="#/en-vivo" data-ruta="en-vivo">En vivo</a>
+      <a href="#/metodologia" data-ruta="metodologia">Metodología</a>
+      <a href="#/fuentes" data-ruta="fuentes">Fuentes y atribuciones</a>
+    </nav>
+  </header>
+  <main id="vista" tabindex="-1">
+    <p class="cargando">Cargando…</p>
+    <noscript><p class="aviso">Esta página necesita JavaScript para leer los datos y simular.</p></noscript>
+  </main>
+  <footer id="pie"></footer>
+  <div id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

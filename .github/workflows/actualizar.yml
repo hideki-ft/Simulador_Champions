@@ -1,0 +1,80 @@
+name: actualizar
+
+# PLAN Fase 5: ingesta → Elo → Dixon-Coles → mercado → exportar → simulación JS → commit de public/data.
+# Cron en minutos "raros" para no caer en la hora punta de Actions. Solo corre en la rama por defecto.
+on:
+  schedule:
+    - cron: "17 5,11,17,23 * * *"
+  workflow_dispatch:
+    inputs:
+      n_torneos:
+        description: "Torneos simulados"
+        default: "10000"
+      semilla:
+        description: "Semilla de la simulación"
+        default: "2026"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Datos crudos: solo en la caché de Actions, nunca en commits (CLAUDE.md regla 5).
+      - name: Caché de datos crudos
+        uses: actions/cache@v4
+        with:
+          path: data/raw
+          key: crudos-${{ github.run_id }}
+          restore-keys: crudos-
+
+      - name: Instalar el pipeline
+        run: pip install -e pipeline
+
+      - name: Pipeline completo
+        working-directory: pipeline
+        env:
+          FOOTBALL_DATA_ORG_KEY: ${{ secrets.FOOTBALL_DATA_ORG_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDSPAPI_KEY: ${{ secrets.ODDSPAPI_KEY }}
+        run: >
+          python -m simchamp.actualizar
+          --n-torneos "${{ github.event.inputs.n_torneos || '10000' }}"
+          --semilla "${{ github.event.inputs.semilla || '2026' }}"
+
+      - name: Verificar que no se publica nada crudo
+        run: |
+          git status --porcelain
+          if git status --porcelain | grep -E '^(\?\?|.M|A ) (data/raw|data/interim|\.env)'; then
+            echo "Hay datos crudos o secretos en el árbol de trabajo" && exit 1
+          fi
+
+      - name: Commit de public/data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/*.json data/ref/*.csv
+          if git diff --cached --quiet; then
+            echo "Sin cambios"
+          else
+            git commit -m "Actualiza probabilidades y parámetros (automático)"
+            git push
+          fi

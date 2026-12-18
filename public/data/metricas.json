@@ -1,0 +1,390 @@
+{
+ "esquema": 1,
+ "generado": "2026-12-17T23:32:07Z",
+ "split": "holdout",
+ "figuras": [
+  {
+   "src": "docs/figuras/fase3_calibracion_ucl_holdout.png",
+   "alt": "Calibración en UCL (holdout 2021-22 a 2025-26): probabilidad pronosticada contra frecuencia observada"
+  }
+ ],
+ "ucl": {
+  "n": 753,
+  "referencia_nombre": "Maher (línea base)",
+  "modelos": [
+   {
+    "nombre": "Motor v1",
+    "rps": 0.239329,
+    "rps_ic": [
+     0.22449,
+     0.255251
+    ],
+    "log_loss": 1.066887,
+    "log_loss_ic": [
+     1.008932,
+     1.127794
+    ],
+    "brier": 0.632146,
+    "brier_ic": [
+     0.595019,
+     0.670787
+    ],
+    "delta_rps": 0.046231,
+    "delta_ic": [
+     0.029879,
+     0.062703
+    ],
+    "dm_p": 2.9649941497727358e-08
+   },
+   {
+    "nombre": "Motor v1 calibrado",
+    "rps": 0.22762,
+    "rps_ic": [
+     0.217651,
+     0.238135
+    ],
+    "log_loss": 1.061163,
+    "log_loss_ic": [
+     1.027841,
+     1.097408
+    ],
+    "brier": 0.631893,
+    "brier_ic": [
+     0.611009,
+     0.654289
+    ],
+    "delta_rps": 0.034522,
+    "delta_ic": [
+     0.022137,
+     0.046931
+    ],
+    "dm_p": 4.224754108493886e-08
+   },
+   {
+    "nombre": "Maher (línea base)",
+    "rps": 0.193098,
+    "rps_ic": [
+     0.183116,
+     0.203581
+    ],
+    "log_loss": 0.912087,
+    "log_loss_ic": [
+     0.876462,
+     0.95092
+    ],
+    "brier": 0.535234,
+    "brier_ic": [
+     0.510532,
+     0.56133
+    ],
+    "delta_rps": null,
+    "delta_ic": null,
+    "dm_p": null
+   },
+   {
+    "nombre": "Dixon-Coles final",
+    "rps": 0.193066,
+    "rps_ic": [
+     0.183196,
+     0.20353
+    ],
+    "log_loss": 0.912013,
+    "log_loss_ic": [
+     0.875888,
+     0.950791
+    ],
+    "brier": 0.535203,
+    "brier_ic": [
+     0.510439,
+     0.561566
+    ],
+    "delta_rps": -3.2e-05,
+    "delta_ic": [
+     -0.000377,
+     0.000274
+    ],
+    "dm_p": 0.8503701767125811
+   }
+  ],
+  "desde": "2021-22",
+  "hasta": "2025-26"
+ },
+ "ligas": {
+  "n": 11652,
+  "referencia_nombre": "Mercado (cuotas de cierre)",
+  "modelos": [
+   {
+    "nombre": "Dixon-Coles final",
+    "rps": 0.206252,
+    "rps_ic": [
+     0.203986,
+     0.208585
+    ],
+    "log_loss": 1.007982,
+    "log_loss_ic": [
+     0.999866,
+     1.016086
+    ],
+    "brier": 0.602546,
+    "brier_ic": [
+     0.59681,
+     0.608211
+    ],
+    "delta_rps": 0.009434,
+    "delta_ic": [
+     0.008089,
+     0.010745
+    ],
+    "dm_p": 7.153114032845769e-44
+   },
+   {
+    "nombre": "Mercado (cuotas de cierre)",
+    "rps": 0.196817,
+    "rps_ic": [
+     0.194443,
+     0.199213
+    ],
+    "log_loss": 0.976651,
+    "log_loss_ic": [
+     0.968469,
+     0.985387
+    ],
+    "brier": 0.581833,
+    "brier_ic": [
+     0.576077,
+     0.587873
+    ],
+    "delta_rps": null,
+    "delta_ic": null,
+    "dm_p": null
+   },
+   {
+    "nombre": "Dixon-Coles + mercado",
+    "rps": 0.19699,
+    "rps_ic": [
+     0.194656,
+     0.199364
+    ],
+    "log_loss": 0.978562,
+    "log_loss_ic": [
+     0.970117,
+     0.987503
+    ],
+    "brier": 0.582838,
+    "brier_ic": [
+     0.576927,
+     0.588843
+    ],
+    "delta_rps": 0.000173,
+    "delta_ic": [
+     8.1e-05,
+     0.000261
+    ],
+    "dm_p": 0.00017429531106856862
+   }
+  ]
+ },
+ "selecciones": {
+  "descripcion": "Validación fuera de muestra en los Mundiales 2018, 2022 y 2026 (232 partidos, marcador a 90'). Ninguno de estos partidos se usó para elegir hiperparámetros: el tuning fue con las fases finales continentales 2014-2025. Cada partido se pronostica con un ajuste hecho solo con partidos anteriores a ese día. ΔRPS: diferencia pareada contra Maher internacional en los mismos partidos, con IC95 bootstrap y p de Diebold-Mariano. El motor v1 usa las 5 estadísticas fijas del dataset de Mundial Fighter (selecciones_mundial2026.json), que se publicó después del Mundial 2026: pueden incluir información posterior a los partidos, así que su fila se evalúa solo en el Mundial 2026 y no es una comparación limpia. No hay fila de mercado: nuestras fuentes con licencia no tienen cuotas históricas de los Mundiales.",
+  "n": 232,
+  "referencia_nombre": "Maher internacional",
+  "modelos": [
+   {
+    "nombre": "Maher internacional",
+    "n": 232,
+    "rps": 0.189,
+    "rps_ic": [
+     0.1704,
+     0.2091
+    ],
+    "log_loss": 0.9552,
+    "log_loss_ic": [
+     0.8852,
+     1.0297
+    ],
+    "brier": 0.5668,
+    "brier_ic": [
+     0.5197,
+     0.6178
+    ],
+    "delta_rps": null,
+    "delta_ic": null,
+    "dm_p": null
+   },
+   {
+    "nombre": "Dixon-Coles final (sede neutral + ρ)",
+    "n": 232,
+    "rps": 0.184,
+    "rps_ic": [
+     0.1674,
+     0.2026
+    ],
+    "log_loss": 0.9383,
+    "log_loss_ic": [
+     0.8763,
+     1.007
+    ],
+    "brier": 0.5544,
+    "brier_ic": [
+     0.5125,
+     0.5986
+    ],
+    "delta_rps": -0.005,
+    "delta_ic": [
+     -0.0112,
+     0.0017
+    ],
+    "dm_p": 0.1218
+   },
+   {
+    "nombre": "Elo puro",
+    "n": 232,
+    "rps": 0.1932,
+    "rps_ic": [
+     0.1761,
+     0.2114
+    ],
+    "log_loss": 0.9706,
+    "log_loss_ic": [
+     0.9103,
+     1.037
+    ],
+    "brier": 0.5732,
+    "brier_ic": [
+     0.5321,
+     0.6172
+    ],
+    "delta_rps": 0.0042,
+    "delta_ic": [
+     -0.0057,
+     0.014
+    ],
+    "dm_p": 0.4047
+   },
+   {
+    "nombre": "motor v1 (stats posiblemente posteriores; solo Mundial 2026)",
+    "n": 104,
+    "rps": 0.1649,
+    "rps_ic": [
+     0.1492,
+     0.1808
+    ],
+    "log_loss": 0.9051,
+    "log_loss_ic": [
+     0.827,
+     0.9855
+    ],
+    "brier": 0.5308,
+    "brier_ic": [
+     0.4741,
+     0.5908
+    ],
+    "delta_rps": 0.0089,
+    "delta_ic": [
+     -0.0061,
+     0.0229
+    ],
+    "dm_p": 0.2329
+   }
+  ]
+ },
+ "trps": [
+  {
+   "torneo": "UCL 2024-25",
+   "k_sim": 0,
+   "trps": 0.10432179592592594,
+   "trps_ic": [
+    0.07313800430555556,
+    0.14450792986111108
+   ],
+   "trps_nulo": 0.1368093052777778,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 36,
+   "fecha_corte": "2024-09-17",
+   "n_torneos": 10000,
+   "semilla": 2026,
+   "orden_vuelta": "sorteo"
+  },
+  {
+   "torneo": "UCL 2025-26",
+   "k_sim": 0,
+   "trps": 0.10258425379629629,
+   "trps_ic": [
+    0.07402893444444442,
+    0.13747041643518518
+   ],
+   "trps_nulo": 0.13624869657407407,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 36,
+   "fecha_corte": "2025-09-16",
+   "n_torneos": 10000,
+   "semilla": 2026,
+   "orden_vuelta": "clasificacion"
+  },
+  {
+   "torneo": "Mundial 2018",
+   "k_sim": 0,
+   "trps": 0.09740221037499998,
+   "trps_ic": [
+    0.0650634510625,
+    0.13884437606250005
+   ],
+   "trps_nulo": 0.124749835125,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 32,
+   "fecha_corte": "2018-06-14",
+   "n_torneos": 10000,
+   "semilla": 2026
+  },
+  {
+   "torneo": "Mundial 2022",
+   "k_sim": 0,
+   "trps": 0.10725089125000002,
+   "trps_ic": [
+    0.071052807375,
+    0.14974082456249999
+   ],
+   "trps_nulo": 0.129335529375,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 32,
+   "fecha_corte": "2022-11-20",
+   "n_torneos": 10000,
+   "semilla": 2026
+  },
+  {
+   "torneo": "Mundial 2026",
+   "k_sim": 0,
+   "trps": 0.07828728736111108,
+   "trps_ic": [
+    0.059994853784722225,
+    0.09815751045138883
+   ],
+   "trps_nulo": 0.11839008131944444,
+   "delta_vs_k0": 0,
+   "delta_ic": [
+    0,
+    0
+   ],
+   "n_equipos": 48,
+   "fecha_corte": "2026-06-11",
+   "n_torneos": 10000,
+   "semilla": 2026
+  }
+ ]
+}

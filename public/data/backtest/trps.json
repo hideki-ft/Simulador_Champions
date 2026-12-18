@@ -1,0 +1,99 @@
+[
+ {
+  "torneo": "UCL 2024-25",
+  "k_sim": 0,
+  "trps": 0.10432179592592594,
+  "trps_ic": [
+   0.07313800430555556,
+   0.14450792986111108
+  ],
+  "trps_nulo": 0.1368093052777778,
+  "delta_vs_k0": 0,
+  "delta_ic": [
+   0,
+   0
+  ],
+  "n_equipos": 36,
+  "fecha_corte": "2024-09-17",
+  "n_torneos": 10000,
+  "semilla": 2026,
+  "orden_vuelta": "sorteo"
+ },
+ {
+  "torneo": "UCL 2025-26",
+  "k_sim": 0,
+  "trps": 0.10258425379629629,
+  "trps_ic": [
+   0.07402893444444442,
+   0.13747041643518518
+  ],
+  "trps_nulo": 0.13624869657407407,
+  "delta_vs_k0": 0,
+  "delta_ic": [
+   0,
+   0
+  ],
+  "n_equipos": 36,
+  "fecha_corte": "2025-09-16",
+  "n_torneos": 10000,
+  "semilla": 2026,
+  "orden_vuelta": "clasificacion"
+ },
+ {
+  "torneo": "Mundial 2018",
+  "k_sim": 0,
+  "trps": 0.09740221037499998,
+  "trps_ic": [
+   0.0650634510625,
+   0.13884437606250005
+  ],
+  "trps_nulo": 0.124749835125,
+  "delta_vs_k0": 0,
+  "delta_ic": [
+   0,
+   0
+  ],
+  "n_equipos": 32,
+  "fecha_corte": "2018-06-14",
+  "n_torneos": 10000,
+  "semilla": 2026
+ },
+ {
+  "torneo": "Mundial 2022",
+  "k_sim": 0,
+  "trps": 0.10725089125000002,
+  "trps_ic": [
+   0.071052807375,
+   0.14974082456249999
+  ],
+  "trps_nulo": 0.129335529375,
+  "delta_vs_k0": 0,
+  "delta_ic": [
+   0,
+   0
+  ],
+  "n_equipos": 32,
+  "fecha_corte": "2022-11-20",
+  "n_torneos": 10000,
+  "semilla": 2026
+ },
+ {
+  "torneo": "Mundial 2026",
+  "k_sim": 0,
+  "trps": 0.07828728736111108,
+  "trps_ic": [
+   0.059994853784722225,
+   0.09815751045138883
+  ],
+  "trps_nulo": 0.11839008131944444,
+  "delta_vs_k0": 0,
+  "delta_ic": [
+   0,
+   0
+  ],
+  "n_equipos": 48,
+  "fecha_corte": "2026-06-11",
+  "n_torneos": 10000,
+  "semilla": 2026
+ }
+]

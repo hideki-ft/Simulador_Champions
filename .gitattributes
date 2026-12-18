@@ -1,0 +1,4 @@
+# Archivos de registro que solo crecen al final: se fusionan uniendo líneas entre ramas.
+docs/decisiones.md merge=union
+docs/PENDIENTES.md merge=union
+docs/experimentos.md merge=union

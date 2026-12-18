@@ -1,0 +1,18 @@
+# Cloudflare Worker del modo en vivo (PLAN Fase 6). NO está desplegado: pasos en docs/PENDIENTES.md.
+name = "simchamp-envivo"
+main = "src/index.js"
+compatibility_date = "2025-12-01"
+
+[vars]
+# CORS: solo la web publicada (separar con comas si hiciera falta otro origen).
+ORIGENES_PERMITIDOS = "https://hideki-ft.github.io"
+# Segundos de caché del endpoint en vivo (PLAN: s-maxage=30). Con el plan gratis de API-Football
+# (100 req/día) 30 s alcanzan para ~50 min de un partido: ver docs/PENDIENTES.md.
+CACHE_SEGUNDOS = "30"
+# Cuotas: The Odds API cobra 2 créditos por consulta (1 región × 2 mercados), 500 créditos/mes gratis.
+CACHE_CUOTAS_SEGUNDOS = "21600"
+
+# Secrets: NUNCA aquí ni en git. Se cargan con
+#   wrangler secret put API_FOOTBALL_KEY
+#   wrangler secret put ODDS_API_KEY
+# Para `wrangler dev`: proxy/.dev.vars (ignorado por git) con las dos keys y PERMITIR_SIN_ORIGEN=1.

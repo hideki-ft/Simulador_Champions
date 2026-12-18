@@ -42,9 +42,11 @@ UCL 2016-17 → 2025-26. El Mundial queda como segundo objetivo.
    probabilidades) y el calendario mínimo.
 6. **Sin escudos ni logos oficiales** (UEFA, FIFA, clubes). Códigos de 3 letras y
    colores propios. Página "Fuentes y atribuciones" obligatoria.
-7. **No tocar el repo `mundial-fighter`.** El motor JS v2 expone una API compatible con
-   `Motor.simularDuelo` y `Motor.calcularCuotas` (mismo formato de retorno, incluido
-   `eventos`) para que el juego pueda adoptarlo cuando el equipo lo decida.
+7. **`mundial-fighter` solo se toca en la Fase 8**, según `docs/MUNDIAL_FIGHTER.md`: en una
+   rama propia, sin romper lo que ya existe y conservando todos sus extras. Hasta entonces no
+   se toca. El motor JS v2 expone una API compatible con `Motor.simularDuelo` y
+   `Motor.calcularCuotas` (mismo formato de retorno, incluido `eventos`); el juego lo usa vía
+   una copia fijada en `mundial-fighter/motor2/` (`scripts/sincronizar_motor.sh`).
 8. **Python ajusta, JS simula.** Sin Pyodide. La simulación de torneo tiene una sola
    implementación (JS); Actions la corre con Node.
 9. **Marcador a 90'.** El modelo de goles se ajusta con el marcador al minuto 90, nunca
@@ -55,7 +57,8 @@ UCL 2016-17 → 2025-26. El Mundial queda como segundo objetivo.
 ```
 .
 ├── CLAUDE.md
-├── docs/            PLAN.md · MODELO.md · experimentos.md · fuentes.md · investigacion/
+├── docs/            PLAN.md · MODELO.md · MUNDIAL_FIGHTER.md · experimentos.md · fuentes.md
+│                    decisiones.md · PENDIENTES.md · explicaciones/ · figuras/ · investigacion/
 ├── legacy/          motor_v1.js (+ motor_simulacion.py si se recupera)
 ├── pipeline/        Python: pyproject.toml
 │   ├── simchamp/
@@ -82,7 +85,7 @@ UCL 2016-17 → 2025-26. El Mundial queda como segundo objetivo.
 ## Comandos
 
 - Python: `cd pipeline && python -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]"`
-- Tests Python: `pytest -q` · Tests JS: `node --test motor/tests/`
+- Tests Python: `pytest -q` · Tests JS: `node --test "motor/tests/*.test.mjs"` (Node ≥ 22 no acepta una carpeta)
 - Evaluar: `python -m simchamp.evaluacion.walk_forward --modelo <nombre> --split tuning|holdout`
 - Simular: `node motor/cli/simular.mjs --params public/data/params_ucl.json --n 10000 --semilla 2026`
 - Web local: `python -m http.server 8000` en la raíz.
