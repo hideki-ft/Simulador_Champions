@@ -3,7 +3,9 @@
 Rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/Simulador_Champions` (y rama homónima en
 `hideki-ft/mundial-fighter` para la Fase 8). Todos los números salen de archivos versionados:
 `public/data/metricas.json`, `public/data/backtest/*.json`, `public/data/probabilidades_ucl.json`,
-`public/data/envivo.json`, y cada uno tiene su comando en `docs/experimentos.md`.
+`public/data/envivo.json`, y cada uno tiene su comando en `docs/experimentos.md`. Las explicaciones
+paso a paso (idea simple → fórmula → ejemplo con un partido real) están en `docs/explicaciones/`:
+`dixon_coles.md`, `elo.md`, `mercado.md`, `racha.md`, `en_vivo.md` y `xg_sintetico.md`.
 
 ## 0. En cinco líneas
 
@@ -78,7 +80,7 @@ anterior queda entero bajo 0, en tuning. Detalle y comandos en `docs/experimento
 | Ridge (κ 0.01–100) | ídem | mejor −0.0008 [−0.0023, +0.0004] | no |
 | ρ de Dixon-Coles (clubes) | ídem | +0.0001 [−0.0001, +0.0003] | no |
 | Fuerza de liga δ (con ridge, 18 combinaciones) | ídem | mejor −0.0016 [−0.0039, +0.0004] | no |
-| ΔElo (γ, 4 juegos de K) | ídem | −0.0002 [−0.0011, +0.0007] | no (en ligas sí ayuda: −0.0009) |
+| ΔElo (γ, 4 juegos de K) | ídem | −0.0002 [−0.0011, +0.0007] (igual con el Elo corregido en la auditoría) | no (en ligas sí ayuda: −0.0009) |
 | Mezcla con mercado (w) | ligas con cuota, tuning (10,295) | w = 1: el mercado solo | w = 1 donde hay cuotas |
 | Sede neutral (selecciones) | finales continentales (883) | −0.0055 [−0.0088, −0.0024] | **sí** |
 | ρ (selecciones) | ídem | −0.0003 [−0.0004, −0.0001] | **sí** |
@@ -87,6 +89,8 @@ anterior queda entero bajo 0, en tuning. Detalle y comandos en `docs/experimento
 | En vivo: corrección con xG | entrenamiento StatsBomb (115) | +0.00023 [−0.00129, +0.00172] | no |
 | En vivo: tabla de marcador | ídem | −0.00013 [−0.00208, +0.00174] | no |
 | En vivo: rojas | ídem | −0.00092 [−0.00276, +0.00004] | no |
+| κ de la prórroga (MODELO §7.4) | 16 prórrogas UCL/UEL 2011-12 → 2020-21 (máx. verosimilitud) | κ̂ = 1.42 [0.86, 2.22]; con 1.42 el TRPS no mejora | no: queda κ = 0.90 |
+| Fragilidad gamma (MODELO §7.5) | varianza de puntos de la liga UCL 2024-25 y 2025-26 (reporte) | observada dentro del IC 95 % simulado (percentiles 93 y 62) | no |
 | LightGBM | no se usó | — | — |
 
 ## 3. Champions 2026-27 (corte 2026-12-17: 6 de 8 jornadas jugadas; 10,000 torneos, semilla 2026)
@@ -141,6 +145,9 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
   (corrección de la auditoría, §9; antes daba 0.1048).
 - K_sim = 0, K/2 y K dan el mismo TRPS número por número (γ = 0) → la racha queda apagada.
 - El chequeo de goles ±5 % falla en 4 de 5 torneos: es el sesgo de goles descrito en §1.3.
+- Varianza de los puntos de la liga entre equipos (chequeo de subdispersión, MODELO §7.5): 2024-25
+  observada 30.4 contra 24.3 [16.6, 32.3] simulada; 2025-26 25.3 contra 24.2 [16.8, 32.4]. La tabla
+  real sale algo más estirada que la simulada, pero dentro del IC: la fragilidad gamma no se activa.
 - Mundial 2026: la primera corrida dio 0.0666 por un error de datos (cuartos y semis etiquetados
   como octavos); corregido y documentado en `docs/experimentos.md`.
 
@@ -149,7 +156,8 @@ C = 6 en el de 32). IC bootstrap sobre equipos. "Nulo" = mismo simulador con tod
 Rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter`, commit `3ab4589` (en origin; sin PR
 y sin tocar `main`). El juego usa la copia fijada `motor2/`, verificada contra `motor2/VERSION`.
 Prueba: `node pruebas/probar_mf.mjs` (Playwright). Son 35 comprobaciones en verde, sin errores de
-consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además de las 3 de D).
+consola, excepciones ni HTTP ≥ 400, y tarda de 73 a 81 s (dos corridas propias, la última con el
+motor corregido en la auditoría, además de las 3 de D).
 
 | combinación | qué se jugó hasta el final | captura |
 |---|---|---|
@@ -158,8 +166,9 @@ consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además
 | Champions × Torneo | "desde hoy" carga las 6 jornadas reales; tabla de 36 con zonas 8/16/12 y flechas; panel de equipo; partido minuto a minuto; "ver en pelea" respeta el resultado; AUTO hasta la final, celebración y curva de P(campeón) | `mf_selector_modo.png`, `mf_tabla_liga.png`, `mf_panel_equipo.png`, `mf_partido.png`, `mf_exhibicion.png`, `mf_cuadro.png`, `mf_celebracion.png` |
 | Mundial × Torneo | "desde cero": 12 grupos, ranking de terceros, cuadro de 32 hasta la final (misma semilla → mismo campeón); "MUNDIAL REAL" reproduce las 8 rondas reales y corona a España | `mf_grupos_mundial.png`, `mf_cuadro_mundial.png` |
 
-- P(campeón) en vivo en el Web Worker (2,000 torneos por ronda, 51 cálculos): UCL mediana 61 ms
-  (máx. 160 ms), Mundial mediana 41 ms (máx. 116 ms); ninguna ronda pasa de 300 ms. Con la CPU
+- P(campeón) en vivo en el Web Worker (2,000 torneos por ronda, 51 cálculos): UCL mediana 46–61 ms
+  (máx. 124–160 ms), Mundial mediana 29–41 ms (máx. 80–116 ms) en las dos corridas; ninguna ronda
+  pasa de 300 ms. Con la CPU
   saturada por otros procesos, D midió rondas de 300 a 450 ms; por eso el Worker se precalienta al
   elegir la competición.
 - Extras probados: música, Konami, modo demo, Modo FIFA, cromo, caramelos y TOP DEL DÍA, Perú solo
@@ -181,17 +190,17 @@ consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además
 
 | prueba | resultado |
 |---|---|
-| `pytest -q` | 184 passed |
-| `node --test "motor/tests/*.test.mjs"` | 99 pass, 0 fail, 0 skip |
+| `pytest -q` | 190 passed |
+| `node --test "motor/tests/*.test.mjs"` | 100 pass, 0 fail, 0 skip |
 | `node --test "proxy/tests/*.test.mjs"` | 13 pass |
 | Paridad Python/JS de la matriz (params reales, 2,520 pares de λ y 60 matrices) | máx \|Δ\| < 1e−12 |
 | Σ P(top 8) = 8 | 8.0000 (exacto en todas las corridas) |
 | Goles medios ±5 % | **no se cumple** en 4 de 5 torneos (§4) |
-| 10,000 torneos < 1.5 s | UCL 252 ms (desde hoy) / 322 ms (desde cero); Mundial 48: 240 ms |
-| 2,000 torneos < 300 ms | UCL 79 ms; Mundial 48: 69 ms |
+| 10,000 torneos < 1.5 s | UCL 241 ms (desde hoy) / 326 ms (desde cero); Mundial 48: 225 ms (mediana de 5, Node, sin el arranque) |
+| 2,000 torneos < 300 ms | UCL 71 ms; Mundial 48: 65 ms |
 | Playwright simulador (`node scripts/probar_web.mjs`) | todo verde, sin errores de consola; capturas `docs/figuras/web_*.png` |
 | Playwright Mundial Fighter (`node pruebas/probar_mf.mjs`) | 35 comprobaciones en verde, las 4 combinaciones hasta el final, sin errores de consola; capturas `docs/figuras/mf_*.png` |
-| P(campeón) en vivo en Mundial Fighter (2,000 torneos en el Worker) | mediana 61 ms (UCL) y 41 ms (Mundial); máximo 160 ms |
+| P(campeón) en vivo en Mundial Fighter (2,000 torneos en el Worker) | mediana 46–61 ms (UCL) y 29–41 ms (Mundial); máximo 160 ms |
 | `actualizar.yml` en local (`scripts/correr_workflow_local.py`) | verde en 116 s |
 
 ## 7. Pendientes manuales y cómo correr todo
@@ -221,6 +230,9 @@ consola, excepciones ni HTTP ≥ 400, y tarda unos 73 s (corrida propia, además
 7. Opcional, tras el sorteo de octavos: cargar `calendario.cuadro` (los 8 cabezas de serie en orden
    de cuadro, `docs/esquemas.md`). Sin eso el motor respeta los cruces que ya traiga el calendario y
    sortea las mitades de forma compatible.
+8. Revisar con más datos (de la auditoría): κ de la prórroga, w de la mezcla con cuotas previas al
+   cierre (antes de activar las keys de cuotas), prórrogas de selecciones sin goles en la ingesta y el
+   chequeo de subdispersión al cerrar 2026-27.
 
 Tres comandos (desde la raíz; Python ≥ 3.11 y Node ≥ 22; el segundo necesita
 `FOOTBALL_DATA_ORG_KEY` en `.env`, copiando `.env.example`):
@@ -253,4 +265,31 @@ en <http://localhost:8000>.
 
 ## 9. Auditoría del verificador independiente
 
-TODO: se completa con el informe del verificador y las correcciones.
+Un subagente que no vio el código mientras se escribía auditó los seis puntos pedidos. **Sin
+hallazgos críticos**: el holdout no se usó para tunear (b), cada fila de `docs/experimentos.md` se
+reproduce con su comando (c), no hay keys ni datos crudos en git (d) y Mundial Fighter no tiene
+escudos ni logos y sus extras funcionan (f). Lo que encontró y cómo quedó:
+
+| hallazgo | corrección | efecto en los números |
+|---|---|---|
+| (a)1 El Elo daba a los ascendidos la media de los descendidos usando la plantilla de toda la temporada, con los equipos del playoff de promoción que se juega al final: un dato del futuro (fuga leve) | la plantilla solo cuenta equipos con ≥ 25 % de los partidos del que más juega; test de truncamiento | 222 Elos cambian (casi todos ±0.1–0.2). Con γ = 0 los pronósticos no cambian: probabilidades idénticas; ΔElo re-corrido en tuning da lo mismo |
+| (a)2 w de la mezcla se eligió con cuotas de cierre, pero el modelo se congela antes del cierre | documentado; recalibrar w con cuotas previas antes de activar las keys | ninguno hoy (sin keys no hay λ de mercado) |
+| (b)1 La prueba del modo en vivo se miró tres veces | registro en `docs/holdout_log.md` y pre-registro de las próximas | ninguno: nada se eligió con la prueba |
+| (b)2 La Euro 2024 está en el tuning de selecciones y en la prueba del modo en vivo | documentado; sin ella las decisiones del tuning son las mismas | ninguno |
+| (b)3 K_sim se eligió con los Mundiales 2018 y 2022, que `mundial.py` llamaba validación | docstring y nota en MODELO §7.6 | ninguno (K_sim = 0) |
+| (b)4 El backtest de UCL 2024-25 usaba la regla de vuelta de 2025-26 (aquel año fue por sorteo) | `--orden-vuelta sorteo` | TRPS 2024-25: 0.1048 → 0.1043 |
+| (c)1 El ajuste no era idéntico bit a bit entre máquinas (hilos de BLAS) | BLAS fijo en 2 hilos | los params publicados se reproducen bit a bit |
+| (c)2 Dos corridas del holdout quedaron con cambios sin commit | el holdout se niega a correr con el árbol sucio (test) | ninguno |
+| (c)3 Tabla "Cierre Fase 3": faltaba el comando y una fila decía "vs A" siendo contra el DC final | corregida; DC + mercado contra el mercado: +0.0002 [+0.0001, +0.0003], p 1.7e−4 | ninguno |
+| (d)1 `.gitignore` solo ignoraba `.env` | `.env*` (salvo `.env.example`) y `.dev.vars*` | — |
+| (e)2 κ de la prórroga sin calibrar | estimado: 1.42 [0.86, 2.22] con 16 prórrogas; queda 0.90 (§2) | ninguno |
+| (e)3 La racha del Mundial usaba el G de clubes | G de selecciones de MODELO §2 + test; Mundial Fighter resincronizado | ninguno (K_sim = 0) |
+| (e)4 Faltaba el chequeo de subdispersión | hecho (§4): no hay subdispersión | ninguno |
+| (e)5, (e)6 Parámetros "[calibrar]" del Elo en su valor inicial; β0 sin efecto con xG apagado | documentados (con γ = 0 y `usarXg: false` no actúan) | ninguno |
+| (e)1, (e)7, (d)2 Sesgo de goles, coeficientes UEFA, chequeo de Origin del proxy | ya estaban en `docs/PENDIENTES.md` | — |
+| (f)1 `musica/` de mundial-fighter trae covers 8-bit de Street Fighter II (© Capcom) | no se tocó: es una decisión del equipo registrada en su `CLAUDE.md`; riesgo de propiedad intelectual | — |
+| (f)2 El texto "MODO FIFA" usa una marca registrada | no se tocó; se informa | — |
+
+Detalle de cada corrección, con comandos y números, en `docs/experimentos.md` ("Auditoría
+independiente — correcciones") y `docs/decisiones.md` (entradas del 2026-12-17 que empiezan con
+"Auditoría").

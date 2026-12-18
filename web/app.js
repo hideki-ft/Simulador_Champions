@@ -506,7 +506,7 @@ function vistaMetodologia(main) {
     el('li', {}, enlaceDoc('docs/MODELO.md', 'Especificación matemática (MODELO.md)')),
     el('li', {}, enlaceDoc('docs/experimentos.md', 'Registro de experimentos con IC')),
     el('li', {}, enlaceDoc('docs/decisiones.md', 'Decisiones y alternativas descartadas')),
-    el('li', {}, enlaceDoc('docs/explicaciones', 'Explicaciones paso a paso (Dixon-Coles, Elo, mercado, racha)'))));
+    el('li', {}, enlaceDoc('docs/explicaciones', 'Explicaciones paso a paso (Dixon-Coles, Elo, mercado, racha, en vivo, xG sintético)'))));
   main.append(p);
 }
 
