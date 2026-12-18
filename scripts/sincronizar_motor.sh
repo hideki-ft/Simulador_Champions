@@ -28,7 +28,7 @@ fi
 mapfile -t motor < <(cd "$raiz/motor" && ls -1 *.js | sort)
 # Datos derivados que usa el juego (los que existan; params_mundial llega con la Fase 3b).
 datos=(params_ucl.json calendario_ucl.json params_mundial.json calendario_mundial.json
-       elo.json elo_selecciones.json)
+       elo.json elo_selecciones.json forma.json)
 
 if [[ $verificar -eq 1 ]]; then
   [[ -f "$destino/VERSION" ]] || { echo "Falta $destino/VERSION" >&2; exit 1; }
@@ -77,3 +77,8 @@ if ! git -C "$raiz" diff --quiet -- motor public/data 2>/dev/null; then sucio=" 
 } > "$destino/VERSION"
 
 echo "Copiados ${#copiados[@]} archivos a $destino (commit $commit$sucio)"
+
+# Datos por competición del juego (datos/mundial2026.json y datos/ucl2026.json) a partir de la copia.
+if [[ -f "$mf/herramientas/generar_datos.mjs" ]]; then
+  node "$mf/herramientas/generar_datos.mjs"
+fi
