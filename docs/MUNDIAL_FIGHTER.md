@@ -114,3 +114,8 @@ siguientes también. No es "momentum psicológico" (la evidencia contra eso es f
 - El audio es solo procedural (nada de música ni efectos de Street Fighter).
 - Sin escudos ni logos oficiales en ningún asset.
 - El Modo Admin respeta los desempates y el cuadro de Motor2 (los tests de Motor2 lo cubren).
+
+Estado (2026-12-18): `node pruebas/probar_mf.mjs` en mundial-fighter pasa las 61 comprobaciones sin
+errores de consola (Admin Mundial manual y automático, Admin Champions automático y con bombos
+manuales, las cuatro hasta el campeón; Apuesta completa en las dos competiciones; extras). Las 43
+capturas están en `mundial-fighter/docs/figuras/mf_*.png`.

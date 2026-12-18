@@ -147,15 +147,27 @@ UCL; enero de 2027 en adelante):
 - `colores` de las selecciones va en null en params_mundial*.json y calendario_mundial_*.json:
   falta una paleta propia (regla 6 de CLAUDE.md), tarea del front (Fase 7).
 
-## Publicar Mundial Fighter con las 2 competiciones × 2 modos (Fase 8)
-- La Fase 8 está en la rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit
-  `3ab4589`). Para publicarla: abrir un PR de esa rama a `main` en mundial-fighter, revisarlo y
-  fusionarlo; Pages (ya configurado desde `main`) la sirve en `https://hideki-ft.github.io/mundial-fighter/`.
-- Antes de fusionar, correr en local `node pruebas/probar_mf.mjs` (Playwright, ~75 s).
+## Publicar Mundial Fighter rediseñado (Fase 8, arcade + Modo Admin)
+- El rediseño está en la rama `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter`. Para
+  publicarlo: abrir un PR de esa rama a `main`, revisarlo y fusionarlo; Pages (configurado desde
+  `main`) lo sirve en `https://hideki-ft.github.io/mundial-fighter/`. Después, abrir esa URL y
+  jugar una partida: Pages con el rediseño no está verificado.
+- Antes de fusionar, correr en local `node pruebas/probar_mf.mjs` (Playwright, ~4 min) y
+  `node --test pruebas/sorteo.test.mjs`.
 - Cada vez que cambie Motor2 o los datos: `scripts/sincronizar_motor.sh ../mundial-fighter` desde
-  Simulador Champions y commit en mundial-fighter (el juego nunca edita `motor2/` a mano).
-- Cuando la Champions llegue a las eliminatorias: resincronizar (el calendario traerá los cruces) y
-  revisar el cuadro; hasta el playoff el juego muestra un orden provisional de octavos y lo avisa.
+  Simulador Champions, regenerar `datos/*.json` con `node herramientas/generar_datos.mjs` y commit en
+  mundial-fighter (el juego nunca edita `motor2/` a mano).
+- **Sprites de `C:\Users\hidef\Downloads\mundial-fighter-sprites`**: esta sesión no tuvo acceso a
+  tu computadora; se usaron los PNG del diseño (`img/`) y los sprites generados del juego. Si esa
+  carpeta trae otros, súbelos al repo (o comparte la carpeta) para incorporarlos.
+- **ACTUALIZAR DATOS con API-Football** — TODO(verificar): el formato (`league.round`,
+  `score.fulltime` como marcador a 90') se tomó de la documentación pública y se probó con
+  respuestas simuladas; probar con una key real y revisar que los nombres de los equipos
+  coincidan con `datos/alias_api.json` (`herramientas/generar_alias.mjs`).
+- **football-data.org desde el navegador**: su CORS solo acepta `http://localhost` (verificado),
+  así que en GitHub Pages solo funciona API-Football; football-data.org sirve en local.
+- **Escudos**: se usó una sola silueta (la de las maquetas) en vez de 3 o 4 variantes; si quieres
+  las variantes, es un cambio en `pixelart.js` y `herramientas/generar_pixelart.py`.
 
 ## Auditoría (2026-12-17) — revisar con más datos
 
