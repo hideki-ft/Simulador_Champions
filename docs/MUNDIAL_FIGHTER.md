@@ -5,15 +5,25 @@ repo `hideki-ft/mundial-fighter`, en una rama propia y sin romper lo que ya exis
 
 ## 1. Qué cambia
 
-Mundial Fighter deja de ser solo de selecciones. Ahora tiene:
+> **Rediseño (diciembre de 2026, pedido de Hideki).** La primera versión de la Fase 8 se veía como
+> un panel de estadísticas y no como el juego. Se volvió al **juego arcade original** (mismas
+> animaciones, peleadores, HUD, K.O., caramelos y extras) y se cambiaron solo cinco cosas:
+> (1) el motor de resultados es Motor2; (2) los equipos salen de dos competiciones, Mundial 2026
+> (48) y Champions 2026-27 (36); (3) la SELECCIÓN es una rejilla arcade; (4) el Modo Admin del
+> torneo, pantalla por pantalla; (5) ACTUALIZAR DATOS con la API key de cada jugador. El diseño
+> está en `mundial-fighter/docs/diseno/` (maquetas y guía de estilo) y se sigue al pie de la letra.
 
-|                  | **Modo Apuesta** (ya existe)                                | **Modo Torneo** (nuevo)                                 |
-|------------------|-------------------------------------------------------------|---------------------------------------------------------|
-| **Champions**    | Pelea pixel art entre 2 de los 36 clubes UCL 2026-27, caramelos | Simulación completa de la UCL fase por fase en pantalla |
-| **Mundial**      | Igual que hoy, con las 48 selecciones                       | Simulación completa del Mundial de 48 fase por fase     |
+Flujo: INICIO → [MUNDIAL] o [CHAMPIONS] → SELECCIÓN (rejilla) → PLAY → VS → COMBATE (el de
+siempre) → resultado y caramelos (el de siempre). En la SELECCIÓN, la esquina superior tiene
+MODO ADMIN. El Modo Apuesta original (escalera de caramelos, riesgo, retirada) sigue: la rejilla
+reemplaza a las ruletas cuando el jugador elige; las ruletas quedan para el modo demo.
 
-Flujo de entrada: START → elegir **competición** (Champions / Mundial) → elegir **modo**
-(Apuesta / Torneo).
+Insignias en pixel art, como datos (matrices de paleta en JS) dibujados en canvas con
+`image-rendering: pixelated`: 48 banderas de 24×16 fieles y simplificadas, y 36 escudos de club
+**originales** de 24×24 (silueta genérica, los 2 colores del club y su código de 3 letras).
+Prohibido copiar escudos reales o logos de UEFA/FIFA. Los peleadores siguen con el palette swap
+de los colores de cada equipo. Hojas de verificación: `docs/figuras/mf_banderas.png` y
+`docs/figuras/mf_escudos.png` (en mundial-fighter).
 
 ## 2. Motor y datos
 
@@ -28,41 +38,54 @@ Flujo de entrada: START → elegir **competición** (Champions / Mundial) → el
 - `motor.js` (v1) se queda en el repo como pieza histórica de la pantalla "Línea de tiempo"; el
   juego ya no lo usa para decidir resultados.
 - Colores de club: aproximaciones propias de la camiseta y código de 3 letras. **Sin escudos ni
-  logos**.
+  logos oficiales**: los escudos del juego son originales (§1).
 - Hay que actualizar el `CLAUDE.md` de mundial-fighter: las reglas 1–2 cambian (motor y datos
   ahora vienen de Motor2) y se documentan los dos modos.
 
 ## 3. Modo Apuesta
 
-Mismo flujo, caramelos, extras y easter eggs de hoy. Lo único que cambia es la fuente de los
-equipos (36 clubes o 48 selecciones) y que el duelo se resuelve con `Motor2.simularDuelo` en
-sede neutral. El easter egg de Perú existe solo en Mundial.
+Mismo flujo, caramelos, extras y easter eggs de siempre. Cambian la fuente de los equipos (36
+clubes o 48 selecciones), la elección (rejilla en vez de ruletas, salvo en el modo demo) y que el
+duelo se resuelve con `Motor2.simularDuelo` en sede neutral. El easter egg de Perú existe solo en
+el Mundial.
 
-## 4. Modo Torneo
+## 4. Modo Admin (reemplaza al Modo Torneo)
 
-### Champions
-1. **Fase de liga, jornada por jornada (8)**: los partidos de la jornada pasan como resúmenes
-   animados rápidos. La **tabla de 36** se actualiza con animación de subidas y bajadas y con
-   zonas de color (1–8 octavos, 9–24 playoff, 25–36 eliminados). Desempates según el Art. 18.01.
-2. **Playoff → octavos → cuartos → semis → final**: en un cuadro (reutilizar la lógica del canvas
-   del Modo FIFA existente), ida y vuelta con global, prórroga y penales.
-3. Opción de inicio: **"Desde hoy"** (los resultados reales 2026-27 quedan fijos y se simula lo
-   pendiente) o **"Desde cero"** (las 8 jornadas simuladas).
+Datos por competición: `datos/mundial2026.json` (48) y `datos/ucl2026.json` (36) con nombre,
+código, colores, grupo o bombo y, desde los params de Motor2, Elo, λ de ataque y de defensa contra
+un rival promedio y forma (últimos 5 a 90'). La ficha al pasar el mouse muestra solo nombre, Elo,
+ataque, defensa y forma.
 
-### Mundial
-12 grupos de 4 → tablas de grupo → ranking de mejores terceros → dieciseisavos → final.
+Pantalla por pantalla, con botón SIGUIENTE entre fases:
 
-### Común a los dos
-- **Panel de equipo** (clic en cualquier equipo). Se actualiza tras cada ronda: Elo, λ de
-  ataque/defensa contra un rival promedio, racha (últimos 5 resultados en V/E/D), GF/GC,
-  P(campeón) actual y un minigráfico de cómo evolucionó.
-- **P(campeón) en vivo**: después de cada ronda, el Worker corre un Montecarlo rápido (2,000
-  torneos) desde el estado actual y se actualiza un top 10 lateral.
-- Controles: SIGUIENTE (avanza una ronda), AUTO, velocidad, NUEVA SIMULACIÓN y semilla visible.
-  Clic en un partido → partido minuto a minuto con `eventos`, prórroga y penales.
-- Final: celebración del campeón (reutilizar la copa y el confeti), su recorrido completo y la
-  curva de su P(campeón) a lo largo del torneo.
-- Botón "ver en pelea": cualquier partido del torneo se puede ver como combate pixel art.
+a) **Sorteo.** Mundial: 12 grupos con [AUTOMÁTICO] (bombos y restricciones de confederación del
+   sorteo real) o [MANUAL] (arrastrar banderas). Champions: 4 bombos de 9 con
+   [AUTOMÁTICO]/[MANUAL] y luego el calendario de 8 rivales (2 por bombo, 1 en casa y 1 fuera,
+   sin rivales del mismo país; backtracking con reinicio si se traba).
+b) **Grupos / liga.** [SIMULAR JORNADA] juega los partidos con Motor2; las tablas se actualizan con
+   animación y los desempates reales; los clasificados se iluminan y los eliminados se apagan.
+c) **Llaves en UNA sola pantalla (canvas)**, con la lógica del Modo FIFA: por cada ronda la línea
+   dorada avanza del ganador a la casilla siguiente y el perdedor queda tachado con una X
+   pixelada. Champions: playoff → octavos → cuartos → semis → final (ida y vuelta + prórroga +
+   penales, final a partido único). Mundial: dieciseisavos → final.
+d) **Final y campeón.** La final se juega como combate pixel art y luego viene la celebración
+   existente (copa, confeti).
+e) **Estadísticas.** Lista de partidos por fase; cada uno con marcador, goles esperados y
+   probabilidad previa. Minimalista.
+
+La racha dentro del torneo (§5, MODELO §7.6) se aplica con el valor validado de K_sim (= 0). El
+panel del equipo muestra cómo cambió su Elo ronda a ronda (con K_sim = 0 ese Elo se calcula con
+la K de `elo_params` solo para mostrar, y el panel lo avisa).
+
+### Botón "ACTUALIZAR DATOS"
+- Modal donde el jugador pega **su** API key (API-Football: permite CORS desde el navegador;
+  football-data.org solo responde CORS a `http://localhost`, verificado).
+- Con esa key se descargan resultados y calendarios nuevos, se actualizan en el navegador el Elo
+  y los resultados ya jugados ("desde hoy") y se recargan los params publicados más recientes. El
+  ajuste completo del modelo sigue en GitHub Actions.
+- La key vive solo en memoria de la sesión: nunca en localStorage, ni en el repo, ni en logs. El
+  aviso es visible en el modal. Sin key, el juego funciona con los últimos datos publicados.
+  Es la única excepción a la regla 4 de CLAUDE.md.
 
 ## 5. Matemática del "factor racha" dentro del torneo (MODELO §7.6, nuevo)
 
@@ -83,13 +106,11 @@ siguientes también. No es "momentum psicológico" (la evidencia contra eso es f
 - Este término **reemplaza** al `racha` manual del motor v1.
 - La explicación para Hideki va en `docs/explicaciones/racha.md`, con un ejemplo numérico.
 
-## 6. Criterios de aceptación de la Fase 8
+## 6. Criterios de aceptación de la Fase 8 (rediseño)
 
-- Playwright prueba las 4 combinaciones (2 competiciones × 2 modos) completas hasta el final, sin
-  errores en la consola. Se guardan capturas en `docs/figuras/mf_*.png`.
-- El Modo Torneo UCL respeta los desempates y el cuadro (los tests de Motor2 ya lo cubren). La
-  tabla y el panel cambian tras cada ronda.
-- Una ronda de P(campeón) en vivo con 2,000 torneos tarda menos de 300 ms en el Worker.
-- El Modo Apuesta conserva caramelos, modo demo, cromo y todos los extras del CLAUDE.md de
-  mundial-fighter.
-- GitHub Pages de mundial-fighter funcionando con los dos modos.
+- Playwright: las dos competiciones × (Apuesta completo + Admin hasta el campeón), sorteo manual y
+  automático, sin errores en la consola. Capturas en `docs/figuras/`.
+- Siguen vivos los extras originales: modo demo, cromo, TOP DEL DÍA, Konami, sonido.
+- El audio es solo procedural (nada de música ni efectos de Street Fighter).
+- Sin escudos ni logos oficiales en ningún asset.
+- El Modo Admin respeta los desempates y el cuadro de Motor2 (los tests de Motor2 lo cubren).

@@ -434,3 +434,47 @@ MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la p
   HFA y la regresión quedaron en los valores iniciales de MODELO §2. Solo se usa para mostrar.
 - **(e)6 β0 del modo en vivo**: `envivo.json` publica β0 = 4.0, pero con `usarXg: false` la
   actualización Gamma-Poisson no corre y β0 no tiene efecto. Se recalibra si el xG se activa.
+
+## 2026-12-18 — Rediseño de Mundial Fighter: juego arcade, rejilla, Modo Admin y ACTUALIZAR DATOS
+Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MUNDIAL_FIGHTER §1 y
+§4, que reemplazan al antiguo Modo Torneo). Diseño de Claude Design en `mundial-fighter/docs/diseno/`.
+- **Qué se conservó de la primera Fase 8**: la integración de Motor2 (`motor2/`, `dueloMotor2`), los
+  params y el calendario, y la idea de elegir competición. Se retiró la interfaz tipo panel
+  (`torneo.js`), el selector de modo y la carpeta de música externa.
+- **Sprites**: la carpeta `C:\Users\hidef\Downloads\mundial-fighter-sprites` no estaba al alcance de
+  esta sesión (no había computadora conectada); se usaron los PNG del diseño (`img/`) y el sprite
+  generado del juego. Si esos sprites difieren, falta incorporarlos.
+- **Escudos con una sola silueta** (el pedido decía 3 o 4 variantes): las maquetas usan una; la
+  variedad va en los 2 colores del club y el código. Todos originales, sin copiar escudos reales.
+- **Ficha en vez de los perfiles en la selección**: el pedido limita la ficha a nombre, Elo, ataque,
+  defensa y forma. La forma sale de `public/data/forma.json` (nuevo export, últimos 5 a 90' antes
+  del corte). La leyenda de Perú sigue en el Mundial (1 %) e irrumpe como rival desde la rejilla.
+- **Sorteo del Mundial**: el automático respeta bombos, anfitriones fijos (A1, B1, D1) y
+  confederaciones (máx. una por grupo; UEFA entre 1 y 2). **No** se aplica la regla de caminos de
+  los cuatro primeros del ranking: no está verificada aquí (TODO(verificar)). El manual no impone
+  restricciones: decide el administrador.
+- **Sorteo de la Champions**: 2 rivales por bombo, 1 en casa y 1 fuera, sin rivales del propio país
+  y máximo 2 del mismo país (regla UEFA de la fase de liga); backtracking con presupuesto y reinicio.
+- **Todo sorteo propio se juega `desde: "cero"`** con `incertidumbre: false` (los params publicados
+  θ̂): con un sorteo inventado no hay resultados reales que respetar.
+- **Zonas de la liga en vivo**: se ilumina o apaga un club solo cuando es seguro (cotas: cuántos
+  rivales pueden todavía alcanzarlo o superarlo); al final, la posición manda.
+- **Llaves de la Champions**: el diseño empieza en octavos; el playoff se agregó como etapa previa
+  en la columna exterior, con VER OCTAVOS. Cada clic juega ida y vuelta juntas.
+- **REINICIAR de las llaves**: crea otra instancia con los partidos de grupos/liga como `jugado` y
+  `desde: "hoy"` (verificado: misma tabla y empieza en la primera ronda eliminatoria). Un empate
+  total se decide por sorteo, así que se exige el mismo orden de la tabla y se reintenta la semilla
+  (se encontraron 5 de 20 casos distintos sin esta guarda).
+- **Elo del panel**: con K_sim = 0 (validado) y γ = 0 el Elo de Motor2 no se mueve en la simulación;
+  el panel muestra un Elo calculado con la K de `elo_params` solo para ver, y lo dice.
+- **Estadísticas**: marcador, goles esperados (λ a 90') y probabilidad previa (1X2 a 90') con el Elo
+  de antes de la ronda. Sin posesión ni tiros (están en la maqueta): Motor2 no los modela y no se
+  inventan. En la Champions cada pierna es una tarjeta y la vuelta muestra el global.
+- **ACTUALIZAR DATOS y la regla 4**: excepción pedida por Hideki. La key es del jugador, vive solo
+  en el cierre de `datosapi.js` (no storage, no repo, no consola, no mensajes) y el campo se vacía
+  al usarla. football-data.org devuelve `Access-Control-Allow-Origin: http://localhost` (verificado),
+  así que en GitHub Pages solo sirve API-Football; el formato de API-Football (league.round,
+  `score.fulltime` a 90') es TODO(verificar) con una respuesta real. El Elo del navegador se
+  actualiza solo con partidos posteriores a `fecha_corte` (los anteriores ya están en el publicado),
+  con el marcador a 90' y la K de `elo_params`, igual que `ratings/elo.py`.
+- **Audio**: solo procedural (Web Audio); se quitaron la música externa y el crédito a Capcom.

@@ -37,6 +37,8 @@ UCL 2016-17 → 2025-26. El Mundial queda como segundo objetivo.
    FBref. Solo las fuentes con licencia o API oficial de `docs/MODELO.md` §9.
 4. **API keys nunca en el frontend ni en git.** Solo `.env` local (gitignored),
    GitHub Secrets y Cloudflare Workers Secrets. El navegador nunca llama a una API con key.
+   Única excepción: ACTUALIZAR DATOS de mundial-fighter, con la key propia de cada jugador y solo
+   en memoria de la sesión (`docs/MUNDIAL_FIGHTER.md` §4).
 5. **Datos crudos no se publican.** `data/raw/` y `data/interim/` en `.gitignore`.
    A `public/data/` solo van artefactos propios derivados (parámetros, Elo,
    probabilidades) y el calendario mínimo.
