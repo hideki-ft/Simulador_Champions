@@ -172,8 +172,8 @@ motor corregido en la auditoría, además de las 3 de D).
   saturada por otros procesos, D midió rondas de 300 a 450 ms; por eso el Worker se precalienta al
   elegir la competición.
 - Extras probados: música, Konami, modo demo, Modo FIFA, cromo, caramelos y TOP DEL DÍA, Perú solo
-  en Mundial. Pantalla completa, CRT, cursor guante y arenas siguen en el código; la auditoría (§9)
-  los revisa.
+  en Mundial (en `probar_mf.mjs`); cursor de guante, CRT, pantalla completa y las 6 arenas, en una
+  prueba puntual de Playwright del 2026-12-18, sin errores.
 - Sin escudos ni logos: los clubes son camisetas pixel con colores propios y código de 3 letras.
   Las selecciones, banderas pixel generadas por código.
 - Decisiones del juego (en el `CLAUDE.md` de mundial-fighter): `motor.js` (v1) ya no decide
@@ -201,7 +201,7 @@ motor corregido en la auditoría, además de las 3 de D).
 | Playwright simulador (`node scripts/probar_web.mjs`) | todo verde, sin errores de consola; capturas `docs/figuras/web_*.png` |
 | Playwright Mundial Fighter (`node pruebas/probar_mf.mjs`) | 35 comprobaciones en verde, las 4 combinaciones hasta el final, sin errores de consola; capturas `docs/figuras/mf_*.png` |
 | P(campeón) en vivo en Mundial Fighter (2,000 torneos en el Worker) | mediana 46–61 ms (UCL) y 29–41 ms (Mundial); máximo 160 ms |
-| `actualizar.yml` en local (`scripts/correr_workflow_local.py`) | verde en 116 s |
+| `actualizar.yml` en local (`scripts/correr_workflow_local.py`) | verde en 114 s (re-corrido el 2026-12-18 con el estado final; push a un repo desechable) |
 
 ## 7. Pendientes manuales y cómo correr todo
 

@@ -207,13 +207,14 @@ el Modo Apuesta conserva caramelos, modo demo, cromo y todos los extras; GitHub 
 **Estado (2026-12-17): cumplida en la rama, salvo Pages (no verificable desde la sesión).** Rama
 `claude/jolly-lamport-oy9xt3` de `hideki-ft/mundial-fighter` (commit `3ab4589`, en origin; sin PR y
 sin tocar `main`). `node pruebas/probar_mf.mjs` (Playwright): 35 comprobaciones en verde, sin errores
-de consola, excepciones ni HTTP ≥ 400, en ~73 s; juega hasta el final Apuesta Champions, Apuesta
+de consola, excepciones ni HTTP ≥ 400, en 73–81 s; juega hasta el final Apuesta Champions, Apuesta
 Mundial, Torneo Champions (desde hoy, con las 6 jornadas reales) y Torneo Mundial (desde cero y el
 Mundial real, que corona a España). P(campeón) en vivo en el Worker, 2,000 torneos por ronda: UCL
-mediana 61 ms (máx. 160), Mundial mediana 41 ms (máx. 116), ninguna ronda > 300 ms. Extras probados:
+mediana 46–61 ms (máx. 124–160), Mundial mediana 29–41 ms (máx. 80–116), ninguna ronda > 300 ms. Extras probados:
 música, Konami, modo demo, Modo FIFA, cromo, caramelos y TOP DEL DÍA, Perú solo en Mundial; los
-demás (pantalla completa, CRT, cursor guante, arenas) siguen en el código y los revisa la auditoría
-(`docs/INFORME_FINAL.md`). Capturas `docs/figuras/mf_*.png` (12). Pages: hay que fusionar la rama en
+demás se verificaron el 2026-12-18 con una prueba puntual de Playwright: cursor de guante, CRT
+(scanlines y flicker), pantalla completa (entra y sale) y las 6 arenas definidas, sin errores; las
+arenas se dibujan en cada pelea de `probar_mf.mjs`. Capturas `docs/figuras/mf_*.png` (12). Pages: hay que fusionar la rama en
 `main` de mundial-fighter (`docs/PENDIENTES.md`).
 
 ---

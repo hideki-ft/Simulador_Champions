@@ -742,3 +742,10 @@ Un subagente verificador que no vio el código mientras se escribía auditó (a)
    del modo en vivo, (b)3 protocolo de K_sim con los Mundiales 2018 y 2022, (e)5 parámetros
    "[calibrar]" del Elo y (e)6 β0 sin efecto con xG apagado: ver `docs/decisiones.md` (entrada
    "Auditoría: puntos documentados sin cambiar números") y `docs/holdout_log.md`.
+
+Resumen de la auditoría en 5 líneas:
+1. Holdout UCL, ligas y selecciones: ningún número cambió (el Elo no entra en los pronósticos, γ = 0).
+2. TRPS UCL 2024-25: 0.1048 → 0.1043 [0.0731, 0.1445] con la vuelta por sorteo; el resto igual.
+3. Fuga leve del Elo corregida (playoff de promoción); ΔElo re-corrido en tuning: mismo −0.0002, no entra.
+4. κ de la prórroga estimado (1.42 [0.86, 2.22]) y subdispersión revisada: ninguno cambia lo publicado.
+5. Reproducibilidad: params bit a bit con BLAS fijo; el holdout ya no corre con el árbol sucio.
