@@ -167,8 +167,10 @@ UCL; enero de 2027 en adelante):
   `score.fulltime` como marcador a 90') se tomó de la documentación pública y se probó con
   respuestas simuladas; probar con una key real y revisar que los nombres de los equipos
   coincidan con `datos/alias_api.json` (`herramientas/generar_alias.mjs`).
-- **football-data.org desde el navegador**: su CORS solo acepta `http://localhost` (verificado),
-  así que en GitHub Pages solo funciona API-Football; football-data.org sirve en local.
+- **football-data.org desde el navegador**: su CORS solo acepta el origen exacto `http://localhost`
+  (verificado de nuevo el 2026-12-19: tampoco `http://localhost:8000`), así que solo sirve con el
+  juego abierto en local en el puerto 80 (`python -m http.server 80`). En GitHub Pages hay que usar
+  API-Football (su CORS sigue como TODO(verificar)) o, a futuro, el proxy de `proxy/`.
 - **Escudos**: ya no hay una sola silueta; son las 6 formas del kit de Claude Design (`sprites.js`).
   PSG y los clubes con corona (MCI, ATM, GAL, VFB) no llevan símbolo central: así vienen en el diseño.
 
