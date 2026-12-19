@@ -478,3 +478,30 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
   actualiza solo con partidos posteriores a `fecha_corte` (los anteriores ya están en el publicado),
   con el marcador a 90' y la K de `elo_params`, igual que `ratings/elo.py`.
 - **Audio**: solo procedural (Web Audio); se quitaron la música externa y el crédito a Capcom.
+
+## 2026-12-19 — Mundial Fighter: insignias, camisetas y banderas del kit de Claude Design; sonido arcade
+
+- **Fuente del diseño**: la carpeta `C:\Users\hidef\Downloads\mundial-fighter-insignias` no estaba
+  al alcance (sin computadora conectada). Se usó el proyecto de Claude Design del kit (tableros
+  `Kit-*`, `Forma-*`, `Patron-*`), copiado a `docs/diseno/sprites/` de mundial-fighter.
+- **Al píxel, sin PNG en el juego**: `herramientas/extraer_insignias.py` convierte las hojas del
+  diseño en matrices de paleta (`sprites_datos.js`) y `sprites.js` las dibuja en canvas con caché.
+  Las hojas rearmadas coinciden con las del diseño con 0 píxeles de diferencia. El generador
+  paramétrico (forma, colores, símbolo, patrón, cuello, short, medias) queda de respaldo y para
+  equipos nuevos; coincide en promedio un 91 % (mínimo 56 %) porque los dibujos del diseño tienen
+  detalles a mano (p. ej. la estrella de Ghana) y su fuente del código se reemplaza por Silkscreen.
+- **Datos**: cada equipo lleva el campo `visual` en `datos/*.json`, tomado de las fichas del
+  diseño; `generar_datos.mjs` avisa si a alguno le falta un campo (84 + Perú, todos completos).
+- **Avatares**: a pedido de Hideki se conservan los peleadores 16×22; solo se les pinta el uniforme
+  real (patrón sobre el torso, short y medias) en cada cuadro. Los peleadores 48×66 del diseño no
+  se usan.
+- **Contraste**: si los kits chocan (distancia RGB < 95 entre los colores principales), el 2P viste
+  el suplente (color1 ↔ color2, como en `Kit-Suplente`); si aún chocan, se oscurece 45 %, la regla de
+  siempre. Ej.: Bayern–Liverpool → Liverpool de blanco; Argentina–Uruguay → Uruguay oscurecido.
+- **Escalas enteras**: escudo 48 en la rejilla y 96 en la ficha, la VS y el campeón (192 = 96×2 en
+  la página del campeón de la Champions); el Modo FIFA, que tiene casillas de 24×16, usa la bandera
+  a media resolución (1 de cada 2 píxeles) para no reescalar con decimales.
+- **Sonido**: todo original y procedural (Web Audio). K.O. arcade con voz sintetizada por formantes
+  (al estilo de las recreativas de lucha, sin copiar ninguna voz ni efecto de Street Fighter), tema
+  de combate chiptune en re menor a 152 BPM, y para el campeón del Mundial redoble, platillo,
+  fanfarria, fuegos artificiales y rayos dorados (Modo Admin y Modo FIFA).

@@ -157,17 +157,20 @@ UCL; enero de 2027 en adelante):
 - Cada vez que cambie Motor2 o los datos: `scripts/sincronizar_motor.sh ../mundial-fighter` desde
   Simulador Champions, regenerar `datos/*.json` con `node herramientas/generar_datos.mjs` y commit en
   mundial-fighter (el juego nunca edita `motor2/` a mano).
-- **Sprites de `C:\Users\hidef\Downloads\mundial-fighter-sprites`**: esta sesión no tuvo acceso a
-  tu computadora; se usaron los PNG del diseño (`img/`) y los sprites generados del juego. Si esa
-  carpeta trae otros, súbelos al repo (o comparte la carpeta) para incorporarlos.
+- **Insignias de `C:\Users\hidef\Downloads\mundial-fighter-insignias`**: tampoco estuvo al alcance
+  (no había computadora conectada). Se usó el proyecto de Claude Design (artefacto del kit de
+  insignias), copiado en `docs/diseno/sprites/` de mundial-fighter. Si la carpeta local trae algo
+  distinto, súbelo al repo para compararlo.
+- **Peleadores 48×66 del diseño**: no se usan; se conservaron los avatares 16×22 con el uniforme
+  nuevo. Si los quieres, las hojas ya están en `docs/diseno/sprites/peleador_*.png`.
 - **ACTUALIZAR DATOS con API-Football** — TODO(verificar): el formato (`league.round`,
   `score.fulltime` como marcador a 90') se tomó de la documentación pública y se probó con
   respuestas simuladas; probar con una key real y revisar que los nombres de los equipos
   coincidan con `datos/alias_api.json` (`herramientas/generar_alias.mjs`).
 - **football-data.org desde el navegador**: su CORS solo acepta `http://localhost` (verificado),
   así que en GitHub Pages solo funciona API-Football; football-data.org sirve en local.
-- **Escudos**: se usó una sola silueta (la de las maquetas) en vez de 3 o 4 variantes; si quieres
-  las variantes, es un cambio en `pixelart.js` y `herramientas/generar_pixelart.py`.
+- **Escudos**: ya no hay una sola silueta; son las 6 formas del kit de Claude Design (`sprites.js`).
+  PSG y los clubes con corona (MCI, ATM, GAL, VFB) no llevan símbolo central: así vienen en el diseño.
 
 ## Auditoría (2026-12-17) — revisar con más datos
 
