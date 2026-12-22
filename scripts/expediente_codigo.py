@@ -26,8 +26,8 @@ from reportlab.pdfgen.canvas import Canvas
 
 EXT = {".js", ".mjs", ".cjs", ".py", ".css", ".html", ".sh", ".yml", ".toml"}
 SOLO_ZIP = re.compile(r"(^|/)(motor2|docs)/|sprites_datos\.js$|^mundial-fighter/motor\.js$")
-FUERA_ZIP = re.compile(r"/(docs/figuras|\.claude)/|\.env")
-SECRETO = re.compile(r"-----BEGIN|AKIA[0-9A-Z]{16}|gh[pousr]_\w{30,}|sk-[\w-]{20,}"
+FUERA_ZIP = re.compile(r"/(docs/figuras|\.claude)/|\.env|/scripts/expediente_codigo\.py$")
+SECRETO = re.compile(r"-{5}BEGIN|AKIA[0-9A-Z]{16}|gh[pousr]_\w{30,}|sk-[\w-]{20,}"
                      r"|(?i:(api[_-]?key|token|secret|clave)\s*[:=]\s*['\"][0-9a-f]{24,}['\"])")
 MONO, NEGRA = "DejaVuSansMono", "DejaVuSansMono-Bold"
 FUENTES = Path("/usr/share/fonts/truetype/dejavu")
@@ -129,7 +129,8 @@ def main() -> None:
               "que la tipografía no puede imprimir. El archivo ZIP conserva los caracteres originales.", "",
               "Solo en el ZIP, por ser copias idénticas o datos generados:"]
     texto += [f"  {k}  (sha256 {hashlib.sha256(todo[k]).hexdigest()[:16]})" for k in aparte]
-    texto += ["", "El ZIP contiene además los datos, las imágenes del juego y la documentación del proyecto."]
+    texto += ["", "El ZIP contiene además los datos, las imágenes del juego y la documentación del proyecto.",
+              "No incluye las capturas de docs/figuras ni el script que genera este documento."]
     c.setFont(MONO, 8)
     for t in texto:
         c.drawString(40, y, t)
