@@ -505,3 +505,12 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
   (al estilo de las recreativas de lucha, sin copiar ninguna voz ni efecto de Street Fighter), tema
   de combate chiptune en re menor a 152 BPM, y para el campeón del Mundial redoble, platillo,
   fanfarria, fuegos artificiales y rayos dorados (Modo Admin y Modo FIFA).
+
+## Expediente para INDECOPI (2026-12-22)
+
+- **Una sola obra**, «Mundial Fighter», con dos componentes: el juego (`mundial-fighter` 6cf60fe) y
+  este repositorio (407cb8a). El juego usa el motor de aquí, y así se paga una sola tasa.
+- **Ejemplar fijado a esos commits**: `scripts/expediente_codigo.py` genera el PDF paginado y el ZIP con
+  `git archive`, sin historial. Las copias idénticas y los datos generados van solo en el ZIP.
+- **Uso de IA declarado** en un anexo aparte, con los aportes de cada persona por completar.
+- **Los documentos no se versionan**: el repositorio es público y la declaración llevará datos personales.

@@ -190,3 +190,12 @@ UCL; enero de 2027 en adelante):
 - **Subdispersión** (MODELO §7.5): repetir `node scripts/chequeo_dispersion.mjs` al cerrar 2026-27;
   si la varianza de puntos observada sale por encima del IC 95 % simulado, calibrar la fragilidad gamma
   en tuning.
+
+## Registro en INDECOPI — TODO(pendiente-hideki)
+
+- Completar y firmar la declaración de autoría y el formulario F-DDA-02 vigente; pagar y presentar.
+- TODO(verificar): número de partida del registro que mencionan `README.md`, `CLAUDE.md` y `web/app.js`
+  («software registrado ante INDECOPI»). Si no existe, corregir la frase.
+- Consultar a INDECOPI qué pruebas de aporte humano pide, el formato del ejemplar virtual y la tasa.
+- Regenerar el código fuente si cambia la versión que se presenta:
+  `python scripts/expediente_codigo.py --mf ../mundial-fighter --salida <carpeta> --commit-mf <hash> --commit-sim <hash>`
