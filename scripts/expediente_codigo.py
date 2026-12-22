@@ -25,8 +25,9 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 EXT = {".js", ".mjs", ".cjs", ".py", ".css", ".html", ".sh", ".yml", ".toml"}
-SOLO_ZIP = re.compile(r"(^|/)(motor2|docs)/|sprites_datos\.js$|^mundial-fighter/motor\.js$")
-FUERA_ZIP = re.compile(r"/(docs/figuras|\.claude)/|\.env|/scripts/expediente_codigo\.py$")
+SOLO_ZIP = re.compile(r"(^|/)(motor2|docs)/|sprites_datos\.js$")
+FUERA_ZIP = re.compile(r"/(docs/figuras|\.claude)/|\.env|/scripts/expediente_codigo\.py$"
+                       r"|/docs/PENDIENTES\.md$|^mundial-fighter/motor\.js$|/legacy/motor_v1\.js$")
 SECRETO = re.compile(r"-{5}BEGIN|AKIA[0-9A-Z]{16}|gh[pousr]_\w{30,}|sk-[\w-]{20,}"
                      r"|(?i:(api[_-]?key|token|secret|clave)\s*[:=]\s*['\"][0-9a-f]{24,}['\"])")
 MONO, NEGRA = "DejaVuSansMono", "DejaVuSansMono-Bold"
@@ -130,7 +131,9 @@ def main() -> None:
               "Solo en el ZIP, por ser copias idénticas o datos generados:"]
     texto += [f"  {k}  (sha256 {hashlib.sha256(todo[k]).hexdigest()[:16]})" for k in aparte]
     texto += ["", "El ZIP contiene además los datos, las imágenes del juego y la documentación del proyecto.",
-              "No incluye las capturas de docs/figuras ni el script que genera este documento."]
+              "No incluye las capturas de docs/figuras, las notas de pendientes ni el script que genera este documento.",
+              "", "Motor v1 (mundial-fighter/motor.js y Simulador_Champions/legacy/motor_v1.js): no se incluye.",
+              "Es el traslado de un programa anterior, el juego no lo ejecuta y no forma parte de la obra que se presenta."]
     c.setFont(MONO, 8)
     for t in texto:
         c.drawString(40, y, t)

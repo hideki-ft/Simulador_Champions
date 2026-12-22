@@ -512,6 +512,10 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
   este repositorio. El juego usa el motor de aquí, y así se paga una sola tasa.
 - **Sin registro anterior** (confirmado por Hideki): la frase «software registrado ante INDECOPI» se
   refería a otro programa parecido. Se quitó de `README.md`, `CLAUDE.md` y del pie de la web.
+- **No se presenta como obra derivada** (decisión de Hideki): el programa registrado aportó la lógica
+  inicial de Poisson, pero el motor se rehízo. Por eso el motor v1, que sí es un traslado de ese programa,
+  queda fuera del ejemplar y se declara como antecedente. De sus 135 líneas distintas de código, 22 siguen
+  iguales en el JavaScript actual: mulberry32, parte del cálculo de cuotas y líneas de uso común.
 - **Ejemplar fijado a los commits que indica su portada**: `scripts/expediente_codigo.py` genera el PDF paginado y el ZIP con
   `git archive`, sin historial. Las copias idénticas y los datos generados van solo en el ZIP.
 - **Uso de IA declarado** en un anexo aparte, con los aportes de cada persona por completar.
