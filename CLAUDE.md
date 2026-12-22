@@ -8,7 +8,7 @@ Síguelos. No inventes modelos ni números que no estén ahí.
 ## Qué es
 
 Rediseño del motor de predicción del simulador de fútbol del equipo (Hideki Fukuhara,
-Angel Vargas, Leonardo Abanto; software registrado ante INDECOPI). El motor v1
+Angel Vargas, Leonardo Abanto). El motor v1
 (`legacy/motor_v1.js`, copia de `mundial-fighter/motor.js`, port de `motor_simulacion.py`)
 es un Poisson log-lineal con 5 stats estimadas a mano y coeficientes fijos. El v2 lo
 reemplaza por un modelo **estimado con datos y validado con RPS fuera de muestra**,

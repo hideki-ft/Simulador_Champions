@@ -509,8 +509,10 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
 ## Expediente para INDECOPI (2026-12-22)
 
 - **Una sola obra**, «Mundial Fighter», con dos componentes: el juego (`mundial-fighter` 6cf60fe) y
-  este repositorio (407cb8a). El juego usa el motor de aquí, y así se paga una sola tasa.
-- **Ejemplar fijado a esos commits**: `scripts/expediente_codigo.py` genera el PDF paginado y el ZIP con
+  este repositorio. El juego usa el motor de aquí, y así se paga una sola tasa.
+- **Sin registro anterior** (confirmado por Hideki): la frase «software registrado ante INDECOPI» se
+  refería a otro programa parecido. Se quitó de `README.md`, `CLAUDE.md` y del pie de la web.
+- **Ejemplar fijado a los commits que indica su portada**: `scripts/expediente_codigo.py` genera el PDF paginado y el ZIP con
   `git archive`, sin historial. Las copias idénticas y los datos generados van solo en el ZIP.
 - **Uso de IA declarado** en un anexo aparte, con los aportes de cada persona por completar.
 - **Los documentos no se versionan**: el repositorio es público y la declaración llevará datos personales.

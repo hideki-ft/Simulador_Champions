@@ -194,8 +194,8 @@ UCL; enero de 2027 en adelante):
 ## Registro en INDECOPI — TODO(pendiente-hideki)
 
 - Completar y firmar la declaración de autoría y el formulario F-DDA-02 vigente; pagar y presentar.
-- TODO(verificar): número de partida del registro que mencionan `README.md`, `CLAUDE.md` y `web/app.js`
-  («software registrado ante INDECOPI»). Si no existe, corregir la frase.
+- TODO(verificar): si el otro programa registrado es el «Champions League Simulator» del que viene
+  `motor_simulacion.py` (cabecera de `legacy/motor_v1.js`). De eso depende la casilla «obra derivada».
 - Consultar a INDECOPI qué pruebas de aporte humano pide, el formato del ejemplar virtual y la tasa.
 - Regenerar el código fuente si cambia la versión que se presenta:
   `python scripts/expediente_codigo.py --mf ../mundial-fighter --salida <carpeta> --commit-mf <hash> --commit-sim <hash>`

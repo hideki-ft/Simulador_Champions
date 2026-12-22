@@ -3,7 +3,7 @@
 Probabilidades de la UEFA Champions League 2026-27 (y del Mundial) con un modelo de goles
 **estimado con datos y validado fuera de muestra**, simulación Montecarlo del torneo completo y
 un modo en vivo. Rediseño del motor del simulador del equipo (Hideki Fukuhara, Angel Vargas,
-Leonardo Abanto; software registrado ante INDECOPI).
+Leonardo Abanto).
 
 - Web: `index.html` (GitHub Pages) · Especificación: [`docs/MODELO.md`](docs/MODELO.md) ·
   Plan: [`docs/PLAN.md`](docs/PLAN.md) · Resultados: [`docs/experimentos.md`](docs/experimentos.md)
