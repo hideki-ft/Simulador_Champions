@@ -1,7 +1,7 @@
 """Código fuente para el registro en INDECOPI: PDF paginado y ZIP de los dos repositorios.
 
     python scripts/expediente_codigo.py --mf ../mundial-fighter --salida <carpeta> \\
-        --commit-mf 6cf60fe --commit-sim <hash>
+        --commit-mf 5856786 --commit-sim <hash>
 
 Usa solo archivos versionados (git archive de cada commit): sin historial, claves ni datos crudos. El PDF trae
 el código escrito; los datos generados y las copias idénticas van solo en el ZIP y se listan en el índice.

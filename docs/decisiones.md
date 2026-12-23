@@ -508,7 +508,7 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
 
 ## Expediente para INDECOPI (2026-12-22)
 
-- **Una sola obra**, «Mundial Fighter», con dos componentes: el juego (`mundial-fighter` 6cf60fe) y
+- **Una sola obra**, «Mundial Fighter», con dos componentes: el juego (`mundial-fighter` 5856786) y
   este repositorio. El juego usa el motor de aquí, y así se paga una sola tasa.
 - **Sin registro anterior** (confirmado por Hideki): la frase «software registrado ante INDECOPI» se
   refería a otro programa parecido. Se quitó de `README.md`, `CLAUDE.md` y del pie de la web.
@@ -520,3 +520,6 @@ Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MU
   `git archive`, sin historial. Las copias idénticas y los datos generados van solo en el ZIP.
 - **Uso de IA declarado** en un anexo aparte, con los aportes de cada persona por completar.
 - **Los documentos no se versionan**: el repositorio es público y la declaración llevará datos personales.
+- **No derivada (23 dic 2026).** El equipo lo confirma. La «Línea de tiempo» del juego decía «Cuatro generaciones de un
+  mismo motor estadístico»; ahora dice que Motor2 es otro motor, escrito de nuevo (`mundial-fighter` 5856786). La memoria
+  mantiene la declaración de los antecedentes y la comparación con el motor v1.
