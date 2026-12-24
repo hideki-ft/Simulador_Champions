@@ -434,3 +434,92 @@ MODELO §6 (contradice la regla de honestidad); elegir qué activar mirando la p
   HFA y la regresión quedaron en los valores iniciales de MODELO §2. Solo se usa para mostrar.
 - **(e)6 β0 del modo en vivo**: `envivo.json` publica β0 = 4.0, pero con `usarXg: false` la
   actualización Gamma-Poisson no corre y β0 no tiene efecto. Se recalibra si el xG se activa.
+
+## 2026-12-18 — Rediseño de Mundial Fighter: juego arcade, rejilla, Modo Admin y ACTUALIZAR DATOS
+Pedido de Hideki: volver al juego arcade original y cambiar solo cinco cosas (MUNDIAL_FIGHTER §1 y
+§4, que reemplazan al antiguo Modo Torneo). Diseño de Claude Design en `mundial-fighter/docs/diseno/`.
+- **Qué se conservó de la primera Fase 8**: la integración de Motor2 (`motor2/`, `dueloMotor2`), los
+  params y el calendario, y la idea de elegir competición. Se retiró la interfaz tipo panel
+  (`torneo.js`), el selector de modo y la carpeta de música externa.
+- **Sprites**: la carpeta `C:\Users\hidef\Downloads\mundial-fighter-sprites` no estaba al alcance de
+  esta sesión (no había computadora conectada); se usaron los PNG del diseño (`img/`) y el sprite
+  generado del juego. Si esos sprites difieren, falta incorporarlos.
+- **Escudos con una sola silueta** (el pedido decía 3 o 4 variantes): las maquetas usan una; la
+  variedad va en los 2 colores del club y el código. Todos originales, sin copiar escudos reales.
+- **Ficha en vez de los perfiles en la selección**: el pedido limita la ficha a nombre, Elo, ataque,
+  defensa y forma. La forma sale de `public/data/forma.json` (nuevo export, últimos 5 a 90' antes
+  del corte). La leyenda de Perú sigue en el Mundial (1 %) e irrumpe como rival desde la rejilla.
+- **Sorteo del Mundial**: el automático respeta bombos, anfitriones fijos (A1, B1, D1) y
+  confederaciones (máx. una por grupo; UEFA entre 1 y 2). **No** se aplica la regla de caminos de
+  los cuatro primeros del ranking: no está verificada aquí (TODO(verificar)). El manual no impone
+  restricciones: decide el administrador.
+- **Sorteo de la Champions**: 2 rivales por bombo, 1 en casa y 1 fuera, sin rivales del propio país
+  y máximo 2 del mismo país (regla UEFA de la fase de liga); backtracking con presupuesto y reinicio.
+- **Todo sorteo propio se juega `desde: "cero"`** con `incertidumbre: false` (los params publicados
+  θ̂): con un sorteo inventado no hay resultados reales que respetar.
+- **Zonas de la liga en vivo**: se ilumina o apaga un club solo cuando es seguro (cotas: cuántos
+  rivales pueden todavía alcanzarlo o superarlo); al final, la posición manda.
+- **Llaves de la Champions**: el diseño empieza en octavos; el playoff se agregó como etapa previa
+  en la columna exterior, con VER OCTAVOS. Cada clic juega ida y vuelta juntas.
+- **REINICIAR de las llaves**: crea otra instancia con los partidos de grupos/liga como `jugado` y
+  `desde: "hoy"` (verificado: misma tabla y empieza en la primera ronda eliminatoria). Un empate
+  total se decide por sorteo, así que se exige el mismo orden de la tabla y se reintenta la semilla
+  (se encontraron 5 de 20 casos distintos sin esta guarda).
+- **Elo del panel**: con K_sim = 0 (validado) y γ = 0 el Elo de Motor2 no se mueve en la simulación;
+  el panel muestra un Elo calculado con la K de `elo_params` solo para ver, y lo dice.
+- **Estadísticas**: marcador, goles esperados (λ a 90') y probabilidad previa (1X2 a 90') con el Elo
+  de antes de la ronda. Sin posesión ni tiros (están en la maqueta): Motor2 no los modela y no se
+  inventan. En la Champions cada pierna es una tarjeta y la vuelta muestra el global.
+- **ACTUALIZAR DATOS y la regla 4**: excepción pedida por Hideki. La key es del jugador, vive solo
+  en el cierre de `datosapi.js` (no storage, no repo, no consola, no mensajes) y el campo se vacía
+  al usarla. football-data.org devuelve `Access-Control-Allow-Origin: http://localhost` (verificado),
+  así que en GitHub Pages solo sirve API-Football; el formato de API-Football (league.round,
+  `score.fulltime` a 90') es TODO(verificar) con una respuesta real. El Elo del navegador se
+  actualiza solo con partidos posteriores a `fecha_corte` (los anteriores ya están en el publicado),
+  con el marcador a 90' y la K de `elo_params`, igual que `ratings/elo.py`.
+- **Audio**: solo procedural (Web Audio); se quitaron la música externa y el crédito a Capcom.
+
+## 2026-12-19 — Mundial Fighter: insignias, camisetas y banderas del kit de Claude Design; sonido arcade
+
+- **Fuente del diseño**: la carpeta `C:\Users\hidef\Downloads\mundial-fighter-insignias` no estaba
+  al alcance (sin computadora conectada). Se usó el proyecto de Claude Design del kit (tableros
+  `Kit-*`, `Forma-*`, `Patron-*`), copiado a `docs/diseno/sprites/` de mundial-fighter.
+- **Al píxel, sin PNG en el juego**: `herramientas/extraer_insignias.py` convierte las hojas del
+  diseño en matrices de paleta (`sprites_datos.js`) y `sprites.js` las dibuja en canvas con caché.
+  Las hojas rearmadas coinciden con las del diseño con 0 píxeles de diferencia. El generador
+  paramétrico (forma, colores, símbolo, patrón, cuello, short, medias) queda de respaldo y para
+  equipos nuevos; coincide en promedio un 91 % (mínimo 56 %) porque los dibujos del diseño tienen
+  detalles a mano (p. ej. la estrella de Ghana) y su fuente del código se reemplaza por Silkscreen.
+- **Datos**: cada equipo lleva el campo `visual` en `datos/*.json`, tomado de las fichas del
+  diseño; `generar_datos.mjs` avisa si a alguno le falta un campo (84 + Perú, todos completos).
+- **Avatares**: a pedido de Hideki se conservan los peleadores 16×22; solo se les pinta el uniforme
+  real (patrón sobre el torso, short y medias) en cada cuadro. Los peleadores 48×66 del diseño no
+  se usan.
+- **Contraste**: si los kits chocan (distancia RGB < 95 entre los colores principales), el 2P viste
+  el suplente (color1 ↔ color2, como en `Kit-Suplente`); si aún chocan, se oscurece 45 %, la regla de
+  siempre. Ej.: Bayern–Liverpool → Liverpool de blanco; Argentina–Uruguay → Uruguay oscurecido.
+- **Escalas enteras**: escudo 48 en la rejilla y 96 en la ficha, la VS y el campeón (192 = 96×2 en
+  la página del campeón de la Champions); el Modo FIFA, que tiene casillas de 24×16, usa la bandera
+  a media resolución (1 de cada 2 píxeles) para no reescalar con decimales.
+- **Sonido**: todo original y procedural (Web Audio). K.O. arcade con voz sintetizada por formantes
+  (al estilo de las recreativas de lucha, sin copiar ninguna voz ni efecto de Street Fighter), tema
+  de combate chiptune en re menor a 152 BPM, y para el campeón del Mundial redoble, platillo,
+  fanfarria, fuegos artificiales y rayos dorados (Modo Admin y Modo FIFA).
+
+## Expediente para INDECOPI (2026-12-22)
+
+- **Una sola obra**, «Mundial Fighter», con dos componentes: el juego (`mundial-fighter` 5856786) y
+  este repositorio. El juego usa el motor de aquí, y así se paga una sola tasa.
+- **Sin registro anterior** (confirmado por Hideki): la frase «software registrado ante INDECOPI» se
+  refería a otro programa parecido. Se quitó de `README.md`, `CLAUDE.md` y del pie de la web.
+- **No se presenta como obra derivada** (decisión de Hideki): el programa registrado aportó la lógica
+  inicial de Poisson, pero el motor se rehízo. Por eso el motor v1, que sí es un traslado de ese programa,
+  queda fuera del ejemplar y se declara como antecedente. De sus 135 líneas distintas de código, 22 siguen
+  iguales en el JavaScript actual: mulberry32, parte del cálculo de cuotas y líneas de uso común.
+- **Ejemplar fijado a los commits que indica su portada**: `scripts/expediente_codigo.py` genera el PDF paginado y el ZIP con
+  `git archive`, sin historial. Las copias idénticas y los datos generados van solo en el ZIP.
+- **Uso de IA declarado** en un anexo aparte, con los aportes de cada persona por completar.
+- **Los documentos no se versionan**: el repositorio es público y la declaración llevará datos personales.
+- **No derivada (23 dic 2026).** El equipo lo confirma. La «Línea de tiempo» del juego decía «Cuatro generaciones de un
+  mismo motor estadístico»; ahora dice que Motor2 es otro motor, escrito de nuevo (`mundial-fighter` 5856786). La memoria
+  mantiene la declaración de los antecedentes y la comparación con el motor v1.

@@ -1,6 +1,6 @@
 """Pipeline de actualización completo — PLAN Fase 5. Lo corre `.github/workflows/actualizar.yml`.
 
-    ingesta → alias de equipos nuevos → partidos → Elo → calendario → params (Dixon-Coles + mercado)
+    ingesta → alias de equipos nuevos → partidos → Elo → calendario → params (Dixon-Coles + mercado) → forma
     → simulación JS (`node motor/cli/simular.mjs`) → public/data/*.json
 
 Uso (desde pipeline/):
@@ -28,7 +28,7 @@ PIPELINE = Path(__file__).resolve().parents[1]
 RAIZ = PIPELINE.parent
 INTERIM = RAIZ / "data" / "interim"
 PUBLIC = RAIZ / "public" / "data"
-PASOS = ["ingesta", "alias", "partidos", "elo", "calendario", "params", "simulacion"]
+PASOS = ["ingesta", "alias", "partidos", "elo", "calendario", "params", "forma", "simulacion"]
 
 
 def temporada_actual(hoy: date) -> int:
@@ -100,6 +100,11 @@ def paso_params(t: int, hoy: date) -> None:
         print("AVISO: simchamp.exportar.params no existe; params PROVISIONALES", flush=True)
         _py("-m", "simchamp.exportar.params_prueba", "--corte", hoy.isoformat(),
             "--salida", str(PUBLIC / "params_ucl.json"))
+
+
+def paso_forma(t: int, hoy: date) -> None:
+    """Últimos 5 resultados de cada equipo de los params → forma.json (ficha de Mundial Fighter)."""
+    _py("-m", "simchamp.exportar.forma")
 
 
 def paso_simulacion(t: int, hoy: date, n: int, semilla: int) -> None:

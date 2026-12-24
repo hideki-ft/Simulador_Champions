@@ -578,7 +578,7 @@ function pintarPie() {
   pie.replaceChildren(
     el('p', {}, `Modelo: ${params?.modelo ?? '—'}${params?.provisional ? ' (provisional)' : ''} · parámetros al ${params ? fechaLarga(params.fecha_corte) : '—'}`
       + (prob ? ` · ${num(prob.n_torneos)} torneos, semilla ${prob.semilla}, K_sim ${prob.k_sim}` : '')),
-    el('p', {}, 'Simulador Champions v2 · Hideki Fukuhara, Angel Vargas y Leonardo Abanto · software registrado ante INDECOPI · ',
+    el('p', {}, 'Simulador Champions v2 · Hideki Fukuhara, Angel Vargas y Leonardo Abanto · ',
       el('a', { href: '#/fuentes' }, 'Fuentes y atribuciones'), ' · ', el('a', { href: CONFIG.REPO, rel: 'noopener' }, 'código')),
     el('p', {}, 'Probabilidades de un modelo estadístico, no consejos de apuesta.'));
 }
